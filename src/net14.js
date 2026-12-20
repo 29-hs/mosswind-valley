@@ -193,16 +193,19 @@ function publish14(){
   finally{r.scheduled=false;if(r.again&&net14===r){r.again=false;publish14()}}
  },160)
 }
+async function unpackSnapshot18(bytes,limit){
+ let stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),reader=stream.getReader(),parts=[],size=0
+ while(true){
+  let {done,value}=await reader.read();if(done)break
+  if((size+=value.length)>limit){reader.cancel();throw Error('解压后的世界过大')}
+  parts.push(value)
+ }
+ return new Blob(parts).text()
+}
 async function loadFrame14(buf,r){
  let head=new DataView(buf),rev=head.getUint32(1)
  if(head.getUint8(0)!==14||rev<=r.received)return
- let stream=new Blob([buf.slice(5)]).stream().pipeThrough(new DecompressionStream('gzip')),reader=stream.getReader(),parts=[],size=0
- while(true){
-  let {done,value}=await reader.read();if(done)break
-  if((size+=value.length)>16000000){reader.cancel();throw Error('size')}
-  parts.push(value)
- }
- let raw=await new Blob(parts).text()
+ const raw=await unpackSnapshot18(buf.slice(5),16000000)
  if(net14!==r||r.host)return
  let {world,offers}=JSON.parse(raw)
  function safe(v,d=0){

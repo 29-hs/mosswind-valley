@@ -4,7 +4,7 @@ function safeText(s,n=48){return String(s).replace(/[<>&"'\x00-\x1f]/g,'').trim(
 function options(list,v){return list.map(([k,s])=>`<option value="${k}" ${k==v?'selected':''}>${s}</option>`).join('')}
 function storageKey(i){return 'mosswind-v13-slot'+i}
 function slotLabel(i){
- try{let s=JSON.parse(readSlot(i));return s?.people?`${safeText(s.title||'苔风谷',10)} · 第 ${day(s.time)} 天`:'空白世界'}catch{return '无法读取'}
+ try{let raw=readSlot(i);if(!raw)return '空白世界';let s=JSON.parse(raw);return Array.isArray(s?.people)?`${safeText(s.title||'苔风谷',10)} · 第 ${day(s.time)} 天`:'无法读取'}catch{return '无法读取'}
 }
 function beginWorld(i){
  creating=i;genesis=true;ritual={era:0,tone:0,title:'苔风谷',seed:Math.floor(Math.random()*90000000)+10000000,souls:talents.slice(0,8).map((wish,trait)=>({wish,trait}))}
@@ -85,15 +85,18 @@ function endRitual(){
 }
 function slotUI(){
  let out='<p>每个世界独立保存。切换后，离开的山谷按自己的设置继续演化。</p>'
- for(let i=1;i<=3;i++){
+ for(const i of slots18){
   let label=slotLabel(i)
   out+=`<button class="action ${i===slot?'primary':''}" data-slot="${i}" ${i===slot?'disabled':''}>${i}　${label}　${i===slot?'当前':label==='空白世界'?'创世':'进入'}</button>`
  }
  return out+`<h3>世界种子</h3><div class="notice" style="user-select:text">${S.origin} · ${tones[S.tone]||'原初'}</div><p>相同种子、初始灵魂与底色决定起点。选择和时机会改变之后的故事。</p>`+action('export','导出完整存档')+action('import','替换当前槽 · 导入存档')
 }
 function switchSlot(i){
+ if(!slots18.includes(i)||net14)return
+ const label=slotLabel(i)
+ if(label==='无法读取')return toast('该世界无法读取，已保留原存档。')
  save()
- if(slotLabel(i)==='空白世界')return beginWorld(i)
+ if(label==='空白世界')return beginWorld(i)
  let data=JSON.parse(readSlot(i))
  if(!data?.people)return
  slot=i;S=data;S.created=true;awaken();catchUp();setAtlas(true);accum=0;resetCamera();$('labels').replaceChildren();openPanel('');save()

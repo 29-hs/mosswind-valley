@@ -50,7 +50,34 @@ function validateCopy17(world){
  checkWorld(world)
  return world
 }
-async function saveCloud17(){
+function clearCloud18(){
+ cloudCopy17=null
+ if($('restore17'))$('restore17').hidden=true
+}
+document.addEventListener('input',e=>{
+ if(e.target.id==='pass17'){clearCloud18();note17('')}
+})
+async function cloudAction18(action){
+ const field=$('pass17')
+ if(!field||field.readOnly)return
+ field.readOnly=true
+ if(action==='cloud')field.dataset.uploading='1'
+ const buttons=[...$('paper17').querySelectorAll('[data-hub^="store/"]')]
+ for(const b of buttons)b.disabled=true
+ clearCloud18()
+ note17(action==='cloud'?'正在上传，请保持页面打开…':action==='fetch'?'正在读取副本…':'')
+ try{
+  if(action==='cloud')await saveCloud17(field)
+  else await cloudRead17(action==='delete',field)
+ }catch(err){
+  if(field.isConnected)note17('操作未完成 · '+(err.name==='TimeoutError'?'网络超时，请稍后重试。':err.message))
+ }finally{
+  field.readOnly=false
+  delete field.dataset.uploading
+  for(const b of buttons)b.disabled=false
+ }
+}
+async function saveCloud17(field){
  if(!S.created||genesis||net14&&!net14.active)return note17('请先进入已创建的世界。')
  const hosted=$('hosted17').checked
  const w=S.continent
@@ -63,29 +90,30 @@ async function saveCloud17(){
  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},secret,zip)
  let res=await cloudRequest17(id,'POST',new Blob([iv,cipher]),rows)
  if(res.status!==201)throw Error('上传未完成')
- $('pass17').value=id+'.'+Array.from(key,v=>v.toString(16).padStart(2,'0')).join('')
- $('pass17').select()
+ if(!field.isConnected)return
+ field.value=id+'.'+Array.from(key,v=>v.toString(16).padStart(2,'0')).join('')
+ field.select()
  note17('已生成 30 天取档码。请复制并私下保存，关闭面板后不再显示。')
 }
 async function cloudRequest17(id,method,body,rows){
- const res=await fetch(relay14.socket.replace(/^wss:/,'https:')+'/vault17',{method,headers:{Authorization:'Bearer '+id,...(rows?{'X-Turns':JSON.stringify(rows)}:{})},body,cache:'no-store'})
+ const res=await fetch(relay14.socket.replace(/^wss:/,'https:')+'/vault17',{method,headers:{Authorization:'Bearer '+id,...(rows?{'X-Turns':JSON.stringify(rows)}:{})},body,cache:'no-store',signal:AbortSignal.timeout(45000)})
  if(!res.ok)throw Error(({404:'存档不存在或已过期',413:'压缩后超过 4 MB',429:'请稍后重试'})[res.status]||'服务暂不可用 '+res.status)
  return res
 }
-async function cloudRead17(del){
- const code=$('pass17').value.trim()
+async function cloudRead17(del,field){
+ const code=field.value.trim()
  if(!/^[a-f0-9]{48}\.[a-f0-9]{64}$/.test(code))throw Error('请输入完整取档码')
  const [id,key]=code.split('.')
  if(del){
   if(confirm('删除此取档码对应的云端副本？')){
-   await cloudRequest17(id,'DELETE');note17('云端副本已删除。')
+   await cloudRequest17(id,'DELETE');if(field.isConnected)note17('云端副本已删除。')
   }
   return
  }
  const res=await cloudRequest17(id,'GET'),buf=await res.arrayBuffer()
  const secret=await crypto.subtle.importKey('raw',new Uint8Array(key.match(/../g).map(v=>parseInt(v,16))),'AES-GCM',false,['decrypt'])
  const zip=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},secret,buf.slice(12))
- const raw=await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+ const raw=await unpackSnapshot18(zip,64000000)
  const data=validateCopy17(JSON.parse(raw))
  const [turn,board]=JSON.parse(res.headers.get('X-Turns'))
  if(turn&&board){
@@ -99,19 +127,20 @@ async function cloudRead17(del){
   data.continent.history.unshift({type:'托管',msg:'离线完成 '+turn+' 轮生产，累计遭遇 '+total+' 次地方灾情。',city:-1,time:data.time})
   data.continent.history.length=Math.min(250,data.continent.history.length)
  }
+ if(!field.isConnected||field.value.trim()!==code)return
  cloudCopy17=data
  $('restore17').hidden=false
  $('restoreLabel17').textContent=data.title+' · 第 '+day(data.time)+' 天 · 托管 '+turn+' 轮'
  note17('已解密并校验。选择载入方式。')
 }
 async function storeAction17(a){
- if(a==='cloud')return saveCloud17()
- if(a==='fetch'||a==='delete')return cloudRead17(a==='delete')
+ if(['cloud','fetch','delete'].includes(a))return cloudAction18(a)
  if(a==='copy'){await navigator.clipboard.writeText($('pass17').value);return note17('取档码已复制。')}
  if(a==='export'){
   if(!S.created||genesis)return note17('请先进入世界。')
   return download17('苔风谷-'+day()+'天.json',S)
  }
+ if(a==='download'&&cloudCopy17)return download17('苔风谷-云端副本.json',cloudCopy17)
  if(net14)return note17('请先离开房间，再载入其他世界。')
  let data=cloudCopy17
  if(a==='resume'){
@@ -122,16 +151,16 @@ async function storeAction17(a){
  if(!data)return note17('请先读取副本。')
  data=structuredClone(data);data.last=Date.now();data.away=false;data.rate=0
  if(a==='solo'){
-  let free=[1,2,3].find(i=>!readSlot(i))
-  if(!free)return note17('三个槽位均已使用。请先备份并腾出空位，或用副本开房。')
+  let free=freeSlot18()
+  if(!free)return note17('暂无可用空位。可下载副本，或直接从副本开房。')
   if(!confirm('将副本写入空白槽位 '+free+' 并载入？'))return
   const db=await db17
   await new Promise((ok,no)=>{
    let tx=db.transaction('worlds','readwrite'),store=tx.objectStore('worlds')
-   store.put({id:130+free,raw:JSON.stringify(data)});store.put({id:130,active:free})
+   store.add({id:130+free,raw:JSON.stringify(data)});store.put({id:130,active:free})
    tx.oncomplete=ok;tx.onabort=()=>no(tx.error)
   })
-  localStorage.setItem(vaultFlag12,'1');localStorage.setItem(key+'-active',free)
+  try{localStorage.setItem(vaultFlag12,'1');localStorage.setItem(key+'-active',free)}catch{}
   genesis=true;location.reload();return
  }
  if(!confirm('从「'+data.title+'」第 '+day(data.time)+' 天创建新房间？原房间席位和聊天不会恢复。'))return
@@ -149,7 +178,7 @@ function storagePage17(){
  '<h3>跨设备云存档</h3><p>点击上传才会发送加密副本，30 天后过期。每次生成独立取档码，持码者能读取和删除该副本。请妥善保管。</p>'+
  '<label><input type="checkbox" id="hosted17"> 启用离线经济托管</label><p>另发各国城市数、时代和路线。每小时结算粮食、税收、灾情与知识，最多 168 轮。读取时合并，不推进战争或游戏日历。</p>'+
  button17('store/cloud','上传新副本')+'<input id="pass17" autocomplete="off" spellcheck="false" placeholder="在此粘贴或复制取档码">'+button17('store/copy','复制取档码')+button17('store/fetch','读取副本')+button17('store/delete','删除云端副本')+
- '<section id="restore17" hidden><h3 id="restoreLabel17"></h3>'+button17('store/solo','载入空白单机槽位')+button17('store/restore','从副本开房')+'</section>'
+ '<section id="restore17" hidden><h3 id="restoreLabel17"></h3>'+button17('store/download','下载解密副本')+button17('store/solo','载入空白单机槽位')+button17('store/restore','从副本开房')+'</section>'
 }
 function serverPanel17(){
  if(location.origin!=='http://127.0.0.1:8790')return '<p>要让所有玩家下线后仍继续模拟，可在本机启动器的「存档」页开启独立托管。</p>'

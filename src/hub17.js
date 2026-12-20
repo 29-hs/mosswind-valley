@@ -6,6 +6,7 @@ const value17=id=>Number($(id).value)
 function open17(page,keep=false){
  if(request18?.ans)cancel18()
  const dlg=$('hub17')
+ if(page17===7)clearCloud18()
  const preserve=keep&&dlg.open&&page===page17
  const trading=preserve&&page===1
  const selections=trading?[...$('paper17').querySelectorAll('select')].map(el=>[el.id,el.value,el===document.activeElement]):[]
@@ -124,6 +125,7 @@ function refresh17(msg){
 }
 async function run17(action){
  const [a,...s]=action.split('/'),[i,j]=s.map(Number)
+ if(['open','page','close'].includes(a)&&!mayExitStorage18())return
  if(a==='open'||a==='page'){open17(i||0);return}
  if(a==='close'){$('hub17').close();return}
  if(a==='go'){$('hub17').close();openGov13();return}
@@ -182,6 +184,10 @@ document.addEventListener('click',e=>{
  if(act.startsWith('store/'))b.disabled=true
  run17(act).catch(err=>{note17('操作未完成 · '+err.message);console.error(err)}).finally(()=>{b.disabled=false})
 },true)
+function mayExitStorage18(){
+ return !$('pass17')?.dataset.uploading||confirm('正在上传云存档，现在离开将无法取得本次取档码。仍要离开吗？')
+}
+$('hub17').oncancel=e=>{if(!mayExitStorage18())e.preventDefault()}
 $('hub17').onkeydown=e=>e.stopPropagation()
 $('hub17').onclose=()=>{if(request18?.ans)cancel18();cloudCopy17=null;$('paper17').replaceChildren();last=performance.now()}
 function check17(w,fail,valid){

@@ -13,11 +13,23 @@ function save(){
  catch{failSave12()}
 }
 function loadGame(){
+ let active=vaultActive12
+ try{active||=Number(localStorage.getItem(key+'-active'))}catch{}
+ slot=slots18.includes(active)?active:1
  try{
-  slot=clamp(vaultActive12||+localStorage.getItem(key+'-active')||1,1,3)
-  let raw=readSlot(slot);S=JSON.parse(raw)
-  if(S?.people&&!S.divine&&!localStorage.getItem(key+'-legacy'))localStorage.setItem(key+'-legacy',raw)
- }catch{}
+  const raw=readSlot(slot)
+  S=JSON.parse(raw)
+  if(raw&&(!Array.isArray(S?.people)||!Number.isSafeInteger(S.time)))throw Error()
+  if(S?.people&&!S.divine)try{
+   if(!localStorage.getItem(key+'-legacy'))localStorage.setItem(key+'-legacy',raw)
+  }catch{}
+ }catch{
+  const failed=slot
+  S=null
+  slot=freeSlot18()
+  if(!slot){slot=failed;vaultBlocked12=true;saved=false}
+  setTimeout(()=>toast('槽位 '+failed+' 无法读取，已保护原存档。'+(vaultBlocked12?'自动保存已暂停。':'新世界将写入槽位 '+slot+'。')),500)
+ }
  if(!S?.people){newWorld();awaken();drawGround(phase());beginWorld(slot);return}
  S.created=true;awaken();drawGround(phase());catchUp()
 }

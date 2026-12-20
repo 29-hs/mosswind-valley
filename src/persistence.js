@@ -48,6 +48,10 @@ function unpackWorld(str){
 
 // When earlier versions or several large worlds use up Web Storage, keep each
 // old key untouched and put v13 saves in a separate transactional local database.
+const slots18=Array.from({length:9},(_,i)=>i+1)
+function freeSlot18(){
+ return slots18.find(i=>{try{return !readSlot(i)}catch{return false}})
+}
 const vaultFlag12='mosswind-v12-large',vaultRows12=new Map(),vaultLegacy13=new Map()
 let vaultDB12,vaultMode12=false,vaultActive12=0,vaultBlocked12=false,writes12=0
 function vaultOpen12(){
@@ -64,17 +68,18 @@ function vaultBoot12(start){
   expected=localStorage.getItem(vaultFlag12)==='1'
   if(!expected)localStorage.setItem(vaultFlag12,'0')
  }catch{expected=true}
- if(!expected)return start()
+ // The browser may have refused the localStorage flag after a successful database write.
  vaultOpen12().then(db=>new Promise((ok,no)=>{
-  let tx=db.transaction('worlds'),req=tx.objectStore('worlds').getAll()
+  let tx=db.transaction('worlds'),req=tx.objectStore('worlds').getAll(IDBKeyRange.upperBound(130+slots18.length))
   tx.oncomplete=()=>ok(req.result)
   tx.onabort=()=>no(tx.error)
  })).then(rows=>{
+  if(!expected&&!rows.some(row=>row.id===130))return
   vaultMode12=true
   // IDs 0–3 belong to 12.0. Preserve them as read-only fallbacks.
   for(let t of rows)if(t.id===0)vaultActive12=t.active;else if(t.id<=3)vaultLegacy13.set(t.id,t.raw)
-  for(let t of rows)if(t.id===130)vaultActive12=t.active;else if(t.id>130&&t.id<=133)vaultRows12.set(t.id-130,t.raw)
- },()=>{vaultBlocked12=true}).then(()=>{
+  for(let t of rows)if(t.id===130)vaultActive12=t.active;else if(t.id>130&&t.id<=130+slots18.length)vaultRows12.set(t.id-130,t.raw)
+ },()=>{vaultBlocked12=expected}).then(()=>{
   start()
   if(vaultBlocked12)toast('无法打开扩展存储，自动保存已暂停。请先导出当前存档。')
  })
