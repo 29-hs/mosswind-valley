@@ -18,11 +18,11 @@ function loadGame(){
  slot=slots18.includes(active)?active:1
  try{
   const raw=readSlot(slot)
-  S=JSON.parse(raw)
-  if(raw&&(!Array.isArray(S?.people)||!Number.isSafeInteger(S.time)))throw Error()
+  S=parseSlot18(raw)
   if(S?.people&&!S.divine)try{
    if(!localStorage.getItem(key+'-legacy'))localStorage.setItem(key+'-legacy',raw)
   }catch{}
+  if(S){S.created=true;awaken();drawGround(phase());catchUp()}
  }catch{
   const failed=slot
   S=null
@@ -31,7 +31,6 @@ function loadGame(){
   setTimeout(()=>toast('槽位 '+failed+' 无法读取，已保护原存档。'+(vaultBlocked12?'自动保存已暂停。':'新世界将写入槽位 '+slot+'。')),500)
  }
  if(!S?.people){newWorld();awaken();drawGround(phase());beginWorld(slot);return}
- S.created=true;awaken();drawGround(phase());catchUp()
 }
 function catchUp(){
  if(net14)return
@@ -309,8 +308,6 @@ function importGame(){
    const data=JSON.parse(await readFile18(file))
    if(net14||S!==old||genesis!==wasCreating||slot!==originalSlot||creating!==destination)return
    validateTree18(data)
-   if(![0,1,3,10,50].includes(data.rate)||!Number.isInteger(data.time)||!projects[data.level]&&data.level!==6||!Array.isArray(data.log)||!Array.isArray(data.records)||!Array.isArray(data.people)||data.people.length<8||data.people.length>36)throw Error()
-   for(let [i,p] of data.people.entries())if(p.id!==i||!Array.isArray(p.path)||!Array.isArray(p.mem)||!p.encounters||!p.skills||!p.friends||!Object.hasOwn(verb,p.task)||!Number.isFinite(p.x+p.y+p.left+p.energy+p.hunger+p.social))throw Error()
    checkWorld(data)
    if(S.created&&(!genesis||creating===slot)&&!confirm('用这个存档替换当前山谷吗？'))return
    candidate=data;S=data;S.created=true;awaken()

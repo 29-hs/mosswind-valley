@@ -60,6 +60,27 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve('docs/i
   await q.reload()
   await q.click('[data-ritual=quick]')
   assert.deepEqual(await q.evaluate(()=>[slot,readSlot(1)]),[2,'bad json'])
+  const broken=await b.newPage()
+  await broken.goto(url)
+  await broken.click('[data-ritual=quick]')
+  const preserved=await broken.evaluate(()=>{
+   S.rate=0;save()
+   const current=S,copy=JSON.parse(JSON.stringify(S))
+   copy.people[0].mem=[null]
+   const raw=JSON.stringify(copy)
+   localStorage.setItem(storageKey(2),packWorld(raw))
+   localStorage.setItem(storageKey(3),'')
+   localStorage.setItem(storageKey(4),'{"time":125,"people":[]}')
+   switchSlot(2);switchSlot(3);switchSlot(4)
+   return [S===current,slot,freeSlot18(),readSlot(2)===raw,...[2,3,4].map(slotLabel)]
+  })
+  assert.deepEqual(preserved,[true,1,5,true,'无法读取','无法读取','无法读取'])
+  await broken.addInitScript(()=>localStorage.setItem('mosswind-v1-active','4'))
+  await broken.reload()
+  await broken.click('[data-ritual=quick]')
+  assert.deepEqual(await broken.evaluate(()=>[slot,readSlot(4)]),[5,'{"time":125,"people":[]}'])
+  await broken.close()
+  console.log('Incomplete records, empty data and interrupted slot changes preserved')
   const expected=await q.evaluate(async()=>{
    S.rate=0;summaryMode=true
    for(let i=0;i<1440*100;i++)tick()

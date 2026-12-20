@@ -183,7 +183,7 @@ function generations(){
 }
 
 function readSlot(i){
- return vaultRows12.get(+i)||unpackWorld(localStorage.getItem(storageKey(i)))||vaultLegacy13.get(+i)||unpackWorld(localStorage.getItem('mosswind-v12-slot'+i))||unpackWorld(localStorage.getItem("mosswind-v11-slot"+i))||unpackWorld(localStorage.getItem("mosswind-v10-slot"+i))||unpackWorld(localStorage.getItem("mosswind-v9-slot"+i))||unpackWorld(localStorage.getItem("mosswind-v8-slot"+i))||unpackWorld(localStorage.getItem("mosswind-v7-slot"+i))||unpackWorld(localStorage.getItem('mosswind-v6-slot'+i))||localStorage.getItem('mosswind-v5-slot'+i)||localStorage.getItem('mosswind-v4-slot'+i)||localStorage.getItem('mosswind-v3-slot'+i)||localStorage.getItem('mosswind-v2-slot'+i)||(i===1?localStorage.getItem(key):null)
+ return vaultRows12.get(+i)??unpackWorld(localStorage.getItem(storageKey(i)))??vaultLegacy13.get(+i)??unpackWorld(localStorage.getItem('mosswind-v12-slot'+i))??unpackWorld(localStorage.getItem("mosswind-v11-slot"+i))??unpackWorld(localStorage.getItem("mosswind-v10-slot"+i))??unpackWorld(localStorage.getItem("mosswind-v9-slot"+i))??unpackWorld(localStorage.getItem("mosswind-v8-slot"+i))??unpackWorld(localStorage.getItem("mosswind-v7-slot"+i))??unpackWorld(localStorage.getItem('mosswind-v6-slot'+i))??localStorage.getItem('mosswind-v5-slot'+i)??localStorage.getItem('mosswind-v4-slot'+i)??localStorage.getItem('mosswind-v3-slot'+i)??localStorage.getItem('mosswind-v2-slot'+i)??(i===1?localStorage.getItem(key):null)
 }
 function exchange(){
  if(day()%2||!S.laws.arrival)return

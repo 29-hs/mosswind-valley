@@ -50,7 +50,7 @@ function unpackWorld(str){
 // old key untouched and put v13 saves in a separate transactional local database.
 const slots18=Array.from({length:9},(_,i)=>i+1)
 function freeSlot18(){
- return slots18.find(i=>{try{return !readSlot(i)}catch{return false}})
+ return slots18.find(i=>{try{return readSlot(i)==null}catch{return false}})
 }
 const vaultFlag12='mosswind-v12-large',vaultRows12=new Map(),vaultLegacy13=new Map()
 let database18=null,vaultDB12,vaultMode12=false,vaultActive12=0,vaultBlocked12=false,writes12=0

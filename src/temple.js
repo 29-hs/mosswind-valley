@@ -3,8 +3,14 @@ let slot=1,creating=1,ritual=null,chosen='',target=0,draft=null,audioCtx,melody
 function safeText(s,n=48){return String(s).replace(/[<>&"'\x00-\x1f]/g,'').trim().slice(0,n)}
 function options(list,v){return list.map(([k,s])=>`<option value="${k}" ${k==v?'selected':''}>${s}</option>`).join('')}
 function storageKey(i){return 'mosswind-v13-slot'+i}
+function parseSlot18(raw){
+ if(raw==null)return null
+ const data=JSON.parse(raw)
+ checkWorld(data)
+ return data
+}
 function slotLabel(i){
- try{let raw=readSlot(i);if(!raw)return '空白世界';let s=JSON.parse(raw);return Array.isArray(s?.people)?`${safeText(s.title||'苔风谷',10)} · 第 ${day(s.time)} 天`:'无法读取'}catch{return '无法读取'}
+ try{const s=parseSlot18(readSlot(i));return s?`${safeText(s.title||'苔风谷',10)} · 第 ${day(s.time)} 天`:'空白世界'}catch{return '无法读取'}
 }
 function beginWorld(i){
  creating=i;genesis=true;ritual={era:0,tone:0,title:'苔风谷',seed:Math.floor(Math.random()*90000000)+10000000,souls:talents.slice(0,8).map((wish,trait)=>({wish,trait}))}
@@ -93,13 +99,17 @@ function slotUI(){
 }
 function switchSlot(i){
  if(!slots18.includes(i)||net14)return
- const label=slotLabel(i)
- if(label==='无法读取')return toast('该世界无法读取，已保留原存档。')
- save()
- if(label==='空白世界')return beginWorld(i)
- let data=JSON.parse(readSlot(i))
- if(!data?.people)return
- slot=i;S=data;S.created=true;awaken();catchUp();setAtlas(true);accum=0;resetCamera();$('labels').replaceChildren();openPanel('');save()
+ const previous=S,oldSlot=slot
+ try{
+  const data=parseSlot18(readSlot(i))
+  save()
+  if(!data)return beginWorld(i)
+  slot=i;S=data;S.created=true;awaken();catchUp()
+ }catch{
+  if(S!==previous){S=previous;slot=oldSlot;awaken()}
+  return toast('该世界无法读取，已保留原存档。')
+ }
+ setAtlas(true);accum=0;resetCamera();$('labels').replaceChildren();openPanel('');save()
 }
 function dashboard(){
  let d=S.divine
