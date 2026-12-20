@@ -17,7 +17,8 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     if(id<=2)await new Promise(resolve=>opts.signal.addEventListener('abort',resolve,{once:true}))
     const data=JSON.parse(opts.body)
     if(!data.system||data.prompt.length>80||data.options.num_ctx!==1024)throw Error('Context exceeded')
-    return Response.json({response:id%2?'今天的任务编号'+id+' farm':JSON.stringify({reply:'今天的任务编号'+id+'。重复一句。',task:'farm'})})
+    window.lastOptions=data
+    return Response.json({prompt_eval_count:407,eval_count:35,response:id%2?'今天的任务编号'+id+' farm':JSON.stringify({reply:'今天的任务编号'+id+'。重复一句。',task:'farm'})})
    }
   })
   await p.click('[data-hub=probe]')
@@ -26,6 +27,9 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
   await p.selectOption('#model18','larger')
   assert.ok((await p.textContent('#localState18')).includes('2500 MB'))
   await p.selectOption('#model18','')
+  await p.click('#runtime18 summary')
+  await p.selectOption('#threads18','1')
+  await p.selectOption('#retention18','0')
   await p.selectOption('#interval18','300')
   await p.fill('#talk17','今天想吃什么？')
   for(let i=0;i<2;i++)await p.click('[data-hub=autoAI]')
@@ -50,6 +54,9 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
    return [m.length,S.turn18,S.people.slice(0,3).every(p=>p.idea17==='farm'),sends]
   })
   assert.deepEqual(state,[5,3,true,14])
+  assert.deepEqual(await p.evaluate(()=>[lastOptions.keep_alive,lastOptions.options.num_thread,lastOptions.options.num_gpu]),[0,1,0])
+  assert.match(await p.textContent('#localState18'),/输入 407 .*输出 35/)
+  assert.match(await p.evaluate(()=>tokenStats18({prompt_eval_count:935,eval_count:30})),/接近上下文上限/)
   assert.equal(await p.locator('#recall18 li').count(),5)
   assert.ok(await p.evaluate(()=>nextThought17-Date.now()>280000))
   await p.reload()

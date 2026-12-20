@@ -3,6 +3,20 @@ let auto17=null,thinking17=false,nextThought17=0,request18=null
 const local18='http://127.0.0.1:11434/api/'
 const replyActions18=/\b(farm|wood|learn|fish|chat|walk)\b/gi
 let interval18=30,localStatus18='尚未检测。点击检测只读取本机模型列表，不生成回答。'
+const threadChoices18=[1,2,4,8].filter(n=>n<=(navigator.hardwareConcurrency||2))
+let threads18=threadChoices18.filter(n=>n<=4).at(-1),retention18=120
+function runtimePanel18(){
+ if(net14)return ''
+ return '<details id="runtime18"><summary>本机算力与内存</summary>'+
+  '<label>CPU 推理线程 '+select17('threads18',threadChoices18.map(n=>[n,n+' 线程']),threads18)+'</label>'+
+  '<label>回答后保留模型 '+select17('retention18',[[0,'立即释放'],[30,'30 秒'],[120,'2 分钟'],[300,'5 分钟']],retention18)+'</label>'+
+  '<p>下次请求起生效，刷新后重置。线程少通常更省算力。立即释放会使下次对话重新加载模型。实际占用由本机 Ollama 决定。</p></details>'
+}
+function tokenStats18(data){
+ const input=data.prompt_eval_count,output=data.eval_count
+ if(!Number.isSafeInteger(input)||!Number.isSafeInteger(output)||input<0||output<0)return ''
+ return ' · 输入 '+input+' / 输出 '+output+' 词元'+(input+output>=960?' · 接近上下文上限':'')
+}
 function showLocal18(message){
  localStatus18=message
  const line=$('localState18')
@@ -46,8 +60,8 @@ async function localModel18(signal){
  if(!model)throw Error('没有可用的轻量本机模型。可安装 qwen2.5:0.5b。')
  return model
 }
-function modelInfo18(model){
- return model.name+(model.size?' · 文件 '+Math.round(model.size/1e6)+' MB':'')+' · 本机 CPU · 上下文 1024 词元'
+function modelInfo18(model,threads=threads18){
+ return model.name+(model.size?' · 文件 '+Math.round(model.size/1e6)+' MB':'')+' · 本机 CPU '+threads+' 线程 · 上下文 1024 词元'
 }
 function failure18(err){
  if(err.name==='TimeoutError')return '等待本机模型超时。'
@@ -163,16 +177,17 @@ async function ask17(ai,person=null){
    const signal=ms=>AbortSignal.any([controller.signal,AbortSignal.timeout(ms)])
    const model=await localModel18(signal(3500))
    if(controller.signal.aborted)return
-   showLocal18(modelInfo18(model)+' · 正在思考…')
+   const threads=threads18
+   showLocal18(modelInfo18(model,threads)+' · 正在思考…')
    const start=performance.now()
-   const response=await fetch(local18+'generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:model.name,system:prompt18(p,q),prompt:safeText(q,80),format:replySchema18,stream:false,keep_alive:'2m',options:{temperature:.35,num_predict:96,num_ctx:1024,num_gpu:0}}),signal:signal(75000)})
+   const response=await fetch(local18+'generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:model.name,system:prompt18(p,q),prompt:safeText(q,80),format:replySchema18,stream:false,keep_alive:retention18?retention18+'s':0,options:{num_thread:threads,temperature:.35,num_predict:96,num_ctx:1024,num_gpu:0}}),signal:signal(75000)})
    if(!response.ok)throw Error()
-   const text=(await response.json()).response
-   const result=parseReply18(text,q)
+   const data=await response.json()
+   const result=parseReply18(data.response,q)
    reply=result.reply
    if(result.picked)task=result.picked
    source=model.name
-   if(request18===ticket)showLocal18(modelInfo18(model)+' · 上次用时 '+((performance.now()-start)/1000).toFixed(1)+' 秒')
+   if(request18===ticket)showLocal18(modelInfo18(model,threads)+' · 上次用时 '+((performance.now()-start)/1000).toFixed(1)+' 秒'+tokenStats18(data))
   }catch(err){
    if(request18===ticket)showLocal18(failure18(err))
    source='规则回退'}
@@ -220,6 +235,8 @@ document.addEventListener('change',e=>{
   const chosen=installed18.find(m=>m.name===choice18)
   showLocal18(chosen?modelInfo18(chosen):'下次对话将自动选择轻量模型。')
  }
+ if(e.target.id==='threads18'&&threadChoices18.includes(+e.target.value))threads18=+e.target.value
+ if(e.target.id==='retention18'&&[0,30,120,300].includes(+e.target.value))retention18=+e.target.value
  if(e.target.id==='interval18'){
   const value=Number(e.target.value)
   if([30,60,120,300].includes(value)){
