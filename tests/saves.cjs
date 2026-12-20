@@ -60,6 +60,24 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve('docs/i
   await q.reload()
   await q.click('[data-ritual=quick]')
   assert.deepEqual(await q.evaluate(()=>[slot,readSlot(1)]),[2,'bad json'])
+  const expected=await q.evaluate(async()=>{
+   S.rate=0;summaryMode=true
+   for(let i=0;i<1440*100;i++)tick()
+   summaryMode=false
+   for(let i=0;i<6;i++){S.title='大世界'+i;save()}
+   while(writes12)await new Promise(r=>setTimeout(r,10))
+   if(!vaultMode12||!saved)throw Error('Large save did not commit')
+   const data=await new Promise((ok,no)=>{
+    const req=database18.transaction('worlds').objectStore('worlds').get(132)
+    req.onsuccess=()=>ok(req.result.raw);req.onerror=()=>no(req.error)
+   })
+   if(data!==JSON.stringify(S))throw Error('Database write out of order')
+   return [S.title,S.time,S.continent.rand]
+  })
+  await q.reload()
+  await q.waitForFunction(()=>typeof S!=='undefined'&&S?.created)
+  assert.deepEqual(await q.evaluate(()=>[S.title,S.time,S.continent.rand]),expected)
+  console.log('Large save commit, write ordering and reload passed')
   console.log('Quota fallback, damaged save protection, cloud import and slot 9 reload passed')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -53,7 +53,7 @@ function freeSlot18(){
  return slots18.find(i=>{try{return !readSlot(i)}catch{return false}})
 }
 const vaultFlag12='mosswind-v12-large',vaultRows12=new Map(),vaultLegacy13=new Map()
-let vaultDB12,vaultMode12=false,vaultActive12=0,vaultBlocked12=false,writes12=0
+let database18=null,vaultDB12,vaultMode12=false,vaultActive12=0,vaultBlocked12=false,writes12=0
 function vaultOpen12(){
  return vaultDB12??=new Promise((ok,no)=>{
   let req=indexedDB.open('mosswind-saves-12',1)
@@ -71,14 +71,14 @@ function vaultBoot12(start){
  // The browser may have refused the localStorage flag after a successful database write.
  vaultOpen12().then(db=>new Promise((ok,no)=>{
   let tx=db.transaction('worlds'),req=tx.objectStore('worlds').getAll(IDBKeyRange.upperBound(130+slots18.length))
-  tx.oncomplete=()=>ok(req.result)
+  tx.oncomplete=()=>{database18=db;ok(req.result)}
   tx.onabort=()=>no(tx.error)
  })).then(rows=>{
   if(!expected&&!rows.some(row=>row.id===130))return
   vaultMode12=true
   // IDs 0–3 belong to 12.0. Preserve them as read-only fallbacks.
   for(let t of rows)if(t.id===0)vaultActive12=t.active;else if(t.id<=3)vaultLegacy13.set(t.id,t.raw)
-  for(let t of rows)if(t.id===130)vaultActive12=t.active;else if(t.id>130&&t.id<=130+slots18.length)vaultRows12.set(t.id-130,t.raw)
+  for(let t of rows)if(t.id===130)vaultActive12=t.active;else if(t.id>130&&t.id<=130+slots18.length){vaultRows12.set(t.id-130,t.raw);committed18.add(t.id-130)}
  },()=>{vaultBlocked12=expected}).then(()=>{
   start()
   if(vaultBlocked12)toast('无法打开扩展存储，自动保存已暂停。请先导出当前存档。')
@@ -88,22 +88,44 @@ function failSave12(){
  if(saved)toast('浏览器无法保存，请在设置里导出存档')
  saved=false
 }
+function localWrite18(id,raw){
+ try{
+  localStorage.setItem(storageKey(id),packWorld(raw))
+  localStorage.setItem(key+'-active',id)
+  saved=true
+  return true
+ }catch{return false}
+}
+const committed18=new Set()
 function writeVault12(db,id,raw){
- let tx=db.transaction('worlds','readwrite')
- tx.oncomplete=()=>{writes12--;saved=true}
- tx.onabort=()=>{writes12--;failSave12()}
- tx.objectStore('worlds').put({id:id+130,raw})
- tx.objectStore('worlds').put({id:130,active:id})
+ let tx
+ const failed=()=>{
+  writes12--
+  if(vaultRows12.get(id)!==raw)return
+  // A failed first migration can still use the synchronous slot. Never mask a
+  // previously committed database row with an older browser-storage copy.
+  if(!committed18.has(id)&&localWrite18(id,raw))return
+  failSave12()
+ }
+ try{
+  tx=db.transaction('worlds','readwrite')
+  tx.oncomplete=()=>{writes12--;committed18.add(id);saved=true}
+  tx.onabort=failed
+  const store=tx.objectStore('worlds')
+  store.put({id:id+130,raw})
+  store.put({id:130,active:id})
+ }catch{
+  if(tx){try{tx.abort()}catch{}}
+  else failed()
+ }
 }
 function writeGame12(id,raw){
  if(vaultBlocked12){saved=false;return}
- try{localStorage.setItem(key+'-active',id)}catch{}
- if(!vaultMode12){
-  try{localStorage.setItem(storageKey(id),packWorld(raw));saved=true;return}catch{}
- }
+ // Large saves avoid synchronous LZW compression on the animation thread.
+ if(!vaultMode12&&(!database18||raw.length<900000)&&localWrite18(id,raw))return
+ if(!database18){failSave12();return}
  vaultMode12=true
  try{localStorage.setItem(vaultFlag12,'1')}catch{}
  vaultActive12=id;vaultRows12.set(id,raw);writes12++
- vaultOpen12().then(db=>writeVault12(db,id,raw)).catch(()=>{writes12--;failSave12()})
+ writeVault12(database18,id,raw)
 }
-
