@@ -15,7 +15,9 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
     if(url.endsWith('tags'))return Response.json({models:[{name:'qwen2.5:0.5b'},{name:'larger',size:2500000000},{name:'remote',remote_host:'example'}]})
     const id=++sends
     if(id<=2)await new Promise(resolve=>opts.signal.addEventListener('abort',resolve,{once:true}))
-    return Response.json({response:'今天的任务编号'+id+' farm'})
+    const data=JSON.parse(opts.body)
+    if(!data.system||data.prompt.length>80||data.options.num_ctx!==1024)throw Error('Context exceeded')
+    return Response.json({response:id%2?'今天的任务编号'+id+' farm':JSON.stringify({reply:'今天的任务编号'+id+'。重复一句。',task:'farm'})})
    }
   })
   await p.click('[data-hub=probe]')
@@ -53,6 +55,28 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
   await p.reload()
   await p.waitForFunction(()=>S?.turn18===3)
   assert.equal(await p.evaluate(()=>S.people[1].moments18.length),5)
+  assert.equal(await p.evaluate(()=>parseReply18('{"reply":"今天去钓鱼。别的话。","task":"fish"}').reply),'今天去钓鱼。')
+  assert.ok(await p.evaluate(()=>{try{parseReply18('明天一起去钓鱼吗？ fish','明天一起去钓鱼吗');return false}catch{return true}}))
+  const recall=await p.evaluate(async()=>{
+   S.rate=0;open17(0)
+   const who=S.people[0],friend=S.people[4],old=names[4]
+   who.friends[4]=90
+   memory(who,'和'+old+'约好一起去钓鱼。',S.time,{withId:4,promised:'fish'})
+   for(let i=0;i<5;i++)memory(who,'刚才在散步'+i)
+   const q='你和'+old+'最近怎么样？'
+   $('talk17').value=q
+   preview18()
+   const preview=$('context18').textContent
+   const prompt=prompt18(who,q)
+   await ask17(false)
+   const reply=$('answer17').textContent
+   succeed(friend)
+   who.task='fish';complete(who)
+   const promise=who.mem.find(m=>m.msg.includes('想起了和'))
+   return [preview.includes(old)&&preview.includes('钓鱼'),prompt.includes('挚友'),reply.includes('钓鱼'),promise?.msg.includes(old),!!social18(who,names[4]).memory]
+  })
+  assert.deepEqual(recall,[true,true,true,true,false])
+  console.log('Relationship recall and inherited slot separation passed')
   console.log('Request cancellation, deduplication, rotation and bounded recall passed')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

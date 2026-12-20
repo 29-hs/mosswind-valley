@@ -133,6 +133,12 @@ function succeed(elder,c){
  a.died=S.time;milestone(elder.uid,'在'+titles(t)+'安然离世。')
  for(let o of S.people){
   if(o.friends[id])memory(o,'和'+old+'告别了。')
+  // The next generation will reuse this movement slot. Keep the old memory
+  // without transferring promises or disputes to the successor.
+  for(const m of o.mem)if(m.withId===id){
+   m.former=old
+   delete m.withId
+  }
   delete o.friends[id];delete o.encounters[id]
   if(o.met===id){o.met=-1;if(o.task==='chat'){o.task='walk';o.left=10}}
  }

@@ -34,7 +34,7 @@ function open17(page,keep=false){
  const table=$('paper17').querySelector('.wrap17')
  if(table&&sideways)table.scrollLeft=sideways
  if(page17===1)quote18()
- if(page17===0){options18();showLocal18(localStatus18);recall18()}
+ if(page17===0){options18();showLocal18(localStatus18);recall18();preview18()}
  $('paper17').scrollTop=top
 }
 function table17(cols,rows){
@@ -52,10 +52,10 @@ function residents17(w){
  select17('town17',w.cities.map(c=>[c.id,c.name+' · '+countryName(c.owner)]),c.id)+'<input type="number" min="1" max="'+size+'" id="person17" value="'+(resId17+1)+'">'+button17('read','查找')+button17('random','随机走访')+
  (size?'<section><h3>'+v.name+' · '+v.age+' 岁 · '+v.job+' · '+v.trait+'</h3><p>'+c.name+'　'+(resId17+1)+' / '+fullNumber(size)+'　'+(f?'心情 '+f.mood:'尚未关注')+'</p>'+button17('pin',f?'取消关注':'关注此人',!!net14)+(f?f.log.map(s=>'<p>'+esc14(s)+'</p>').join(''):'')+'</section>':'<p>此地尚无人定居。</p>')+
  w.plus.pins.map(r=>button17('visit/'+r.city+'/'+r.id,province(r.city).name+' · '+person17(province(r.city),r.id).name)).join('')+
- '<h2>故乡居民 · 本地对话</h2><p>可向本机 Ollama 请求回答。只提交所选人物的姓名、性格、愿望、三条近期记忆、至多两条对话回忆、体力与饱腹度和你的话。无可用模型时使用本地规则。浏览器限制连接时，请改用本机启动器。建议会影响下一次白天行动，生存需求仍优先。</p>'+
+ '<h2>故乡居民 · 本地对话</h2><p>可向本机 Ollama 请求回答。只提交所选人物的姓名、性格、愿望、一位相关居民的姓名与关系、最多三条相关记忆、至多两条对话回忆、体力与饱腹度和你的话。无可用模型时使用本地规则。浏览器限制连接时，请改用本机启动器。建议会影响下一次白天行动，生存需求仍优先。</p>'+
  button17('probe','检测本机模型',!!net14)+'<p role="status" id="localState18"></p><select hidden id="model18" aria-label="本机模型"></select>'+
  select17('talkWho17',S.people.map(p=>[p.id,names[p.id]+' · '+traits[p.trait]]))+
- '<input id="talk17" maxlength="80" placeholder="今天想做些什么？">'+button17('ask','本地模型对话',!!net14)+button17('rule','规则对话',!!net14)+'<button id="stop18" data-hub="stopAI" hidden>停止回答</button><p id="answer17" role="status"></p><details hidden><summary>最近对话回忆</summary><ol id="recall18"></ol></details><label>自主思考最短间隔 '+select17('interval18',[[30,'30 秒'],[60,'1 分钟'],[120,'2 分钟'],[300,'5 分钟']],interval18)+'</label>'+button17('autoAI',auto17===S?'关闭自主思考':'开启本机自主思考',!!net14)+'<p>开启后，每个游戏日轮到一名故乡居民调用本机模型，决定下一项活动。每次最多一人，按现实时间限频。仅本次单机有效。</p>'
+ '<input id="talk17" maxlength="80" placeholder="今天想做些什么？">'+button17('ask','本地模型对话',!!net14)+button17('rule','规则对话',!!net14)+'<button id="stop18" data-hub="stopAI" hidden>停止回答</button><p id="answer17" role="status"></p><details><summary>这次会想起什么</summary><p id="context18"></p></details><details hidden><summary>最近对话回忆</summary><ol id="recall18"></ol></details><label>自主思考最短间隔 '+select17('interval18',[[30,'30 秒'],[60,'1 分钟'],[120,'2 分钟'],[300,'5 分钟']],interval18)+'</label>'+button17('autoAI',auto17===S?'关闭自主思考':'开启本机自主思考',!!net14)+'<p>开启后，每个游戏日轮到一名故乡居民调用本机模型，决定下一项活动。每次最多一人，按现实时间限频。仅本次单机有效。</p>'
 }
 function stock18(peers,j){
  return peers.filter(i=>nation(i).dev.stores[j]>=3).sort((a,b)=>{

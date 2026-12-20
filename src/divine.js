@@ -27,6 +27,8 @@ function initSoul(p){
  p.born??=S.time-(p.id<8?1440*(2+p.id):0);p.generation??=1;p.sick??=0
 }
 function awaken(){
+ if(auto17&&auto17!==S){auto17=null;nextThought17=0}
+ if(request18&&request18.world!==S)cancel18()
  if(!Number.isSafeInteger(S.turn18)||S.turn18<0)S.turn18=0
  for(const p of S.people)p.moments18=Array.isArray(p.moments18)?p.moments18.slice(0,5).map(v=>safeText(v,46)):[]
  S.title??='苔风谷';S.origin??=S.seed;S.tone??=-1

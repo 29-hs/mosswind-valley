@@ -63,10 +63,63 @@ async function probe18(){
  catch(err){showLocal18(failure18(err))}
  finally{button.disabled=false}
 }
+function social18(p,q){
+ const named=S.people.find(o=>o!==p&&names[o.id]&&q.includes(names[o.id]))
+ const friends=S.people.filter(o=>o!==p&&p.friends[o.id]>0).sort((a,b)=>p.friends[b.id]-p.friends[a.id])
+ const peer=named||lookup(p.partner)||friends[0]
+ if(!peer)return null
+ const name=safeText(names[peer.id],12),strength=p.friends[peer.id]||0
+ const tie=peer.uid===p.partner?(p.married?'伴侣':'恋人'):strength>=80?'挚友':strength>=40?'朋友':strength?'熟人':'尚不熟悉'
+ const memory=p.mem.find(m=>m.withId===peer.id&&m.msg.includes(name))
+ const line=tie==='尚不熟悉'?'我跟'+name+'还不熟。':name+'是我的'+tie+'。'
+ return {name,tie,line,memory,named:!!named}
+}
+function selected18(p,q){
+ const relation=social18(p,q)
+ const promise=p.mem.find(m=>m.promised&&!m.kept&&S.time-m.time<1000)
+ const divine=/神|祈|梦|显迹|雨/.test(q)&&p.mem.find(m=>m.holy&&(!q.includes('雨')||m.msg.includes('雨')))
+ const memories=[...new Set([divine,relation?.memory,promise,...p.mem].filter(Boolean))].slice(0,3)
+ return {relation,memories}
+}
+function preview18(){
+ const box=$('context18')
+ if(!box||net14)return
+ const p=S.people[value17('talkWho17')]
+ if(!p)return
+ const {relation,memories}=selected18(p,$('talk17').value)
+ box.textContent=(relation?relation.name+' · '+relation.tie+'。':'')+memories.map(m=>'第 '+day(m.time)+' 天，'+safeText(m.msg,58)).join(' ')
+}
+document.addEventListener('input',e=>{if(e.target.id==='talk17')preview18()})
 function prompt18(p,q){
- const recent=p.mem.slice(0,3).map(m=>safeText(m.msg,58))
+ const {relation,memories}=selected18(p,q)
+ const recent=memories.map(m=>safeText(m.msg,58))
+ const bond=relation?.line||''
  const recollections=(p.moments18||[]).filter(x=>!recent.some(m=>m.includes(x.slice(0,18)))).slice(0,2)
- return '你是山谷居民'+safeText(names[p.id],12)+'，性格'+traits[p.trait]+'，心愿'+wishes[p.wish]+'。'+seasons[phase()]+'季，体力'+round(p.energy)+'，饱腹'+round(p.hunger)+'。记忆：'+recent.concat(recollections).join('。')+'。访客问：'+safeText(q,80)+'。用第一人称中文说一句具体的回答，最后另起一行选择下一项活动，只写 farm、wood、learn、fish、chat、walk 之一。'
+ return '扮演村民'+safeText(names[p.id],12)+'，用第一人称和旅人说话。只挑一件有关的小事回答，不能把计划当成已完成的经历。不要照抄资料，不反问。reply用一句不超过25字的口语。task填下一步打算做的事。钓鱼fish，种地farm，散步walk，伐木wood，读书learn，聊天chat。\n背景：'+seasons[phase()]+'季，'+activity[p.task]+'。性格'+traits[p.trait]+'，心愿是'+wishes[p.wish]+'。体力'+round(p.energy)+'，饱腹'+round(p.hunger)+'。'+bond+'经历：'+recent.concat(recollections).join('；')
+}
+const replySchema18={
+ type:'object',additionalProperties:false,required:['reply','task'],
+ properties:{reply:{type:'string'},task:{type:'string',enum:['farm','wood','learn','fish','chat','walk']}}
+}
+function parseReply18(text,question=''){
+ let reply,picked
+ text=String(text||'').trim()
+ if(text.startsWith('{')){
+  const data=JSON.parse(text)
+  if(typeof data.reply!=='string'||!replySchema18.properties.task.enum.includes(data.task))throw Error('本机模型返回的活动无效。')
+  reply=data.reply; picked=data.task
+ }else{
+  // Legacy models sometimes return the action on a separate line.
+  picked=text.match(replyActions18)?.at(-1)?.toLowerCase()
+  reply=text.replace(replyActions18,'')
+ }
+ reply=safeText(reply,100)
+ const sentence=reply.match(/^[^。！？]+[。！？]/u)
+ if(sentence)reply=sentence[0]
+ const clean=s=>s.replace(/[\p{P}\s]/gu,'')
+ if(question&&clean(reply)===clean(question))throw Error('本机模型重复了提问，已改用规则回答。')
+ if(!reply||reply.length>70)throw Error('本机回答不完整。')
+ return {reply,picked}
 }
 function remember18(p,reply){
  const line=safeText(reply,46)
@@ -92,7 +145,7 @@ async function ask17(ai,person=null){
   if(person||ai&&request18.ans===ans&&request18.q===q&&request18.person===p)return
   cancel18()
  }
- const controller=new AbortController(),ticket={controller,ans,q,person:p}
+ const controller=new AbortController(),ticket={controller,ans,q,person:p,world}
  request18=ticket
  let task=/农|种|田/.test(q)?'farm':/读|学/.test(q)?'learn':/树|木/.test(q)?'wood':/鱼/.test(q)?'fish':/聊/.test(q)?'chat':p.wish
  let reply='',source='规则'
@@ -104,23 +157,33 @@ async function ask17(ai,person=null){
    if(controller.signal.aborted)return
    showLocal18(modelInfo18(model)+' · 正在思考…')
    const start=performance.now()
-   const response=await fetch(local18+'generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:model.name,prompt:prompt18(p,q),stream:false,keep_alive:'2m',options:{num_predict:80,num_ctx:1024,num_gpu:0}}),signal:signal(75000)})
+   const response=await fetch(local18+'generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:model.name,system:prompt18(p,q),prompt:safeText(q,80),format:replySchema18,stream:false,keep_alive:'2m',options:{temperature:.35,num_predict:96,num_ctx:1024,num_gpu:0}}),signal:signal(75000)})
    if(!response.ok)throw Error()
    const text=(await response.json()).response
-   const picked=text.match(replyActions18)?.at(-1)
-   reply=safeText(text.replace(replyActions18,''),120)
-   if(!reply)throw Error()
-   if(picked)task=picked.toLowerCase()
+   const result=parseReply18(text,q)
+   reply=result.reply
+   if(result.picked)task=result.picked
    source=model.name
    if(request18===ticket)showLocal18(modelInfo18(model)+' · 上次用时 '+((performance.now()-start)/1000).toFixed(1)+' 秒')
   }catch(err){
    if(request18===ticket)showLocal18(failure18(err))
-   source='未收到模型回答，使用规则'}
+   source='规则回退'}
   if(request18!==ticket||S!==world||net14||!S.people.includes(p)||person&&auto17!==S)return
   if(person&&!reply){auto17=null;toast('没有收到本机模型的回应，已恢复规则决策。');return}
+  if(!reply&&!person){
+   const r=social18(p,q)
+   if(/雨|神迹|托梦/.test(q)&&p.mem.some(m=>m.holy)){
+    const miracle=p.mem.find(m=>m.holy&&(!q.includes('雨')||m.msg.includes('雨')))
+    if(miracle)reply='我记得，'+safeText(miracle.msg,58)
+   }
+   if(!reply&&r&&(r.named||/朋友|熟悉|伴侣|挚友/.test(q))){
+    reply=r.line+(r.memory?'我还记得，'+safeText(r.memory.msg,58):'有空我想和对方聊一聊。')
+    task=r.memory?.promised||'chat'
+   }
+  }
   reply||='我想'+wishes[p.wish]+'。等忙完手里的事，就去'+(verb[task]||'散步')+'吧。'
   p.idea17=task;memory(p,(person?'我的打算：':'与旅人交谈：')+reply)
-  if(!person){remember18(p,reply);recall18()}
+  if(!person){remember18(p,reply);recall18();preview18()}
   if(ans)ans.textContent=names[p.id]+' · '+reply+'　〔'+source+'〕'
   save()
  }finally{

@@ -224,7 +224,7 @@ function complete(p){
  }
  divineResult(p,a)
  let vow=p.mem.find(m=>m.promised===a&&!m.kept&&S.time-m.time<1000)
- if(vow){vow.kept=true;p.joy+=5;memory(p,'想起了和'+names[vow.withId]+'的约定，今天特地去'+verb[a]+'。')}
+ if(vow){vow.kept=true;p.joy+=5;memory(p,'想起了和'+(vow.former||names[vow.withId])+'的约定，今天特地去'+verb[a]+'。')}
  if(a===p.wish){if(p.finished===0||p.finished%20===19)milestone(p.uid,'实现心愿 · '+wishes[a]);p.joy+=8;p.finished++;p.wish=choose(['farm','chat','learn','wood','fish','walk',gift(p)])}
  p.skills[a]=(p.skills[a]||0)+1
  if(msg){memory(p,msg+'。');if(random()<(p.town?.12:.65)||a==='build')news(n+msg+'。',kind,i)}
