@@ -1,0 +1,40 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "mosswind-rooms",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-05-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": false
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ROOMS",
+        "class_name": "ValleyRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "ValleyRoom"
+      ]
+    }
+  ],
+  "vars": {
+    "PAGE_ORIGIN": "https://29-hs.github.io"
+  },
+  "ratelimits": [
+    {
+      "name": "JOIN_LIMIT",
+      "namespace_id": "14981",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+#room14{box-sizing:border-box;width:min(470px,94vw);max-height:92dvh;overflow:auto;border:1px solid #63857b;border-radius:20px;background:linear-gradient(155deg,#203f3c,#102227 70%);color:#f9f3d8;padding:22px;box-shadow:0 15px 60px #06161788;font:15px/1.6 system-ui}
+#room14::backdrop{background:#071e24a8;backdrop-filter:blur(4px)}
+#room14 [hidden]{display:none!important}
+#room14 header,#room14 div{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#room14 header{font-size:20px;border-bottom:1px solid #ffffff25;padding-bottom:12px;margin-bottom:14px}
+#room14 p,#room14 label{font-size:13px;color:#bdd7cc;display:block;margin:12px 0}
+#room14 input{box-sizing:border-box;width:100%;min-width:0;border:1px solid #53746e;color:#fff;background:#0d2429;padding:11px;border-radius:9px;font:inherit}
+#room14 button,#roomHud14{white-space:nowrap;border:1px solid #769488;background:#29514d;color:#fff5d1;font-weight:bold;border-radius:10px;padding:9px 13px;cursor:pointer}
+#room14 .join14,#birth [data-net]{background:#edca82;color:#192a29}
+#room14 button:hover,#roomHud14:hover{filter:brightness(1.2)}
+#entry14 button,#birth [data-net]{width:100%}
+#room14 #info14{color:#ffd589;margin-bottom:0}
+#room14 .person14{padding:7px 0;border-bottom:1px solid #ffffff20;font-size:13px;flex-wrap:wrap}
+#actions14{margin:14px 0;flex-wrap:wrap}
+#log14{height:100px;overflow:auto;background:#061a2090;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:10px 0;padding:10px}
+#room14 #leave14{background:none;color:#ffb79a;margin-top:14px;border:none}
+#stage.online14 #speed,#stage.online14 #gear,#stage.online14 #storage{display:none!important}
+@media(max-width:760px){#roomHud14{padding:6px;font-size:12px}#tools:has(#roomHud14) #storage{display:none}#room14{padding:14px}}

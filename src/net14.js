@@ -1,0 +1,272 @@
+let net14=null
+const alphabet14='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const code14=()=>Array.from(crypto.getRandomValues(new Uint8Array(20)),v=>alphabet14[v%32]).join('')
+const token14=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('')
+const esc14=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
+function tell14(s){
+ $('info14').textContent=s
+ if(desk13){desk13.hint=s;if($('status13'))$('status13').textContent=s}
+ if(!$('room14').open&&!desk13)toast(s)
+}
+function send14(m){if(net14?.ws?.readyState===1)net14.ws.send(JSON.stringify(m))}
+function open14(){
+ if(!$('room14').open)$('room14').showModal()
+ draw14()
+}
+function draw14(){
+ let r=net14
+ $('entry14').hidden=!!r
+ $('inside14').hidden=!r
+ if(!r)return
+ let me=mySeat14(),host=r.peers.find(p=>p.host)
+ $('roomTitle14').textContent=r.title+' · '+(r.online?(host&&!host.online?'房主离线':r.active?'已连接':'同步中'):'连接中')
+ $('invite14').value=r.code.match(/.{5}/g).join('-')
+ $('people14').innerHTML=r.peers.map(p=>'<div class="person14"><b>'+esc14(p.name)+(p.id===r.id?'（我）':'')+'</b><span>'+(p.host?'房主 · ':'')+(p.country>=0?countryName(p.country):'旁观')+'</span><small>'+(!p.online?'暂离':p.ready?'已准备':'在线')+'</small>'+(r.host&&!p.host?'<button data-net="kick/'+p.id+'">移出</button>':'')+'</div>').join('')
+ $('actions14').innerHTML=(r.active?'<button data-net="desk" class="join14">'+(me?.country>=0?'进入内阁':'选择国家')+'</button>':'')+(me?.country>=0?'<button data-net="ready">'+(me.ready?'取消准备':'我准备好了')+'</button>':'')+(r.host?'<button data-net="day">推进一天</button><button data-net="lock">'+(r.locked?'开放邀请':'锁定房间')+'</button>':'')
+ $('leave14').textContent=r.host?'结束房间':'离开房间'
+ $('offers14').innerHTML=r.offers.filter(o=>o.to===me?.country).map(o=>'<div>'+esc14(o.text)+'<button data-net="yes/'+o.id+'">同意</button><button data-net="no/'+o.id+'">拒绝</button></div>').join('')
+ $('log14').textContent=r.chat.join('\n')
+ $('log14').scrollTop=$('log14').scrollHeight
+ $('roomHud14').textContent='联机 · '+r.peers.filter(p=>p.online).length+(r.unread?' ●':'')
+ $('roomHud14').hidden=false
+}
+function line14(s){
+ let r=net14
+ r.chat.push(s);if(r.chat.length>40)r.chat.shift()
+ if(!$('room14').open){r.unread=true;tell14(s)}
+ draw14()
+}
+function enter14(create){
+ if(net14)return
+ let name=$('nick14').value.trim(),code=create?code14():$('code14').value.trim().split('#join=').at(-1).replace(/[\s-]/g,'').toUpperCase()
+ if(!/^[\p{L}\p{N}_·-]{1,12}$/u.test(name))return tell14('请填写 1 至 12 字昵称，限文字、数字或短横线。')
+ if(!/^[A-HJ-NP-Z2-9]{20}$/.test(code))return tell14('请粘贴完整邀请码或邀请链接。')
+ let title='苔风谷'
+ if(!genesis)save()
+ net14={code,name,title,token:token14(),host:create,id:'',seq:0,serial:0,rev:0,received:0,peers:[],offers:[],chat:[],attempt:0,chain:Promise.resolve(),controlled:[],enter:null}
+ draw14();connect14(create?'create':'join')
+}
+function connect14(mode){
+ const r=net14
+ let base=location.hostname==='127.0.0.1'&&location.port==='8787'?'ws://127.0.0.1:8787':relay14.socket
+ let ws=r.ws=new WebSocket(base+'/v14/'+r.code.slice(0,10))
+ ws.binaryType='arraybuffer'
+ tell14(mode==='resume'?'正在恢复连接…':'正在连接七洲…')
+ let timeout=setTimeout(()=>{if(!r.online)ws.close()},18000)
+ ws.onopen=()=>send14({type:'hello',v:14,mode,name:r.name,title:r.title,pass:r.code.slice(10),token:r.token})
+ ws.onmessage=e=>{
+  if(net14!==r||ws!==r.ws)return
+  r.last=Date.now()
+  if(e.data==='pong')return
+  if(typeof e.data==='string')receive14(JSON.parse(e.data))
+  else if(!r.host){
+   r.latest=e.data
+   r.chain=r.chain.then(async()=>{
+    if(!r.latest||net14!==r)return
+    let buf=r.latest;r.latest=null
+    await loadFrame14(buf,r)
+   }).catch(err=>{console.error(err);tell14('世界同步失败，正在重新请求。');send14({type:'sync'})})
+  }
+ }
+ ws.onclose=()=>{
+  clearTimeout(timeout);clearInterval(r.beat);clearInterval(r.timer);r.timer=null
+  if(net14!==r||r.ws!==ws)return
+  r.online=false;draw14()
+  if(!r.id||r.terminal||++r.attempt>11)return leave14(r.terminal||'无法连接房间，请检查网络或重新加入。')
+  tell14('网络中断，正在自动重连…')
+  setTimeout(()=>{if(net14===r)connect14('resume')},Math.min(10000,1000*r.attempt))
+ }
+}
+function receive14(m){
+ let r=net14
+ switch(m.type){
+  case 'welcome':
+   r.online=true;r.attempt=0;r.id=m.id;r.host=m.host;r.title=m.title
+   r.beat=setInterval(()=>{if(Date.now()-r.last>70000)r.ws.close();else if(r.ws.readyState===1)r.ws.send('ping')},22000)
+   if(r.host&&!r.active){
+    names.splice(0,names.length,...firstNames);newWorld()
+    S.title=r.title;S.created=true;S.tone=0;S.rate=0;S.away=false;awaken();initMarket13(S.continent)
+    activate14()
+   }
+   tell14(r.host?'复制邀请给朋友，再选择各自的国家。':'已入场，正在接收世界。')
+   break
+  case 'roster':{
+   let before=mySeat14()?.country??-1
+   r.peers=m.peers;r.locked=m.locked
+   let current=mySeat14()?.country??-1
+   if(r.host){
+    let ids=r.peers.map(p=>p.country).filter(i=>i>=0)
+    for(let i of ids)if(!r.controlled.includes(i)){
+     let n=nation(i),a=n.cab
+     a.led++;a.term=promise13(n);a.since=day()
+     post13(n,'就职',occupant14(i).name+'接掌了内阁。')
+    }
+    r.controlled=ids;cleanOffers14();publish14()
+   }
+   if(r.active)S.continent.market.player=current
+   if(m.message)line14(m.message)
+   if(current!==before){
+    if(current<0){if(desk13)closeGov13();r.enter=null}
+    else if(r.host||nation(current).cab?.term)openSeat14()
+   }else if(desk13?.menu)renderDesk13()
+   break
+  }
+  case 'sync':if(r.host)publish14();break
+  case 'order':{
+   if(!r.host||occupant14(m.country)?.id!==m.id)return
+   let [ok,message]=asAuthority14(()=>enact14(nation(m.country),m.op,m.args))
+   send14({type:'reply',to:m.id,seq:m.seq,ok,message})
+   if(ok){publish14();refresh14()}
+   break
+  }
+  case 'reply':tell14(m.message);break
+  case 'chat':line14(m.name+'　'+m.message);break
+  case 'closed':leave14(m.message);return
+  case 'error':if(m.terminal)r.terminal=m.message;r.enter=null;tell14(m.message);break
+ }
+ draw14()
+}
+function activate14(){
+ let r=net14;r.active=true
+ if(genesis)endRitual()
+ S.rate=0;S.away=false;accum=0
+ S.continent.market.player=mySeat14()?.country??-1
+ $('stage').classList.add('online14')
+ setAtlas(true);resetCamera();resize();paint();updateUI()
+}
+function openSeat14(){
+ let r=net14
+ r.enter=null
+ $('room14').close()
+ let id=mySeat14().country
+ chosenCountry=id;chosenCity=seat(id).id
+ openGov13(id)
+}
+function refresh14(){
+ dirty=true
+ if(desk13)renderDesk13()
+ draw14()
+}
+function publish14(){
+ const r=net14
+ if(!r?.host||!r.online )return
+ if(r.scheduled){r.again=true;return}
+ r.scheduled=true
+ setTimeout(async()=>{
+  if(net14!==r)return
+  try{
+   if(r.ws.bufferedAmount>900000){r.again=true;return}
+   const json=JSON.stringify({world:S,offers:r.offers})
+   const zip=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
+   let head=new DataView(new ArrayBuffer(5));head.setUint8(0,14);head.setUint32(1,++r.rev)
+   if(r.online&&net14===r)r.ws.send(new Blob([head,zip]))
+  }catch(e){console.error(e);tell14('同步暂时失败。')}
+  finally{r.scheduled=false;if(r.again&&net14===r){r.again=false;publish14()}}
+ },160)
+}
+async function loadFrame14(buf,r){
+ let head=new DataView(buf),rev=head.getUint32(1)
+ if(head.getUint8(0)!==14||rev<=r.received)return
+ let stream=new Blob([buf.slice(5)]).stream().pipeThrough(new DecompressionStream('gzip')),reader=stream.getReader(),parts=[],size=0
+ while(true){
+  let {done,value}=await reader.read();if(done)break
+  if((size+=value.length)>16000000){reader.cancel();throw Error('size')}
+  parts.push(value)
+ }
+ let raw=await new Blob(parts).text()
+ if(net14!==r)return
+ let {world,offers}=JSON.parse(raw)
+ function safe(v,d=0){
+  if(d>15||typeof v==='string'&&/[<>&"']/.test(v))throw Error('invalid room data')
+  if(v&&typeof v==='object')for(let k of Object.keys(v)){
+   if(!/^[a-zA-Z0-9]+$/.test(k)||k==='constructor'||k==='prototype')throw Error('bad property')
+   safe(v[k],d+1)
+  }
+ }
+ safe(world);checkWorld(world)
+ if(!world.continent.market||world.continent.cities.length!==640||!Array.isArray(offers)||!offers.every(o=>Number.isSafeInteger(o.id)))throw Error('wrong edition')
+ const mine=mySeat14()?.country??-1
+ world.continent.market.player=mine
+ world.rate=0;world.away=false;world.volume=false
+ if(!r.active){
+  S=world;awaken();activate14();tell14('世界已同步。请选择执政国，也可以旁观。')
+ }else{
+  let w=S.continent
+  Object.assign(w,world.continent);world.continent=w;S=world
+  geo.areas=regions.map(a=>w.cities.filter(c=>c.region===a.id));landRevision=-1
+  names.splice(0,names.length,...S.names)
+ }
+ r.received=rev
+ let fresh=offers.find(o=>o.to===mine&&!r.offers.some(v=>v.id===o.id))
+ r.offers=offers
+ if(fresh)line14('有一封新外交提议，请打开联机房间。')
+ if(mine>=0&&r.enter===mine&&nation(mine).cab.term)openSeat14()
+ refresh14()
+}
+function advance14(days){
+ let r=net14
+ if(!r.host)return tell14('时间由房主统一推进。')
+ clearInterval(r.timer);r.timer=null
+ if(!days||!r.online)return
+ function next(){
+  if(r!==net14||!r.online||document.hidden)return
+  let old=summaryMode
+  try{
+   summaryMode=true
+   asAuthority14(()=>{for(let i=0;i<1440;i++)tick()})
+   cleanOffers14()
+   send14({type:'turn',advance:true,dead:S.continent.states.filter(n=>n.capital<0).map(n=>n.id)})
+   publish14();refresh14()
+   if(days>0&&!--days){clearInterval(r.timer);r.timer=null;refresh14()}
+  }finally{summaryMode=old}
+ }
+ r.timer=setInterval(next,days<0?3000:900);next()
+}
+function leave14(message){
+ let r=net14;if(!r)return
+ clearInterval(r.timer);clearInterval(r.beat)
+ if(!message)send14({type:r.host?'close':'bye'})
+ r.ws.close()
+ if(r.active){
+  if(message)sessionStorage.setItem('reason14',message)
+  location.reload();return
+ }
+ net14=null;draw14();tell14(message||'连接已取消。')
+}
+function action14(key){
+ let [a,id]=key.split('/'),r=net14
+ if(a==='open'){if(r)r.unread=false;open14();return}
+ if(a==='hide'){$('room14').close();return}
+ if(a==='create'||a==='join')return enter14(a==='create')
+ if(!r)return
+ if(a==='desk'){$('room14').close();openGov13();return}
+ if(a==='ready')send14({type:'ready',ready:!mySeat14()?.ready})
+ if(a==='lock')send14({type:'lock',locked:!r.locked})
+ if(a==='kick'&&confirm('移出这位成员并释放席位？'))send14({type:'kick',id})
+ if(a==='leave'&&(!r.active||confirm(r.host?'结束联机并返回单机？本局进度将不再保留。':'退出房间并返回单机？')))leave14()
+ if(a==='day')advance14(1)
+ if(a==='yes'||a==='no')order14('respond',[+id,Number(a==='yes')])
+ if(a==='copy'){
+  let url=(location.protocol.startsWith('http')?location.origin+location.pathname:relay14.page)+'#join='+r.code
+  navigator.clipboard.writeText(url).then(()=>tell14('已复制邀请链接，可发给朋友。'),()=>{$('invite14').select();tell14('请复制上方邀请码。')})
+ }
+ if(a==='chat'){
+  let text=$('say14').value.trim()
+  if(text){send14({type:'chat',message:text});$('say14').value=''}
+ }
+}
+function footer14(){
+ let r=net14
+ let buttons=r.host?r.timer?btn13('stop','暂停','gold13'):btn13('step/1','一天')+btn13('step/7','七天')+btn13('auto','连续','gold13'):'<button data-net="ready">'+(mySeat14()?.ready?'取消准备':'准备')+'</button>'
+ return '<div class="bottom13"><div class="cal13"><b>'+today13()+'</b><small>'+(r.host?'房主':'联机执政')+'</small></div><div id="status13" role="status">'+esc14(desk13.hint||'由房主统一推进时间')+'</div><div class="row13 time13"><button data-net="open">房间'+(r.unread?' ●':'')+'</button>'+buttons+'</div></div>'
+}
+function boot14(){
+ $('room14').onclick=e=>{e.stopPropagation();let b=e.target.closest('[data-net]');if(b)action14(b.dataset.net)}
+ $('room14').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&e.target===$('say14'))action14('chat')}
+ $('nick14').value='旅人'+String(Math.floor(Math.random()*9000+1000))
+ if(location.hash.startsWith('#join=')){
+  $('code14').value=location.hash.slice(6);history.replaceState(null,'',location.pathname+location.search);open14()
+ }
+ let reason=sessionStorage.getItem('reason14')
+ if(reason){sessionStorage.removeItem('reason14');toast(reason)}
+}

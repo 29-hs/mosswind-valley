@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>苔风谷 · 自生长的像素世界</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="ministry13.css"><link rel="stylesheet" href="online14.css">
+</head>
+<body>
+<main id="stage">
+<canvas id="map" aria-label="可拖动和缩放的苔风谷，点击居民查看生活"></canvas>
+<div id="legend8" hidden></div><button id="restore8" data-eight="quiet">显示界面</button><div id="eraTools"></div><div id="filmHUD"></div><div id="labels"></div><canvas id="miniMap" width="336" height="189" hidden title="点击小地图移动视角"></canvas>
+<button class="panel" id="toWorld" data-world="land">♛　世界</button>
+<div class="panel" id="mapStyle"></div><div id="worldLog" class="panel"></div>
+<div id="pocketHead"></div><div id="pocket"></div><div id="seaCrumb"></div><div id="worldDock" class="panel"></div><div id="mapTip" hidden></div>
+<section id="epochs" hidden><div class="split"><b id="epochLabel"></b><button data-world="today">返回现在 ×</button></div><div class="split"><button data-world="playpast" id="playPast" title="播放历史">▶</button><button data-world="prev" aria-label="前一事件">‹</button><input id="chronometer" type="range" min="0" max="0" value="0" aria-label="疆域变迁"><button data-world="next" aria-label="后一事件">›</button></div><div id="epochStory"></div></section>
+<div id="top">
+<div class="panel" id="brand"><span id="crest"></span><div><h1>苔风谷</h1><b id="date"></b></div><i></i><div id="weather"></div><strong id="time"></strong></div>
+<div class="panel" id="speed"><button data-do="pause" title="暂停或继续（空格）"></button><i></i><button data-rate="1">1×</button><button data-rate="3">3×</button><button data-rate="10">10×</button><button id="empireFast" data-rate="50">50×</button><button id="jumpTime" title="推演未来" data-world="time">时光</button></div>
+<div id="tools"><button class="panel" id="roomHud14" data-net="open">联机</button><button class="panel" id="storage" data-open="civil" title="查看文明与物资"></button><button class="panel square" data-open="settings" title="设置" id="gear"></button></div>
+</div>
+<button id="realm" class="panel" data-open="realm"></button>
+<section class="panel" id="feed"><header><span id="book"></span>世界见闻<button data-open="history" title="全部见闻" id="more">全部</button><button data-do="fold" title="展开或收起" id="fold"></button></header><div id="latest"></div></section>
+<div class="panel" id="region"><button data-open="atlas" id="regionName"></button><button data-open="family" id="clan"></button></div><div id="altar"><button data-open="powers" id="divinity"></button><button data-open="notes" id="journal"></button></div>
+<nav class="panel" id="dock"></nav>
+<div id="zoom"><button class="panel square" data-do="resetCam" id="center" title="回到村庄中心"></button><div class="panel"><button data-do="in" title="放大">+</button><button data-do="out" title="缩小">−</button></div></div>
+<aside class="panel" id="drawer" hidden><header><span id="heading"></span><button id="close" title="关闭（Esc）" data-do="close">×</button></header><div class="tabbar" id="tabs" hidden></div><div id="worldSearch" hidden><input id="finder" type="search" aria-label="搜索地图"><button data-world="clearsearch">清空</button></div><div id="content"></div></aside>
+<aside id="timeveil" hidden><div class="panel"><h2>七海时光</h2><div id="flightHint"></div><progress id="flightBar" max="1"></progress><p id="flashStory"></p><button data-world="stopjump">在这里停下</button></div></aside>
+<dialog id="cabinet13" aria-label="汽笛与议会 · 国家执政"></dialog><dialog id="family12" aria-label="万家灯火 · 家族档案"></dialog><dialog id="annals11" aria-label="列国兴衰"></dialog><dialog id="war10" aria-label="七洲战史"></dialog><dialog id="system9"></dialog><div id="toast" hidden></div><dialog id="birth" class="panel"></dialog>
+<dialog id="room14" aria-labelledby="roomTitle14">
+<header><strong id="roomTitle14">七洲联机大厅</strong><button data-net="hide" aria-label="收起">×</button></header>
+<section id="entry14">
+<p>与朋友执掌不同国家，在同一张地图上建设、贸易与谈判。</p>
+<label>你的昵称<input id="nick14" maxlength="12"></label>
+<button class="join14" data-net="create">创建新世界</button>
+<label>已有房间<input id="code14" placeholder="粘贴邀请链接或邀请码"></label>
+<button data-net="join">加入房间</button>
+<p>最多 8 人执政，含旁观共 12 人。房主统一推进时间，请保持网页打开。联机另开新世界，结束后进度不保留，单机存档不变。请只加入可信房主的房间。</p></section>
+<section id="inside14" hidden>
+<div><input id="invite14" aria-label="邀请码" readonly><button data-net="copy">复制邀请</button></div>
+<article id="people14"></article><div id="actions14"></div><article id="offers14"></article>
+<aside id="log14"></aside><div><input id="say14" placeholder="向全房间发言" maxlength="140"><button data-net="chat">发送</button></div>
+<button data-net="leave" id="leave14">离开</button></section>
+<p id="info14" role="status"></p></dialog>
+</main>
+<script src="art.js"></script>
+<script src="persistence.js"></script>
+<script src="world.js"></script>
+<script src="lives.js"></script>
+<script src="realm.js"></script>
+<script src="divine.js"></script>
+<script src="temple.js"></script>
+<script src="continent.js"></script>
+<script src="regions.js"></script>
+<script src="geography.js"></script>
+<script src="navigation.js"></script>
+<script src="chronicles.js"></script>
+<script src="witness.js"></script>
+<script src="capitals.js"></script>
+<script src="terrain.js"></script>
+<script src="settlements.js"></script>
+<script src="cartography.js"></script>
+<script src="atlas.js"></script>
+<script src="empire-ui.js"></script>
+<script src="sea-ui.js"></script>
+<script src="time.js"></script>
+<script src="ages.js"></script>
+<script src="spectacle.js"></script>
+<script src="seven-ui.js"></script>
+<script src="fate.js"></script>
+<script src="nine.js"></script>
+<script src="stars9.js"></script>
+<script src="wars10.js"></script>
+<script src="annals11.js"></script>
+<script src="families.js"></script>
+<script src="legends12.js"></script>
+<script src="journeys12.js"></script>
+<script src="hearth-art.js"></script>
+<script src="hearth.js"></script>
+<script src="economy13.js"></script>
+<script src="commerce13.js"></script>
+<script src="parliament13.js"></script>
+<script src="foundry13.js"></script>
+<script src="pages13.js"></script>
+<script src="industry-map13.js"></script>
+<script src="industry-ui13.js"></script>
+<script src="policy-ui13.js"></script>
+<script src="ministry13.js"></script>
+<script src="cabinet-ui13.js"></script>
+<script src="config14.js"></script><script src="orders14.js"></script><script src="net14.js"></script><script src="app.js"></script>
+</body></html>

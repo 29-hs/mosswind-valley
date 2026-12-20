@@ -1,0 +1,13 @@
+{
+  "name":"mosswind-valley",
+  "version":"14.0.0",
+  "private":true,
+  "type":"module",
+  "scripts":{
+    "build":"node scripts/build.cjs",
+    "dev":"wrangler dev --local --ip 127.0.0.1 --port 8787",
+    "test":"node --test tests/*.test.mjs",
+    "deploy:worker":"wrangler deploy"
+  },
+  "devDependencies":{"wrangler":"4.176.0","ws":"8.23.4"}
+}

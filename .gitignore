@@ -1,0 +1,14 @@
+node_modules/
+.wrangler/
+.dev.vars*
+.env*
+*.log
+*.zip
+*.pem
+*.key
+*.local.*
+secrets/
+dist/
+test-results/
+.DS_Store
+Thumbs.db
