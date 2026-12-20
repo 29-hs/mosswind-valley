@@ -48,6 +48,10 @@ const provinces=()=>districtStats18(S.continent,0).map(g=>[g.id,g.population,g.v
 assert.deepEqual(await p.evaluate(provinces),await q.evaluate(provinces))
 await q.locator('#content [data-district]').first().click()
 assert.ok(await q.locator('#content [data-city]').count()>0)
+await q.click('#content [data-mapdistrict]')
+await q.waitForFunction(()=>!motion&&landMode.includes(':district'))
+await q.click('[data-districtback]')
+assert.equal(await q.evaluate(()=>worldTab),'districts')
 await q.evaluate(()=>{openPanel('');open14()})
 console.log('Guest and host district populations and defenses match')
 for(let [i,a] of [p,q].entries()){

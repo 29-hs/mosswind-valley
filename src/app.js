@@ -347,7 +347,7 @@ document.onclick=e=>{
   if(d.exit9!=null||d.cosmos!=null||d.zoom9!=null||d.pencil!=null||net14.host&&(d.create9||d.rename9!=null||d.reset9!=null))starClick9(d)
   return
  }
- if(net14&&!(net14.active&&(d.m13||d.gov13||d.lens||d.cargo13||d.city||d.nation||d.district||d.zone||d.enter||d.survey||d.locate||['political','earth','globe','water','states','back','country','town','globes','routes','land'].includes(d.world)||['in','out','close','resetCam'].includes(d.do))))return
+ if(net14&&!(net14.active&&(d.m13||d.gov13||d.lens||d.cargo13||d.city||d.nation||d.district||d.mapdistrict||d.districtback||d.zone||d.enter||d.survey||d.locate||['unfocus','political','earth','globe','water','states','back','country','town','globes','routes','land'].includes(d.world)||['in','out','close','resetCam'].includes(d.do))))return
  if(film&&d.cine==null)endFilm()
  if(skipRun){if(d.world==='stopjump')skipRun.stopping=true;return}
  if(genesis){ritualClick(d);return}

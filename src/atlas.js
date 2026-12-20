@@ -39,6 +39,7 @@ function visitZone(id){
 }
 function visitCity(id,close=true){
  let c=province(id)
+ if(focusDistrict18>=0&&focusEmpire>=0)focusEmpire=-1
  lightCity=id;selectedZone=c.region;selectedLane=-1
  if(close)openPanel('')
  flyTo(c.x,c.y,Math.min(2.25,innerWidth/418))
@@ -403,13 +404,20 @@ function chooseLand(x,y){
 }
 
 function showLane(r){return focusEmpire<0||province(r.a).owner===focusEmpire||province(r.b).owner===focusEmpire}
-function surveyEmpire(i){
+function surveyEmpire(i,district=-1){
  let own=landsOf(i)
+ if(district>=0){
+  const ids=districts18(S.continent)
+  own=own.filter(c=>ids[c.id]===district&&settled18(c))
+  if(!own.length)return toast('此省已无本国辖城。')
+ }
+ focusDistrict18=district
  if(!own.length)own=[seat(i)]
  const xs=own.map(c=>c.x),ys=own.map(c=>c.y)
  let l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys)
  selectedZone=selectedLane=lightCity=-1;terrainMode=navMode=false
  focusEmpire=i;openPanel('')
- let z=Math.min((innerWidth-55)/(r-l+295),(innerHeight-144)/(b-t+325),1.8)
- flyTo(.5*(l+r),.5*(t+b),z)
+ let z=district>=0?Math.min((innerWidth-60)/(r-l+110),Math.max(100,innerHeight-270)/(b-t+138),2.3):Math.min((innerWidth-55)/(r-l+295),(innerHeight-144)/(b-t+325),1.8)
+ const offset=district>=0&&innerWidth<=520&&innerHeight>600?92:0
+ flyTo(.5*(l+r),.5*(t+b)-offset/Math.max(z,atlasFit()),z)
 }

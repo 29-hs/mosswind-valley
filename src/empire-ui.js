@@ -59,8 +59,10 @@ function atlasPanelUI(){
  }
  let shortcut=''
  if(city)shortcut=`<button class="goto" data-world="back">‹ 返回${locArea(city).name}</button>`
- else if(focusEmpire>=0){
-  shortcut='<button class="goto" data-nation="'+focusEmpire+'">'+countryName(focusEmpire)+' · '+landsOf(focusEmpire).length+' 城 ›</button><button data-world="unfocus" class="goto" aria-label="退出势力图">×</button><div class="empireKey"><b>本国</b><b>盟国</b><b>交战</b></div>'
+ else if(focusEmpire>=0&&focusDistrict18>=0){
+  shortcut='<button class="goto" data-districtback="'+focusDistrict18+'">'+province(focusDistrict18).name+'行省 ›</button><button data-world="unfocus" class="goto" aria-label="退出行省地图">×</button><div class="empireKey"><b>本省辖区</b><b>本国其他领土</b></div>'
+ }else if(focusEmpire>=0){
+  shortcut='<button class="goto" data-nation="'+focusEmpire+'">'+countryName(focusEmpire)+' · '+cities18(landsOf(focusEmpire))+' 城 ›</button><button data-world="unfocus" class="goto" aria-label="退出势力图">×</button><div class="empireKey"><b>本国</b><b>盟国</b><b>交战</b></div>'
  }else if(selectedLane>=0){
   let r=activeRoute(selectedLane)
   shortcut=`<button class="goto" data-lane="${r.id}">${anchorIcon} ${fleetTitles[r.id]}号 · ${watchShip>=0?'跟随中':laneStatus(r)} ›</button><button class="goto" data-world="unbind">×</button>`
@@ -162,6 +164,7 @@ function districtPanel18(w,i){
  const rows=g.rows.sort((a,b)=>b.warnings.length-a.warnings.length||b.people-a.people)
  return backs('district',-1,countryName(i)+' · 全部行省')+'<h3>'+title(g)+' · '+locArea(province(g.id)).name+'</h3>'+
   metrics([['人口',fullNumber(g.population)],['村落',g.villages],['驻军',fullNumber(g.guards)]])+
+  cta('mapdistrict',g.id,'在地图上查看本省',true)+
   rows.map(({c,people,warnings})=>`<button class="ballot" data-city="${c.id}"><span>${c.capital?'♛ ':''}${c.name}<b>${fullNumber(people)} 人 ›</b></span><small>补给 ${round(c.supply)} · 忠诚 ${round(c.loyalty)} · 驻军 ${fullNumber(c.guard)}</small><small>${warnings.join(' · ')||cargo[c.product]}</small></button>`).join('')+
   '<p>补给低于 28 会降低忠诚。新领土忠诚低于 20 时可能回归故国。故国覆亡超过 11 天后，旧都也可能举旗复国。</p>'
 }
@@ -240,6 +243,8 @@ function worldAction(d,el){
  if(cmd==='globe'){cityScene=-1;centerGlobe();openPanel('');return}
  if(cmd==='back'){visitCity(cityScene);return}
  if(cmd==='unfocus'){focusEmpire=-1;openPanel('');return}
+ if(d.mapdistrict!=null){surveyEmpire(chosenCountry,+d.mapdistrict);return}
+ if(d.districtback!=null&&focusEmpire>=0){chosenCountry=focusEmpire;chosenDistrict18=+d.districtback;worldTab='districts';openPanel('world');return}
  if(d.survey!=null){surveyEmpire(+d.survey);return}
  if(cmd==='unbind'){watchShip=selectedLane=-1;openPanel('');return}
  if(['water','political','earth','shipping'].includes(cmd)){

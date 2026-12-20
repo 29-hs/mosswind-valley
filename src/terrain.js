@@ -1,5 +1,5 @@
 let atlasMode=true,atlasZoom=1,ax=CW/2,ay=CH/2,mag=1,px=0,py=0,terrainMode=false,navMode=false
-let focusEmpire=-1
+let focusEmpire=-1,focusDistrict18=-1
 let cartSeed=null,baseLand,politicalLand,landRevision=-1,landMode='',mapInset=null
 let cityScene=-1,chosenCountry=0,chosenCity=0,worldTab='country',hoverProvince=-1
 const seaTones=[[13,47,73],[15,58,82],[16,68,91],[19,80,103],[22,93,113],[28,113,131],[36,137,149],[57,159,159],[107,192,182],[181,230,200],[242,217,155]]
@@ -132,6 +132,8 @@ function territorialMap(){
  let allies=lens?relationsFor(focusEmpire).filter(e=>e.pact&&!e.war).map(e=>warSide(e,focusEmpire)):[]
  let enemies=lens?relationsFor(focusEmpire).filter(e=>e.war).map(e=>warSide(e,focusEmpire)):[]
  let mode=lens?'focus'+focusEmpire+'-'+allies.join(',')+'/'+enemies.join(','):terrainMode?'terrain':navMode?'sea':'rule'
+ const district=lens&&focusDistrict18>=0&&epochIndex<0?districts18(w):null
+ if(district)mode+=':district'+focusDistrict18
  let special=!lens&&epochIndex<0&&(lens8>=2&&lens8<=6||w.market&&lens8>=8)
  mode+=':'+w.ages.level+':'+lens8+(special?':'+day()+':'+(lens8>=8?atlasGood13+'-'+w.market?.latest:''):'')
  if(w.revision===landRevision&&mode===landMode)return
@@ -139,6 +141,8 @@ function territorialMap(){
  let c=politicalLand??=layer(colsMap,rowsMap),ctx=c.getContext('2d'),im=ctx.createImageData(colsMap,rowsMap),d=im.data
  let colors=dynasties.map(a=>[1,3,5].map(i=>parseInt(a[4].slice(i,i+2),16))),owners=w.cities.map(displayOwner)
  if(lens)colors=colors.map((v,i)=>i===focusEmpire?[250,181,60]:enemies.includes(i)?[206,70,62]:allies.includes(i)?[48,178,146]:[37,56,69])
+ const inside=district&&w.cities.map(c=>district[c.id]===focusDistrict18&&c.owner===focusEmpire)
+ if(district)colors=colors.map((v,i)=>i===focusEmpire?[51,181,149]:[37,56,69])
  let own=geo.ownership
  for(let i=0;i<totalMap;i++){
   let k=own[i];if(k<0){
@@ -149,9 +153,9 @@ function territorialMap(){
   let t=owners[k],edge=0
   for(let j of [i-colsMap,i-1,i+1,i+colsMap]){
    if(own[j]<0)edge=Math.max(edge,2)
-   else if(own[j]!==k)edge=Math.max(edge,owners[own[j]]===t?1:j<i?3:4)
+   else if(own[j]!==k)edge=Math.max(edge,owners[own[j]]===t&&(!inside||inside[k]===inside[own[j]])?1:j<i?3:4)
   }
-  let rgb=edge>=3?edge===4?[77,50,34]:[255,236,169]:special?palette[k]:colors[t]
+  let rgb=edge>=3?edge===4?[77,50,34]:[255,236,169]:inside?.[k]?[255,187,59]:special?palette[k]:colors[t]
   for(let j=0;j<3;j++)d[i*4+j]=rgb[j]
   d[i*4+3]=lens?(edge>=3?222:t===focusEmpire?179:185):terrainMode?0:special?205:edge>=3?(navMode?85:213):edge===2?30:edge===1?67:navMode?57:136
  }
