@@ -2,15 +2,33 @@ let resume17=null,localCopy17=null,cloudCopy17=null
 const db17=vaultOpen12()
 db17.catch(()=>{})
 function note17(msg){$('note17').textContent=msg}
+let pending18=null,backupTimer18=null
+function scheduleBackup18(raw){
+ if(!localCopy17||document.hidden)return backup17(raw)
+ pending18=raw
+ backupTimer18??=setTimeout(()=>backup17(pending18),3000)
+}
 async function backup17(raw){
+ clearTimeout(backupTimer18);backupTimer18=null;pending18=null
  try{
   const db=await db17
-  const tx=db.transaction('worlds','readwrite')
-  tx.objectStore('worlds').put({id:170,raw})
-  tx.oncomplete=()=>{localCopy17=raw}
-  tx.onabort=()=>tell14('联机存档空间不足，请导出文件。')
- }catch{tell14('本地存档不可用，请手动导出。')}
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('worlds','readwrite')
+   tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error)
+   tx.objectStore('worlds').put({id:170,raw})
+  })
+  localCopy17=raw
+  return true
+ }catch{
+  tell14('本地存档写入失败，请导出文件。')
+  return false
+ }
 }
+function flushBackup18(){
+ if(pending18)backup17(pending18)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushBackup18()})
+window.addEventListener('pagehide',flushBackup18)
 async function lastBackup17(){
  if(localCopy17)return localCopy17
  const db=await db17

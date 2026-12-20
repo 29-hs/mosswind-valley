@@ -49,6 +49,7 @@ function enter14(create){
  if(!/^[\p{L}\p{N}_·-]{1,12}$/u.test(name))return tell14('请填写 1 至 12 字昵称，限文字、数字或短横线。')
  if(!/^[A-HJ-NP-Z2-9]{20}$/.test(code))return tell14('请粘贴完整邀请码或邀请链接。')
  let title='苔风谷'
+ cancel18();auto17=null
  if(!genesis)save()
  net14={tribe:$('hostEra15Tribe').checked,restore:create?resume17:null,startEra:+$("hostEra15").value,code,name,title,token:token14(),host:create,id:'',seq:0,serial:0,rev:0,received:0,peers:[],offers:[],chat:[],attempt:0,chain:Promise.resolve(),controlled:[],enter:null}
  draw14();connect14(create?'create':'join')
@@ -59,8 +60,13 @@ function connect14(mode){
  let ws=r.ws=new WebSocket(base+'/v14/'+r.code.slice(0,10))
  ws.binaryType='arraybuffer'
  tell14(mode==='resume'?'正在恢复连接…':'正在连接七洲…')
+ let greeted=false
  let timeout=setTimeout(()=>{if(!r.online)ws.close()},18000)
- ws.onopen=()=>send14({type:'hello',v:14,mode,name:r.name,title:r.title,pass:r.code.slice(10),token:r.token})
+ ws.onopen=()=>{
+  if(net14!==r||ws!==r.ws||r.leaving)return
+  greeted=true
+  send14({type:'hello',v:14,mode,name:r.name,title:r.title,pass:r.code.slice(10),token:r.token})
+ }
  ws.onmessage=e=>{
   if(net14!==r||ws!==r.ws)return
   r.last=Date.now()
@@ -75,13 +81,15 @@ function connect14(mode){
    }).catch(err=>{console.error(err);tell14('世界同步失败，正在重新请求。');send14({type:'sync'})})
   }
  }
- ws.onclose=()=>{
+ ws.onclose=event=>{
   clearTimeout(timeout);clearInterval(r.beat);clearInterval(r.timer);r.timer=null
   if(net14!==r||r.ws!==ws)return
   r.online=false;draw14()
-  if(!r.id||r.terminal||++r.attempt>11)return leave14(r.terminal||'无法连接房间，请检查网络或重新加入。')
-  tell14('网络中断，正在自动重连…')
-  setTimeout(()=>{if(net14===r)connect14('resume')},Math.min(10000,1000*r.attempt))
+  const limit=r.id?11:3
+  if(r.terminal||event.code>=4400||++r.attempt>limit)return leave14(r.terminal||'无法连接房间，请检查网络或重新加入。')
+  tell14('连接中断，正在重试（'+r.attempt+'/'+limit+'）…')
+  const retry=r.id||greeted&&mode==='create'?'resume':mode
+  setTimeout(()=>{if(net14===r&&!r.leaving&&r.ws===ws)connect14(retry)},Math.min(10000,1000*r.attempt))
  }
 }
 function receive14(m){
@@ -170,12 +178,14 @@ function publish14(){
  if(r.scheduled){r.again=true;return}
  r.scheduled=true
  setTimeout(async()=>{
-  if(net14!==r)return
+  if(net14!==r||r.leaving||!r.online)return void (r.scheduled=false)
   r.again=false
   try{
    if(r.ws.bufferedAmount>900000){r.again=true;return}
    const json=JSON.stringify({world:S,offers:r.offers})
-   backup17(json)
+   clearTimeout(r.batchTimer18);r.batchTimer18=null
+   r.unsent18=0
+   scheduleBackup18(json)
    const zip=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
    let head=new DataView(new ArrayBuffer(5));head.setUint8(0,14);head.setUint32(1,++r.rev)
    if(r.online&&net14===r&&r.ws.readyState===1)r.ws.send(new Blob([head,zip]))
@@ -228,11 +238,17 @@ async function loadFrame14(buf,r){
  if(mine>=0&&r.enter===mine&&nation(mine).cab.term)openSeat14()
  refresh14()
 }
+function everyBatchBackup18(r){
+ if(!r.batchTimer18)r.batchTimer18=setTimeout(()=>{
+  r.batchTimer18=null
+  if(net14===r&&!r.leaving&&r.unsent18)publish14()
+ },3000)
+}
 function advance14(days){
  let r=net14
  if(!r.host)return tell14('时间由房主统一推进。')
  clearInterval(r.timer);r.timer=null
- if(!days||!r.online){refresh14();return}
+ if(!days||!r.online){if(r.unsent18)publish14();refresh14();return}
  function next(){
   if(r!==net14||!r.online||document.hidden)return
   let old=summaryMode
@@ -241,19 +257,28 @@ function advance14(days){
    asAuthority14(()=>{for(let i=0;i<1440;i++)tick()})
    cleanOffers14()
    send14({type:'turn',advance:true,dead:S.continent.states.filter(n=>n.capital<0).map(n=>n.id)})
-   publish14();refresh14()
+   // During a batch, checkpoint every four days and always send the final day.
+   r.unsent18=(r.unsent18||0)+1
+   if(days<=1||r.unsent18>=4)publish14()
+   if(days>1)everyBatchBackup18(r)
+   refresh14()
    if(days>0&&!--days){clearInterval(r.timer);r.timer=null;refresh14()}
   }finally{summaryMode=old}
  }
  r.timer=setInterval(next,days<0?3000:900);next()
 }
-function leave14(message){
- let r=net14;if(!r)return
+async function leave14(message){
+ let r=net14;if(!r||r.leaving)return
+ r.leaving=true
  clearInterval(r.timer);clearInterval(r.beat)
- if(r.active&&r.host)backup17(JSON.stringify({world:S,offers:r.offers}))
+ const finalSave=r.active&&r.host?backup17(JSON.stringify({world:S,offers:r.offers})):null
  if(!message)send14({type:r.host?'close':'bye'})
- r.online=false;r.ws.onclose=null;r.ws.close()
+ r.online=false;r.ws.onmessage=null;r.ws.onclose=null;r.ws.close()
  if(r.active){
+  if(finalSave&&!await finalSave){
+   if(confirm('最后一次存档失败。是否下载世界文件后退出？'))download17('苔风谷-房间备份.json',S)
+   message='房间存档写入失败，本机可能只保留了较早的进度。'
+  }
   if(message)sessionStorage.setItem('reason14',message)
   location.reload();return
  }

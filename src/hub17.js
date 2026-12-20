@@ -4,6 +4,7 @@ const button17=(act,title,disabled=false)=>'<button data-hub="'+act+'" '+(disabl
 const select17=(id,arr,i=0)=>'<select id="'+id+'">'+options(arr,i)+'</select>'
 const value17=id=>Number($(id).value)
 function open17(page,keep=false){
+ if(request18?.ans)cancel18()
  const dlg=$('hub17')
  const top=keep?$('paper17').scrollTop:0
  if(!dlg.open)dlg.showModal()
@@ -33,33 +34,9 @@ function residents17(w){
  select17('town17',w.cities.map(c=>[c.id,c.name+' · '+countryName(c.owner)]),c.id)+'<input type="number" min="1" max="'+size+'" id="person17" value="'+(resId17+1)+'">'+button17('read','查找')+button17('random','随机走访')+
  (size?'<section><h3>'+v.name+' · '+v.age+' 岁 · '+v.job+' · '+v.trait+'</h3><p>'+c.name+'　'+(resId17+1)+' / '+fullNumber(size)+'　'+(f?'心情 '+f.mood:'尚未关注')+'</p>'+button17('pin',f?'取消关注':'关注此人',!!net14)+(f?f.log.map(s=>'<p>'+esc14(s)+'</p>').join(''):'')+'</section>':'<p>此地尚无人定居。</p>')+
  w.plus.pins.map(r=>button17('visit/'+r.city+'/'+r.id,province(r.city).name+' · '+person17(province(r.city),r.id).name)).join('')+
- '<h2>故乡居民 · 本地对话</h2><p>可向本机 Ollama 请求回答。只提交所选人物的姓名、性格、愿望、最近三条记忆和你的话。无可用模型时使用本地规则。浏览器限制连接时，请改用本机启动器。建议会影响下一次白天行动，生存需求仍优先。</p>'+
+ '<h2>故乡居民 · 本地对话</h2><p>可向本机 Ollama 请求回答。只提交所选人物的姓名、性格、愿望、三条近期记忆、至多两条对话回忆、体力与饱腹度和你的话。无可用模型时使用本地规则。浏览器限制连接时，请改用本机启动器。建议会影响下一次白天行动，生存需求仍优先。</p>'+
  select17('talkWho17',S.people.map(p=>[p.id,names[p.id]+' · '+traits[p.trait]]))+
- '<input id="talk17" maxlength="80" placeholder="今天想做些什么？">'+button17('ask','本地模型对话',!!net14)+button17('rule','规则对话',!!net14)+'<p id="answer17"></p>'+button17('autoAI',auto17===S?'关闭自主思考':'开启本机自主思考',!!net14)+'<p>开启后，每个游戏日轮到一名故乡居民调用本机模型，决定下一项活动。现实时间至少间隔 30 秒。仅本次单机有效。</p>'
-}
-async function ask17(ai,person=null){
- let p=person||S.people[value17('talkWho17')],q=person?'根据最近的记忆，明天你准备做什么？':$('talk17').value.trim()||'今天有什么心愿？',ans=person?null:$('answer17'),world=S
- const prompt='你是山谷居民'+names[p.id]+'，性格'+traits[p.trait]+'，心愿'+wishes[p.wish]+'，记忆'+p.mem.slice(0,3).map(m=>m.msg).join('。')+'。访客问：'+q+'。用第一人称中文说一句具体的回答，最后另起一行选择下一项活动，只写 farm、wood、learn、fish、chat、walk 之一。'
- let task=/农|种|田/.test(q)?'farm':/读|学/.test(q)?'learn':/树|木/.test(q)?'wood':/鱼/.test(q)?'fish':/聊/.test(q)?'chat':p.wish
- let reply='',source='规则'
- if(ans)ans.textContent='正在倾听…'
- if(ai)try{
-  const base='http://127.0.0.1:11434/api/'
-  let models=(await (await fetch(base+'tags',{signal:AbortSignal.timeout(3500)})).json()).models
-  let model=models.find(m=>m.name==='qwen2.5:0.5b')||models[0]
-  if(!model)throw Error()
-  let response=await fetch(base+'generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:model.name,prompt,stream:false,options:{num_predict:80,num_ctx:1024,num_gpu:0}}),signal:AbortSignal.timeout(75000)})
-  let text=(await response.json()).response
-  const chosen=text.match(/\b(farm|wood|learn|fish|chat|walk)\b/i)
-  if(chosen)task=chosen[0].toLowerCase()
-  reply=safeText(text.replace(/\b(farm|wood|learn|fish|chat|walk)\b/gi,''),120)
-  source=model.name
- }catch(err){source='模型未连接，使用规则';console.warn(err.message)}
- if(S!==world||net14||!S.people.includes(p)||person&&auto17!==S)return
- if(person&&!reply){auto17=null;toast('没有收到本机模型的回应，已恢复规则决策。');return}
- reply||='我想'+wishes[p.wish]+'。等忙完手里的事，就去'+(verb[task]||'散步')+'吧。'
- p.idea17=task;memory(p,(person?'我的打算：':'与旅人交谈：')+reply)
- if(ans)ans.textContent=names[p.id]+' · '+reply+'　〔'+source+'〕';save()
+ '<input id="talk17" maxlength="80" placeholder="今天想做些什么？">'+button17('ask','本地模型对话',!!net14)+button17('rule','规则对话',!!net14)+'<button id="stop18" data-hub="stopAI" hidden>停止回答</button><p id="answer17" role="status"></p>'+button17('autoAI',auto17===S?'关闭自主思考':'开启本机自主思考',!!net14)+'<p>开启后，每个游戏日轮到一名故乡居民调用本机模型，决定下一项活动。现实时间至少间隔 30 秒。仅本次单机有效。</p>'
 }
 function industry17(n){
  let d=n.dev,t=landsOf(n.id).map(c=>[c.id,c.name]),peers=peers13(n).filter(i=>!occupant14(i)&&nation(i).culture>=7&&canPass13(passage13(n.id,i)))
@@ -138,7 +115,8 @@ async function run17(action){
  if(a==='server')return serverAction17(s[0])
  if(a==='store')return storeAction17(s[0])
  const w=S.continent,n=clientNation17()
- if(a==='autoAI'&&!net14){auto17=auto17===S?null:S;open17(0,true);note17(auto17?'已开启，下一日开始轮流思考。':'自主思考已关闭。');return}
+ if(a==='stopAI')return cancel18()
+ if(a==='autoAI'&&!net14){if(request18&&!request18.ans)cancel18();auto17=auto17===S?null:S;open17(0,true);note17(auto17?'已开启，下一日开始轮流思考。':'自主思考已关闭。');return}
  if(a==='ask'||a==='rule'){if(!net14)await ask17(a==='ask');return}
  if(a==='node'){selected17=i;open17(4,true);return}
  if(a==='star'){
@@ -190,7 +168,7 @@ document.addEventListener('click',e=>{
  run17(act).catch(err=>{note17('操作未完成 · '+err.message);console.error(err)}).finally(()=>{b.disabled=false})
 },true)
 $('hub17').onkeydown=e=>e.stopPropagation()
-$('hub17').onclose=()=>{cloudCopy17=null;$('paper17').replaceChildren();last=performance.now()}
+$('hub17').onclose=()=>{if(request18?.ans)cancel18();cloudCopy17=null;$('paper17').replaceChildren();last=performance.now()}
 function check17(w,fail,valid){
  let x=w.plus
  if(!x)return
@@ -202,10 +180,4 @@ function check17(w,fail,valid){
   if(!d||!nums(d.units,8)||!nums(d.mills,10)||!nums(d.stores,10)||!nums(d.prices,10)||!list(d.jobs,4)||!d.jobs.every(r=>nums(r,2)&&valid(r[0],8))||!list(d.allies,24)||!d.allies.every(r=>nums(r,3)&&valid(r[1],3))||!valid(d.rights,3)||!valid(d.formation,4)||!Number.isFinite(d.force+d.poll+d.born+d.stance+d.regime+d.revenue))fail()
  }
  for(const [i,p] of w.nine.stars.entries())if(p.parent!=null&&p.parent!==-1&&!valid(p.parent,i))fail()
-}
-let auto17=null,thinking17=false,nextThought17=0
-function think17(){
- if(!auto17||auto17!==S||net14||genesis||thinking17||Date.now()<nextThought17||document.hidden)return
- thinking17=true;nextThought17=Date.now()+30000
- ask17(true,S.people[day()%S.people.length]).catch(()=>{auto17=null}).finally(()=>{thinking17=false})
 }
