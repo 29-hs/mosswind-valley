@@ -45,13 +45,19 @@ function draw14(){
  syncLabel18(r)
  let me=mySeat14(),host=r.peers.find(p=>p.host)
  $('roomTitle14').textContent=r.title+(r.active&&S.continent.dawn!=null?' · '+stages[S.continent.dawn]+'开局':'')+' · '+(r.online?(host&&!host.online?'房主离线':r.active?'已连接':'同步中'):'连接中')
- $('invite14').value=r.code.match(/.{5}/g).join('-')
+ const invite=r.manualLink18||r.code.match(/.{5}/g).join('-')
+ if($('invite14').value!==invite)$('invite14').value=invite
  $('people14').innerHTML=r.peers.map(p=>'<div class="person14"><b>'+esc14(p.name)+(p.id===r.id?'（我）':'')+'</b><span>'+(p.host?'房主 · ':'')+(p.country>=0?countryName(p.country):'旁观')+'</span><small>'+(!p.online?'暂离':p.ready?'已准备':'在线')+'</small>'+(r.host&&!p.host?'<button data-net="kick/'+p.id+'">移出</button>':'')+'</div>').join('')
  $('actions14').innerHTML=(r.active?'<button data-net="desk" class="join14">'+(me?.country>=0?'进入内阁':'选择国家')+'</button>':'')+(me?.country>=0?'<button data-net="ready">'+(me.ready?'取消准备':'我准备好了')+'</button>':'')+(r.host?'<button data-net="day">'+(r.timer?'暂停推进':'推进一天')+'</button><button data-net="lock">'+(r.locked?'开放邀请':'锁定房间')+'</button>':'')
  $('leave14').textContent=r.host?'结束房间':'离开房间'
  $('offers14').innerHTML=r.offers.filter(o=>o.to===me?.country).map(o=>'<div>'+esc14(o.text)+'<button data-net="yes/'+o.id+'">同意</button><button data-net="no/'+o.id+'">拒绝</button></div>').join('')
- $('log14').textContent=r.chat.join('\n')
- $('log14').scrollTop=$('log14').scrollHeight
+ const log=$('log14'),text=r.chat.join('\n')
+ if(log.textContent!==text){
+  const atEnd=log.scrollHeight-log.clientHeight-log.scrollTop<12
+  const top=log.scrollTop
+  log.textContent=text
+  log.scrollTop=atEnd?log.scrollHeight:top
+ }
  $('roomHud14').textContent='联机 · '+r.peers.filter(p=>p.online).length+(r.unread?' ●':'')
  $('roomHud14').hidden=false
 }
@@ -333,7 +339,7 @@ async function leave14(message){
    if(confirm('最后一次存档失败。是否下载世界文件后退出？'))download17('苔风谷-房间备份.json',S)
    message='房间存档写入失败，本机可能只保留了较早的进度。'
   }
-  if(message)sessionStorage.setItem('reason14',message)
+  if(message)try{sessionStorage.setItem('reason14',message)}catch{}
   location.reload();return
  }
  net14=null;draw14();tell14(message||'连接已取消。')
@@ -354,11 +360,16 @@ function action14(key){
  if(a==='yes'||a==='no')order14('respond',[+id,Number(a==='yes')])
  if(a==='copy'){
   let url=(location.protocol.startsWith('http')&&location.port!=='8790'?location.origin+location.pathname:relay14.page)+'#join='+r.code
-  navigator.clipboard.writeText(url).then(()=>tell14('已复制邀请链接，可发给朋友。'),()=>{$('invite14').select();tell14('请复制上方邀请码。')})
+  copyText18(url,$('invite14'),message=>{if(net14===r)tell14(message)},'邀请链接',()=>{r.manualLink18=url})
  }
  if(a==='chat'){
   let text=$('say14').value.trim()
-  if(text){send14({type:'chat',message:text});$('say14').value=''}
+  if(!text)return
+  if(!r.online||r.ws.readyState!==1)return tell14('还未连接，草稿已保留。')
+  if(r.lastChat18&&Date.now()-r.lastChat18<400)return tell14('发送太快，请稍后再试。')
+  r.lastChat18=Date.now()
+  send14({type:'chat',message:text})
+  $('say14').value=''
  }
 }
 function footer14(){
@@ -366,13 +377,28 @@ function footer14(){
  let buttons=r.host?r.timer?btn13('stop','暂停','gold13'):btn13('step/1','一天')+btn13('step/7','七天')+btn13('auto','连续','gold13'):'<button data-net="ready">'+(mySeat14()?.ready?'取消准备':'准备')+'</button>'
  return '<div class="bottom13"><div class="cal13"><b>'+today13()+'</b><small>'+(r.host?'房主':'联机执政')+'</small></div><div id="status13" role="status">'+esc14(desk13.hint||'由房主统一推进时间')+'</div><div class="row13 time13"><button data-net="open">房间'+(r.unread?' ●':'')+'</button>'+buttons+'</div></div>'
 }
+async function copyText18(value,field,notify,what,onManual){
+ if(!value)return notify('没有可复制的'+what+'。')
+ try{
+  await navigator.clipboard.writeText(value)
+  notify(what+'已复制，请私下保存。')
+ }catch{
+  if(!field.isConnected)return
+  onManual?.()
+  field.value=value
+  field.focus();field.select()
+  notify('浏览器未允许自动复制，请手动复制选中的'+what+'。')
+ }
+}
 function boot14(){
  $('room14').onclick=e=>{e.stopPropagation();let b=e.target.closest('[data-net]');if(b)action14(b.dataset.net)}
- $('room14').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&e.target===$('say14'))action14('chat')}
+ $('room14').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!e.repeat&&e.target===$('say14'))action14('chat')}
  $('nick14').value='旅人'+String(Math.floor(Math.random()*9000+1000))
  if(location.hash.startsWith('#join=')){
   $('code14').value=location.hash.slice(6);history.replaceState(null,'',location.pathname+location.search);open14()
  }
- let reason=sessionStorage.getItem('reason14')
- if(reason){sessionStorage.removeItem('reason14');toast(reason)}
+ try{
+  let reason=sessionStorage.getItem('reason14')
+  if(reason){sessionStorage.removeItem('reason14');toast(reason)}
+ }catch{}
 }

@@ -29,7 +29,15 @@ await q.click('#retry18')
 await q.waitForFunction(rev=>net14.received>rev,initialRev)
 assert.match(await q.textContent('#sync18'),/已接收/)
 console.log('Guest joined and manually resynced')
+await q.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}))
+await q.click('[data-net=copy]')
+assert.match(await q.inputValue('#invite14'),/#join=/)
 await q.fill('#say14','Hello')
+assert.equal(await q.evaluate(()=>{
+ const field=$('say14')
+ field.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',isComposing:true,bubbles:true}))
+ return field.value
+}),'Hello')
 await q.click('[data-net=chat]')
 await p.waitForFunction(()=>net14.chat.some(x=>x.includes('Hello')))
 for(let [i,a] of [p,q].entries()){

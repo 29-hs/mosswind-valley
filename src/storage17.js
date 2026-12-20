@@ -137,7 +137,7 @@ async function cloudRead17(del,field){
 }
 async function storeAction17(a){
  if(['cloud','fetch','delete'].includes(a))return cloudAction18(a)
- if(a==='copy'){await navigator.clipboard.writeText($('pass17').value);return note17('取档码已复制。')}
+ if(a==='copy')return copyText18($('pass17').value.trim(),$('pass17'),note17,'取档码')
  if(a==='export'){
   if(!S.created||genesis)return note17('请先进入世界。')
   return download17('苔风谷-'+day()+'天.json',S)

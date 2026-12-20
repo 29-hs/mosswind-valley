@@ -6,6 +6,7 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve('docs/i
  try{
   const p=await b.newPage()
   p.setDefaultTimeout(10000)
+  await p.addInitScript(()=>Object.defineProperty(window,'sessionStorage',{get(){throw new Error('Session storage unavailable')}}))
   await p.goto(url)
   await p.evaluate(()=>{
    window.attempts=0
@@ -40,6 +41,13 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve('docs/i
   await p.evaluate(()=>{net14.ws.bufferedAmount=0})
   await p.waitForFunction(()=>!!window.sentFrame)
   assert.deepEqual(await p.evaluate(async()=>[net14.rev,JSON.parse(await unpackSnapshot18(sentFrame.slice(5),16000000)).world.title]),[1,'最新一帧'])
+  assert.equal(await p.evaluate(()=>{
+   net14.online=false
+   $('say14').value='未发送的消息'
+   action14('chat')
+   net14.online=true
+   return $('say14').value
+  }),'未发送的消息')
   const reload=p.waitForEvent("load")
   await p.evaluate(()=>{
    for(let i=0;i<20;i++)scheduleBackup18('pending'+i)
