@@ -77,6 +77,30 @@ if(local){
  await p.evaluate(()=>publish14())
  await q.waitForFunction(rev=>!net14.limit18&&net14.received>rev,rev)
  console.log('Oversize snapshots paused, guest notified, smaller snapshot recovered')
+ const weight=await p.evaluate(async()=>{
+  const sample=JSON.parse(JSON.stringify(S))
+  const line='在河岸边和朋友一起看了今年的第一场雪。'
+  for(let i=1;i<=6500;i++){
+   sample.album[10000+i]={name:'行者'+i,born:i,parents:[],children:[],events:Array.from({length:32},(_,j)=>({time:i+j,msg:line+j}))}
+  }
+  const raw=JSON.stringify({world:sample,offers:net14.offers})
+  const compact=compactRoom18(raw)
+  const frame=JSON.parse(await compact.text())
+  if(JSON.stringify(expandRoom18(frame))!==raw)throw Error('History round trip mismatch')
+  const r=net14
+  r.frame18={json:raw,sentDay:day()}
+  await flushFrame18(r)
+  return [new Blob([raw]).size,compact.size,r.rev,r.transfer18]
+ })
+ assert.ok(weight[0]>16000000&&weight[1]<16000000)
+ await q.waitForFunction(rev=>net14.received===rev,weight[2])
+ assert.deepEqual(await q.evaluate(()=>[S.album[16500].events.at(-1),$('sync18').textContent.includes('家谱已还原')]),[{time:6531,msg:'在河岸边和朋友一起看了今年的第一场雪。31'},true])
+ assert.ok(await q.evaluate(()=>{
+  try{expandRoom18({world:{album:{1:{events:[0,9]}}},lifeText18:['x']});return false}catch{return true}
+ }))
+ console.log('Large family archive transferred losslessly',weight)
+ await p.evaluate(()=>publish14())
+ await q.waitForFunction(()=>!S.album[16500])
 }
 for(let [i,a] of [p,q].entries()){
 await a.click('[data-net=desk]')

@@ -233,6 +233,57 @@ function publish14(){
  },160)
 }
 const rawRoom18=16000000,wireRoom18=5*1024*1024
+// Only oversized frames use a dictionary. Keep regular clients and all disk
+// saves on the original format. Never edit the live world or checkpoint.
+const lifeBudget18=44000000
+function compactRoom18(json){
+ if(!json.startsWith('{'))return null
+ const frame=JSON.parse(json),album=frame.world?.album
+ if(!album||frame.lifeText18!=null)return null
+ const ids=new Map(),texts=[],costs=[],encoder=new TextEncoder()
+ let budget=lifeBudget18
+ for(const life of Object.values(album)){
+  if(!Array.isArray(life.events)||life.events.length>32)return null
+  const pairs=[]
+  for(const e of life.events){
+   if(!e||!Number.isSafeInteger(e.time)||typeof e.msg!=='string'||Object.keys(e).length!==2)return null
+   let i=ids.get(e.msg)
+   if(i===undefined){
+    i=texts.length;ids.set(e.msg,i);texts.push(e.msg)
+    costs.push(40+encoder.encode(JSON.stringify(e.msg)).length)
+   }
+   if((budget-=costs[i])<0)return null
+   pairs.push(e.time,i)
+  }
+  life.events=pairs
+ }
+ if(!texts.length||texts.length>500000)return null
+ frame.lifeText18=texts
+ return new Blob([JSON.stringify(frame)])
+}
+function expandRoom18(frame){
+ const {world,lifeText18:texts}=frame
+ if(texts===undefined)return frame
+ const invalid=()=>{throw Error('家谱快照无效')}
+ if(!Array.isArray(texts)||!world?.album||texts.length>500000)invalid()
+ const sizes=[],encoder=new TextEncoder()
+ let budget=lifeBudget18
+ for(const life of Object.values(world.album)){
+  const pairs=life.events
+  if(!Array.isArray(pairs)||pairs.length%2||pairs.length>64)invalid()
+  const events=[]
+  for(let j=0;j<pairs.length;j+=2){
+   const time=pairs[j],i=pairs[j+1]
+   if(!Number.isSafeInteger(time)||!Number.isInteger(i)||i<0||i>=texts.length||typeof texts[i]!=='string')invalid()
+   const cost=sizes[i]??=40+encoder.encode(JSON.stringify(texts[i])).length
+   if((budget-=cost)<0)invalid()
+   events.push({time,msg:texts[i]})
+  }
+  life.events=events
+ }
+ delete frame.lifeText18
+ return frame
+}
 function frameTooLarge18(r,reason){
  const message='同步暂停，'+reason+'。请房主导出世界备份，或改用较早的存档开房。'
  const changed=r.limit18!==message
@@ -265,16 +316,22 @@ async function flushFrame18(r){
  const {json,sentDay}=r.frame18
  r.frame18=null;r.sending18=true
  try{
-  const source=new Blob([json])
-  if(source.size>rawRoom18)return frameTooLarge18(r,'世界快照超过 16 MB')
-  const zip=await new Response(source.stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
-  if(net14!==r||r.leaving||r.ws!==ws||!r.online||ws.readyState!==1||!r.host||!audience18(r))return
-  if(zip.byteLength+5>wireRoom18)return frameTooLarge18(r,'压缩快照超过 5 MiB')
+  let source=new Blob([json]),compact=false,zip
+  for(;;){
+   if(source.size<=rawRoom18){
+    zip=await new Response(source.stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
+    if(net14!==r||r.leaving||r.ws!==ws||!r.online||ws.readyState!==1||!r.host||!audience18(r))return
+    if(zip.byteLength+5<=wireRoom18)break
+   }
+   const smaller=!compact&&source.size<=64000000&&compactRoom18(json)
+   if(!smaller)return frameTooLarge18(r,source.size>rawRoom18?'世界快照超过 16 MB':'压缩快照超过 5 MiB')
+   source=smaller;compact=true
+  }
   const head=new DataView(new ArrayBuffer(5))
   head.setUint8(0,14);head.setUint32(1,++r.rev)
   ws.send(new Blob([head,zip]))
   r.limit18='';r.notified18=null
-  r.transfer18='已发送 · 第 '+sentDay+' 天 · '+Math.ceil(zip.byteLength/1024)+' KB'
+  r.transfer18='已发送 · 第 '+sentDay+' 天 · '+Math.ceil(zip.byteLength/1024)+' KB'+(compact?' · 家谱已精简传输':'')
   syncLabel18(r)
  }catch(e){
   if(net14===r&&!r.leaving){console.error(e);tell14('同步暂时失败。')}
@@ -294,7 +351,8 @@ async function loadFrame14(buf,r){
  if(head.getUint8(0)!==14||rev<=r.received)return
  const raw=await unpackSnapshot18(buf.slice(5),rawRoom18)
  if(net14!==r||r.host)return
- let {world,offers}=JSON.parse(raw)
+ const frame=JSON.parse(raw),compact=frame.lifeText18!==undefined
+ let {world,offers}=expandRoom18(frame)
  validateTree18(world);checkWorld(world)
  if(!world.continent.plus){leave14('房主版本过旧，请更新后重新开房。');return}
 
@@ -316,7 +374,7 @@ async function loadFrame14(buf,r){
  r.limit18=''
  r.received=rev
  r.errors18=0
- r.transfer18='已接收 · 第 '+day()+' 天 · '+Math.ceil(buf.byteLength/1024)+' KB'
+ r.transfer18='已接收 · 第 '+day()+' 天 · '+Math.ceil(buf.byteLength/1024)+' KB'+(compact?' · 家谱已还原':'')
  send14({type:"standby",rev})
  let fresh=offers.find(o=>o.to===mine&&!r.offers.some(v=>v.id===o.id))
  r.offers=offers
