@@ -88,6 +88,30 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
   assert.match(follow[1],/收获了 .*份蔬菜/)
   assert.equal(follow[2],'other')
   assert.match(follow[3],/先去吃点东西/)
+  const review=await p.evaluate(async()=>{
+   const p=S.people[0]
+   $('talk17').value='上次种菜怎么样了？'
+   addPlan18(p,'learn',false)
+   const before=JSON.stringify(p.plans18)
+   const prompt=prompt18(p,$('talk17').value)
+   await ask17(false)
+   const harvest=$('answer17').textContent
+   $('talk17').value='上次钓鱼怎么样了？'
+   await ask17(false)
+   const result=$('answer17').textContent
+   const fetch=window.fetch
+   let attempted=false
+   window.fetch=()=>{attempted=true;throw Error('unexpected local call')}
+   await ask17(true)
+   window.fetch=fetch
+   if(attempted||result!==$('answer17').textContent)throw Error('Retelling changed a recorded outcome')
+   return [prompt.includes('收获了'),harvest,result,before===JSON.stringify(p.plans18),p.idea17,!!followup18(p,'明天钓鱼之后做什么？')]
+  })
+  assert.equal(review[0],true)
+  assert.match(review[1],/收获了.*回顾/)
+  assert.match(review[2],/先去吃点东西/)
+  assert.deepEqual(review.slice(3),[true,'learn',false])
+  console.log('Outcome recall preserves existing plans in both dialogue modes')
   console.log('Resident action results, urgent needs and retained plan history passed')
   const recall=await p.evaluate(async()=>{
    S.rate=0;open17(0)

@@ -134,15 +134,34 @@ const topics18=[
  [/约定|承诺|答应/,/约定|约好|答应/],[/争吵|吵架|和解/,/和解|握手言和|静一静/],
  [/种菜|蔬菜|农田/,/种菜|蔬菜|田地/],[/钓鱼|捕鱼/,/鱼/],[/伐木|木材/,/伐木|木材/]
 ]
+const planTopics18=[
+ [/种田|种菜|蔬菜|庄稼|农活/,'farm'],[/钓鱼|捕鱼|鱼获/,'fish'],[/木材|砍树|伐木/,'wood'],
+ [/读书|学到|研究/,'learn'],[/聊天|谈心/,'chat'],[/散步|走走/,'walk'],[/建造|施工/,'build'],[/集市|交换/,'market']
+]
+function followup18(p,q){
+ if(!/后来|上次|之后|结果|收获了|怎么样了|做完|做成|钓到了|还在忙/.test(q)||/明天|下次|接下来|打算怎么|神迹|梦|约定|下雨|雷击|地震/.test(q))return
+ const task=planTopics18.find(([pattern])=>pattern.test(q))?.[1]
+ if(!task&&!/后来呢|后来怎样|后来怎么样|后来做|上次.*打算|上次.*计划|结果呢|做完了[吗没]|做成了[吗没]|还在忙/.test(q))return
+ const plan=p.plans18?.find(v=>!task||v.task===task)
+ if(!plan)return
+ const what=verb[plan.task],actual=verb[plan.actual]
+ const line=plan.stage==='waiting'?'我还没动身，想去'+what+'。':
+  plan.stage==='acting'?'我正忙着'+what+'，还没结束。':
+  plan.stage==='changed'?'我原本想去'+what+'，后来又有了别的打算。':
+  plan.stage==='other'?'我原本想去'+what+'，后来'+(['eat','rest'].includes(plan.actual)?'先去':'改去')+actual+'了。':
+  '我去'+what+'了，'+(plan.result||'已经忙完了')+'。'
+ return {msg:line,time:plan.end??plan.at}
+}
 function selected18(p,q){
  const relation=social18(p,q)
+ const outcome=!relation?.named&&followup18(p,q)
  const promise=p.mem.find(m=>m.promised&&!m.kept&&S.time-m.time<1000)
  const match=topics18.find(([pattern])=>pattern.test(q))?.[1]
  const matches=m=>!m.msg.startsWith('与旅人交谈：')&&!m.msg.startsWith('我的打算：')&&match.test(m.msg)
  const topic=match&&p.mem.find(m=>matches(m)&&(!relation?.named||m.withId===relation.id&&m.msg.includes(relation.name)))
  const divine=!match&&/神|祈|显迹/.test(q)&&p.mem.find(m=>m.holy)
- const memories=[...new Set([topic,divine,relation?.memory,promise,...p.mem].filter(Boolean))].slice(0,3)
- return {relation,memories,topic:topic||divine}
+ const memories=outcome?[outcome]:[...new Set([topic,divine,relation?.memory,promise,...p.mem].filter(Boolean))].slice(0,3)
+ return {relation,memories,topic:topic||divine,outcome}
 }
 function preview18(){
  const box=$('context18')
@@ -204,9 +223,14 @@ async function ask17(ai,person=null){
  if(!p)return
  const q=person?'根据最近的记忆，今天你准备做什么？':$('talk17').value.trim()||'今天有什么心愿？'
  const ans=person?null:$('answer17')
- if(request18){
+ const outcome=!person&&selected18(p,q).outcome
+ if(request18&&!(outcome&&!request18.ans)){
   if(person||ai&&request18.ans===ans&&request18.q===q&&request18.person===p)return
   cancel18()
+ }
+ if(outcome){
+  ans.textContent=names[p.id]+' · '+outcome.msg+'　〔行动记录 · 回顾〕'
+  return
  }
  const controller=new AbortController(),ticket={controller,ans,q,person:p,world,day:day()}
  request18=ticket
@@ -244,7 +268,8 @@ async function ask17(ai,person=null){
    }
   }
   reply||='我想'+wishes[p.wish]+'。等忙完手里的事，就去'+(verb[task]||'散步')+'吧。'
-  addPlan18(p,task,!!person);memory(p,(person?'我的打算：':'与旅人交谈：')+reply)
+  addPlan18(p,task,!!person)
+  memory(p,(person?'我的打算：':'与旅人交谈：')+reply)
   if(!person){remember18(p,reply);recall18();preview18()}
   if(ans)ans.textContent=names[p.id]+' · '+reply+'　〔'+source+'〕'
   save()
