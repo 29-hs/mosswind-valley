@@ -40,6 +40,16 @@ assert.equal(await q.evaluate(()=>{
 }),'Hello')
 await q.click('[data-net=chat]')
 await p.waitForFunction(()=>net14.chat.some(x=>x.includes('Hello')))
+await q.click('[data-net=hide]')
+await q.click('#worldDock [data-world=states]')
+await q.click('#content [data-nation="0"]')
+await q.click('#content [data-district="-1"]')
+const provinces=()=>districtStats18(S.continent,0).map(g=>[g.id,g.population,g.villages,g.guards])
+assert.deepEqual(await p.evaluate(provinces),await q.evaluate(provinces))
+await q.locator('#content [data-district]').first().click()
+assert.ok(await q.locator('#content [data-city]').count()>0)
+await q.evaluate(()=>{openPanel('');open14()})
+console.log('Guest and host district populations and defenses match')
 for(let [i,a] of [p,q].entries()){
 await a.click('[data-net=desk]')
 if(i===1){

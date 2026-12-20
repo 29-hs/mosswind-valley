@@ -106,9 +106,68 @@ function rankings(w){
  (list.length?'<h3>列国 · '+list.length+'</h3>':'')+list.map((o,j)=>`<button data-nation="${o.i}" class="ranking"><b style="background:${dynasties[o.i][4]}">${j+1}</b><span>${w.watch.includes(o.i)?'★ ':''}${countryName(o.i)} ${warBadge(o.i)}<small>${regions[regionOf[o.i]].name} · ${holdings18(o.i)} · ${strategic[nation(o.i).focus]}</small></span><strong>${fullNumber(o[rankBy])}${rankBy==='海贸'?' 航次':''} ›</strong></button>`).join('')+
  (!towns.length&&!list.length?`<p>${rankBy==='关注'?'在王廷页点击「关注」，就能在这里找到它。':'没有匹配结果。'}</p>`:'')
 }
+// A district keeps its founding geography even when a new border splits it.
+// Cache IDs only, so an incoming room snapshot never leaves stale city objects.
+let districtMap18=null,chosenDistrict18=-1
+function districts18(w){
+ if(districtMap18?.source===geo.neighbors)return districtMap18.ids
+ const ids=new Int16Array(w.cities.length).fill(-1)
+ const origins=new Set(w.states.map(n=>n.birthright))
+ for(const root of [...w.cities].sort((a,b)=>Number(origins.has(b.id))-Number(origins.has(a.id))||a.id-b.id)){
+  if(ids[root.id]>=0)continue
+  const queue=[root.id]
+  ids[root.id]=root.id
+  for(const id of queue){
+   for(const j of geo.neighbors[id]){
+    if(queue.length>=5)break
+    const c=w.cities[j]
+    if(ids[j]>=0||c.region!==root.region||c.home!==root.home)continue
+    ids[j]=root.id;queue.push(j)
+   }
+  }
+ }
+ districtMap18={source:geo.neighbors,ids}
+ return ids
+}
+function districtStats18(w,i){
+ const ids=districts18(w),groups=new Map(),targets=new Set(relationsFor(i).map(e=>e.war?.to))
+ for(const c of landsOf(i)){
+  if(!settled18(c))continue
+  const id=ids[c.id]
+  if(!groups.has(id))groups.set(id,{id,rows:[],population:0,villages:0,guards:0,ports:0,short:0,unstable:0,siege:0})
+  const g=groups.get(id),people=ppl(c),warnings=[]
+  g.population+=people;g.villages+=c.hamlets.filter(h=>h.n>0).length;g.guards+=c.guard
+  if(geo.ports.has(c.id))g.ports++
+  if(targets.has(c.id)){g.siege++;warnings.push('敌军逼近')}
+  if(c.supply<28){g.short++;warnings.push('补给短缺')}
+  if(c.home!==i){
+   const home=nation(c.home)
+   if(c.loyalty<20||home.capital<0&&c.id===home.birthright&&S.time-home.fallen>11*1440){
+    g.unstable++;warnings.push('可能回归'+countryName(c.home))
+   }
+  }
+  g.rows.push({c,people,warnings})
+ }
+ return [...groups.values()].sort((a,b)=>b.siege-a.siege||b.unstable-a.unstable||b.short-a.short||b.population-a.population||a.id-b.id)
+}
+function districtPanel18(w,i){
+ const groups=districtStats18(w,i),back=backs('nation',i,countryName(i)+' · 王廷')
+ const total=key=>groups.reduce((sum,g)=>sum+g[key],0)
+ const title=g=>province(g.id).name+'行省'
+ const g=groups.find(g=>g.id===chosenDistrict18)
+ if(!g)return back+'<h3>行省与辖城 · '+groups.length+' 省</h3>'+
+  metrics([['辖城',groups.reduce((a,g)=>a+g.rows.length,0)],['村落',total('villages')],['人口',fullNumber(total('population'))],['敌军逼近',total('siege')+' 城'],['补给短缺',total('short')+' 城'],['回归风险',total('unstable')+' 城']])+
+  '<p>按建国故土与相邻地块分区，每省至多五城。跨国的行省只统计本国辖城，险情优先显示。</p>'+
+  groups.map(g=>`<button class="ballot" data-district="${g.id}"><span>${title(g)}<b>${fullNumber(g.population)} 人 ›</b></span><small>${locArea(province(g.id)).name} · ${g.rows.length} 城 · ${g.villages} 村 · ${g.ports} 港</small><small>${[g.siege&&g.siege+' 城临战',g.short&&g.short+' 城缺补给',g.unstable&&g.unstable+' 城可能回归故国'].filter(Boolean).join(' · ')||'暂无军情或补给警报'}</small></button>`).join('')
+ const rows=g.rows.sort((a,b)=>b.warnings.length-a.warnings.length||b.people-a.people)
+ return backs('district',-1,countryName(i)+' · 全部行省')+'<h3>'+title(g)+' · '+locArea(province(g.id)).name+'</h3>'+
+  metrics([['人口',fullNumber(g.population)],['村落',g.villages],['驻军',fullNumber(g.guards)]])+
+  rows.map(({c,people,warnings})=>`<button class="ballot" data-city="${c.id}"><span>${c.capital?'♛ ':''}${c.name}<b>${fullNumber(people)} 人 ›</b></span><small>补给 ${round(c.supply)} · 忠诚 ${round(c.loyalty)} · 驻军 ${fullNumber(c.guard)}</small><small>${warnings.join(' · ')||cargo[c.product]}</small></button>`).join('')+
+  '<p>补给低于 28 会降低忠诚。新领土忠诚低于 20 时可能回归故国。故国覆亡超过 11 天后，旧都也可能举旗复国。</p>'
+}
 function courtPanel(w,i,n){
  let c=seat(i),r=locArea(c),owned=landsOf(i),routes=w.lanes.filter(l=>[province(l.a).owner,province(l.b).owner].includes(i))
- return backs('world','states','列国总览')+stateCard(i)+(n.capital>=0&&w.market&&!early15(n)?metrics([['生产总值',fullNumber(n.cab.gdp)],['生活水平',fmt13(n.cab.sol)],['不满度',n.cab.anger+'%']]):'')+(n.capital>=0?cta("gov13",i,stages[n.culture]+" · "+(w.market?.player===i?"进入内阁":"执政此国"),true):"")+cta("annals",i,"查看本国兴衰与历史对比",true)+
+ return backs('world','states','列国总览')+stateCard(i)+(cities18(owned)?cta("district",-1,"行省与辖城 · 查看地方军情和补给",true):"")+(n.capital>=0&&w.market&&!early15(n)?metrics([['生产总值',fullNumber(n.cab.gdp)],['生活水平',fmt13(n.cab.sol)],['不满度',n.cab.anger+'%']]):'')+(n.capital>=0?cta("gov13",i,stages[n.culture]+" · "+(w.market?.player===i?"进入内阁":"执政此国"),true):"")+cta("annals",i,"查看本国兴衰与历史对比",true)+
  `<div class="split">${cta('locate',c.id,n.capital<0?'故都 · '+c.name:'定位 · '+c.name)}${cta('watch',i,w.watch.includes(i)?'★ 已关注':'☆ 关注')}</div>
  <div class="split">${cta('enter',c.id,n.capital<0?'进入故都':'进入首都',true)}${cta('world','edict','✦ 国家神迹')}</div>
  ${n.capital>=0?cta('survey',i,'查看势力图 · 本土、盟国与战线'):''}
@@ -123,6 +182,7 @@ function courtPanel(w,i,n){
 }
 function worldPanel(){
  let w=S.continent,i=chosenCountry,n=nation(i),c=province(chosenCity)
+ if(worldTab==='districts')return districtPanel18(w,i)
  if(worldTab==='nine')return overview9(w)
  if(worldTab==='sky8')return skyPage8(w)
  if(worldTab==='fate')return earthPanel8(w)
@@ -143,6 +203,7 @@ function worldPanel(){
  if(worldTab==='town'){
   let siege=w.edges.find(e=>e.war?.to===c.id),port=geo.ports.get(c.id)
   return backs('nation',c.owner,countryName(c.owner))+`<div class="stateHero" style="--hue:${dynasties[c.owner][4]}"><strong>${c.name}</strong>　${c.capital?'首都':port?'港城':'郡城'} · ${locArea(c).name}<br>辖区人口 ${fullNumber(ppl(c))}　驻军 ${fullNumber(c.guard)}</div>`+
+   (settled18(c)?cta('district',districts18(w)[c.id],'查看所属行省'):'')+
    (siege?`<button class="action danger" data-world="wars">⚔ ${countryName(siege.war.attacker)}的军队正在逼近</button>`:'')+
    `<div class="split">${cta('enter',c.id,'进入城市',true)}${cta('locate',c.id,'定位疆域')}</div>
    ${cta('worship',c.id,'在'+c.name+'显迹 · '+orders[nation(c.owner).sect])}<p>${c.zone} · ${stages[nation(c.owner).culture]}${c.ruin?' · 重建还需 '+c.ruin+' 天':''}</p>${witnessCard(c)}${c.id<3?cta('homeland',c.id,'进入故乡 · '+titles(c.id)):''}
@@ -238,6 +299,7 @@ function worldAction(d,el){
  if(d.lanefilter){laneFilter=d.lanefilter;refreshPage();return}
  if(d.territory!=null){worldTab='states';filterZone=+d.territory;searchTerm='';rankBy='人口'}
  else if(d.voice!=null){worldTab='voice';chosenCity=+d.voice;chosenCountry=province(chosenCity).owner}
+ else if(d.district!=null){if(worldTab==='town')chosenCountry=province(chosenCity).owner;chosenDistrict18=+d.district;worldTab='districts'}
  else if(d.nation!=null){worldTab='country';chosenCountry=+d.nation}
  else if(d.edictfor!=null){worldTab='edict';chosenCountry=+d.edictfor}
  else if(d.city!=null){worldTab='town';chosenCity=+d.city;chosenCountry=province(chosenCity).owner}
