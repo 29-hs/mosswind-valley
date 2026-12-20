@@ -28,7 +28,7 @@ export function createHost({folder,launcher=chromium,local=null}){
  async function info(){
   if(!page)return {online:false,reason}
   if(!page.isClosed()){
-   const state=await page.evaluate(()=>net14?.active&&net14.host?{url:relay14.page+'#join='+net14.code,day:day(),online:net14.online,users:net14.peers.filter(p=>!p.host&&p.online).length}:null)
+   const state=await page.evaluate(()=>net14?.active&&net14.host?{url:relay14.page+'#join='+net14.code,day:day(),syncWarning:net14.limit18||'',online:net14.online,users:net14.peers.filter(p=>!p.host&&p.online).length}:null)
    if(state)return {...state,paused,writeFailed,savedDay}
   }
   reason='本机已不再主持该房间。请确认原房间是否仍在运行，再决定是否续开。'
@@ -51,7 +51,7 @@ export function createHost({folder,launcher=chromium,local=null}){
    const state=await info()
    if(!state.url)return
    if(writeFailed){await snapshot();return}
-   if(paused||!state.online)return
+   if(paused||!state.online||state.syncWarning&&state.users)return
    await page.evaluate(()=>{if(net14?.host&&net14.online)advance14(1)})
    await snapshot()
   }catch(e){console.error('托管回合未完成',e.message)}

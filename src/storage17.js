@@ -225,7 +225,7 @@ async function serverAction17(action){
  if(info.url){
   const input=document.createElement('input')
   input.value=info.url;input.readOnly=true;input.style.width='96%';box.append(input);input.select()
-  const mode=info.writeFailed?'存档失败，等待重试':!info.online?'重连中':info.paused?'已暂停':'运行中'
+  const mode=info.syncWarning&&info.users?info.syncWarning:info.writeFailed?'存档失败，等待重试':!info.online?'重连中':info.paused?'已暂停':'运行中'
   note17(mode+' · 第 '+info.day+' 天 · '+info.users+' 位在线访客'+(info.savedDay?' · 已存至第 '+info.savedDay+' 天':'')+'。')
  }else note17(info.reason||'托管未运行。')
 }

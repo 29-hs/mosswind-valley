@@ -54,6 +54,30 @@ await q.click('[data-districtback]')
 assert.equal(await q.evaluate(()=>worldTab),'districts')
 await q.evaluate(()=>{openPanel('');open14()})
 console.log('Guest and host district populations and defenses match')
+if(local){
+ const rev=await p.evaluate(async()=>{
+  const r=net14
+  r.frame18={json:'谷'.repeat(5400000),sentDay:day()}
+  r.timer=setInterval(()=>{},10000)
+  await flushFrame18(r)
+  if(!r.limit18?.includes('16 MB')||r.timer)throw Error('Raw snapshot limit')
+  return r.rev
+ })
+ await q.waitForFunction(()=>net14.limit18?.includes('16 MB'))
+ await p.evaluate(async()=>{
+  const r=net14
+  const chunks=[]
+  for(let i=0;i<88;i++)chunks.push(btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(64000)))))
+  r.frame18={json:chunks.join(''),sentDay:day()}
+  await flushFrame18(r)
+  if(!r.limit18?.includes('5 MiB'))throw Error('Wire limit')
+ })
+ await q.waitForFunction(()=>net14.limit18?.includes('5 MiB'))
+ assert.equal(await p.evaluate(()=>net14.rev),rev)
+ await p.evaluate(()=>publish14())
+ await q.waitForFunction(rev=>!net14.limit18&&net14.received>rev,rev)
+ console.log('Oversize snapshots paused, guest notified, smaller snapshot recovered')
+}
 for(let [i,a] of [p,q].entries()){
 await a.click('[data-net=desk]')
 if(i===1){

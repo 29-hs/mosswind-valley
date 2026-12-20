@@ -150,12 +150,13 @@ function receive14(m){
    tell14(r.host?'复制邀请给朋友，再选择各自的国家。':'已入场，正在接收世界。')
    break
   case 'promote':
-   r.host=r.id===m.id;r.rev=m.rev
+   r.host=r.id===m.id;r.rev=m.rev;r.limit18='';r.notified18=null
    if(r.host){r.controlled=r.peers.map(p=>p.country).filter(i=>i>=0);r.serial=Math.max(0,...r.offers.map(o=>o.id));publish14()}
    break
   case 'roster':{
    let before=mySeat14()?.country??-1
    r.peers=m.peers;r.locked=m.locked
+   if(r.notified18)r.notified18=new Set(r.peers.filter(p=>p.online&&r.notified18.has(p.id)).map(p=>p.id))
    let current=mySeat14()?.country??-1
    if(r.host){
     let ids=r.peers.map(p=>p.country).filter(i=>i>=0)
@@ -177,12 +178,15 @@ function receive14(m){
   case 'sync':if(r.host)publish14();break
   case 'order':{
    if(!r.host||occupant14(m.country)?.id!==m.id)return
+   if(r.limit18&&m.id!==r.id)return send14({type:'reply',to:m.id,seq:m.seq,ok:false,message:r.limit18})
    let [ok,message]=asAuthority14(()=>enact14(nation(m.country),m.op,m.args))
    send14({type:'reply',to:m.id,seq:m.seq,ok,message})
    if(ok){publish14();refresh14()}
    break
   }
-  case 'reply':tell14(m.message);break
+  case 'reply':
+   if(m.seq===0&&!r.host){r.limit18=m.message;r.transfer18=m.message}
+   tell14(m.message);break
   case 'chat':line14(m.name+'　'+m.message);break
   case 'closed':leave14(m.message);return
   case 'error':if(m.terminal)r.terminal=m.message;r.enter=null;tell14(m.message);break
@@ -228,6 +232,23 @@ function publish14(){
   flushFrame18(r)
  },160)
 }
+const rawRoom18=16000000,wireRoom18=5*1024*1024
+function frameTooLarge18(r,reason){
+ const message='同步暂停，'+reason+'。请房主导出世界备份，或改用较早的存档开房。'
+ const changed=r.limit18!==message
+ r.limit18=r.transfer18=message
+ clearInterval(r.timer);r.timer=null
+ if(r.unsent18)publish14()
+ syncLabel18(r)
+ if(changed)tell14(message)
+ // Normal orders start at 1. A zero reply carries a room status to each guest.
+ r.notified18??=new Set()
+ for(const peer of r.peers){
+  if(peer.host||!peer.online||!changed&&r.notified18.has(peer.id))continue
+  r.notified18.add(peer.id)
+  send14({type:'reply',to:peer.id,seq:0,ok:false,message})
+ }
+}
 async function flushFrame18(r){
  if(!r.frame18||r.sending18||r.drain18)return
  if(net14!==r||r.leaving||!r.host||!r.online||!audience18(r)){
@@ -244,11 +265,15 @@ async function flushFrame18(r){
  const {json,sentDay}=r.frame18
  r.frame18=null;r.sending18=true
  try{
-  const zip=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
+  const source=new Blob([json])
+  if(source.size>rawRoom18)return frameTooLarge18(r,'世界快照超过 16 MB')
+  const zip=await new Response(source.stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
   if(net14!==r||r.leaving||r.ws!==ws||!r.online||ws.readyState!==1||!r.host||!audience18(r))return
+  if(zip.byteLength+5>wireRoom18)return frameTooLarge18(r,'压缩快照超过 5 MiB')
   const head=new DataView(new ArrayBuffer(5))
   head.setUint8(0,14);head.setUint32(1,++r.rev)
   ws.send(new Blob([head,zip]))
+  r.limit18='';r.notified18=null
   r.transfer18='已发送 · 第 '+sentDay+' 天 · '+Math.ceil(zip.byteLength/1024)+' KB'
   syncLabel18(r)
  }catch(e){
@@ -267,7 +292,7 @@ async function unpackSnapshot18(bytes,limit){
 async function loadFrame14(buf,r){
  let head=new DataView(buf),rev=head.getUint32(1)
  if(head.getUint8(0)!==14||rev<=r.received)return
- const raw=await unpackSnapshot18(buf.slice(5),16000000)
+ const raw=await unpackSnapshot18(buf.slice(5),rawRoom18)
  if(net14!==r||r.host)return
  let {world,offers}=JSON.parse(raw)
  validateTree18(world);checkWorld(world)
@@ -288,6 +313,7 @@ async function loadFrame14(buf,r){
  }
  if(star9&&$('system9').open){star9=wStar17();if(star9){if(!star9.tribes[pick9])pick9=-1;drawStar9()}}
  if($('hub17').open&&[1,2,3,4,5].includes(page17))open17(page17,true)
+ r.limit18=''
  r.received=rev
  r.errors18=0
  r.transfer18='已接收 · 第 '+day()+' 天 · '+Math.ceil(buf.byteLength/1024)+' KB'
@@ -308,6 +334,7 @@ function advance14(days){
  let r=net14
  if(!r.host)return tell14('时间由房主统一推进。')
  clearInterval(r.timer);r.timer=null
+ if(days&&r.limit18&&audience18(r)){tell14(r.limit18);publish14();return}
  if(!days||!r.online){if(r.unsent18)publish14();refresh14();return}
  function next(){
   if(r!==net14||!r.online||document.hidden)return
