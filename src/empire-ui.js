@@ -36,8 +36,9 @@ function atlasPanelUI(){
  $('stage').classList.toggle('unfold',global&&epochIndex<0)
  $('stage').classList.toggle('reading',!!view)
  if(!atlasMode)return
- document.title=S.title+' · 汽笛与议会'
- $('brand').querySelector('h1').textContent=city?city.name:S.title&&S.title!=='苔风谷'?S.title:'汽笛与议会'
+ const eraTitle=w.dawn==null?'汽笛与议会':stages[w.market?.player>=0?nation(w.market.player).culture:Math.max(...w.states.filter(n=>n.capital>=0).map(n=>n.culture))]
+ document.title=S.title+' · '+eraTitle
+ $('brand').querySelector('h1').textContent=city?city.name:S.title&&S.title!=='苔风谷'?S.title:eraTitle
  let count=w.cities.length,people=peopleOf(w.cities),alive=territoryCount()
  $('storage').dataset.open='world'
  $('storage').title=city?'查看城市':'列国排名与搜索'
@@ -104,7 +105,7 @@ function rankings(w){
 }
 function courtPanel(w,i,n){
  let c=seat(i),r=locArea(c),owned=landsOf(i),routes=w.lanes.filter(l=>[province(l.a).owner,province(l.b).owner].includes(i))
- return backs('world','states','列国总览')+stateCard(i)+(n.capital>=0&&w.market?metrics([['生产总值',fullNumber(n.cab.gdp)],['生活水平',fmt13(n.cab.sol)],['不满度',n.cab.anger+'%']]):'')+(n.capital>=0?cta("gov13",i,"汽笛与议会 · "+(w.market?.player===i?"进入内阁":"执政此国"),true):"")+cta("annals",i,"查看本国兴衰与历史对比",true)+
+ return backs('world','states','列国总览')+stateCard(i)+(n.capital>=0&&w.market&&!early15(n)?metrics([['生产总值',fullNumber(n.cab.gdp)],['生活水平',fmt13(n.cab.sol)],['不满度',n.cab.anger+'%']]):'')+(n.capital>=0?cta("gov13",i,stages[n.culture]+" · "+(w.market?.player===i?"进入内阁":"执政此国"),true):"")+cta("annals",i,"查看本国兴衰与历史对比",true)+
  `<div class="split">${cta('locate',c.id,n.capital<0?'故都 · '+c.name:'定位 · '+c.name)}${cta('watch',i,w.watch.includes(i)?'★ 已关注':'☆ 关注')}</div>
  <div class="split">${cta('enter',c.id,n.capital<0?'进入故都':'进入首都',true)}${cta('world','edict','✦ 国家神迹')}</div>
  ${n.capital>=0?cta('survey',i,'查看势力图 · 本土、盟国与战线'):''}

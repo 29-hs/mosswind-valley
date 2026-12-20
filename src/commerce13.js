@@ -74,7 +74,7 @@ function exchange13(w){
  for(let e of w.edges){
   if(!e.border&&!e.ocean||e.war||e.embargo>S.time||e.trust< -32)continue
   let a=nation(e.a),b=nation(e.b)
-  if(a.capital<0||b.capital<0||!e.border&&!canPass13(passage13(a.id,b.id)))continue
+  if(early15(a)||early15(b)||a.capital<0||b.capital<0||!e.border&&!canPass13(passage13(a.id,b.id)))continue
   let free=compact13(a.id,b.id),left=(free?9:e.pact?6:3)+Math.min(4,Math.floor(a.cab.active[10]+b.cab.active[10]))
   for(let j=0;j<10&&left>0;j++){
    let k=(e.a+e.b+day()+j)%10
@@ -221,6 +221,12 @@ function history13(n){
  m.record.push([day(),m.gdp,m.sol,n.gold,m.anger,m.jobs,...m.price])
  if(m.record.length>(m.led?56:9))m.record.shift()
 }
+function preIndustry15(n){
+ let m=n.cab
+ m.pop=inhabitants(n.id);m.troops=armySize(n.id);m.balance=n.income||0
+ m.cash=n.gold;m.capacity=m.unemployed=m.pollution=m.aidCost=m.rate=0
+ m.cover=empty13(10,100);m.groups=empty13(5);m.solGroup=empty13(5);m.budget=empty13(10)
+}
 function industryDay13(w,initial=false){
  let a=w.market
  if(!a||!initial&&a.latest===day())return
@@ -228,7 +234,8 @@ function industryDay13(w,initial=false){
  if(!initial)resolvePlays13(w)
  let states=w.states,areas=states.map(()=>[])
  for(let c of w.cities)areas[c.owner].push(c)
- let alive=states.filter(n=>areas[n.id].length)
+ let alive=states.filter(n=>areas[n.id].length&&!early15(n))
+ for(const n of states)if(early15(n))preIndustry15(n)
  for(let n of alive)produce13(n,areas[n.id],initial)
  if(!initial)exchange13(w)
  for(let n of alive){

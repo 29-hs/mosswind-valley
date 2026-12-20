@@ -40,6 +40,7 @@ function renderDesk13(reset=false){
   if(h.exile)dlg.querySelector('.countryCard13 p').textContent=h.exile+'最后一城失守。你可以接掌别国，或返回世界等待复国。'
   return
  }
+ if(early15(n)){dlg.innerHTML=council15(n);$('sheet13').scrollTop=scroll;return}
  let screen=[overview13,plantPanel13,marketPanel13,moneyPanel13,societyPanel13,lawPanel13,sciencePanel13,foreign13,gazette13][h.tab]
  dlg.innerHTML=header13(n)+`<div class="workspace13">${navigation13(n)}
  <div id="sheet13"><div class="pageTop13"><div class="row13">${glyph13(h.tab,24)}<h2>${tabs13[h.tab]}</h2></div><small>${note13[h.tab]}</small>
@@ -73,7 +74,7 @@ function animate13(now){
   let urgent=(!prior&&n.cab.petition)||(!crisis&&playFor13(n.id))||newWar
   if(n.capital<0||!here13(n)||urgent||h.auto&&h.alert){h.remaining=0;h.auto=false}
   let lastEvent=n.cab.news[0]
-  h.hint=newWar?'出现新战事，前往外交页查看前线。':h.alert&&lastEvent?lastEvent[2]:'已结算 · 国库 '+sign13(n.cab.balance)+' 金，生活水平 '+fmt13(n.cab.sol)
+  h.hint=newWar?'出现新战事，前往外交页查看前线。':h.alert&&lastEvent?lastEvent[2]:early15(n)?stages[n.culture]+' · '+ways15(n)[n.path15][0]:'已结算 · 国库 '+sign13(n.cab.balance)+' 金，生活水平 '+fmt13(n.cab.sol)
   if(!h.remaining||day()%7===0){save();saveTime=performance.now()}
   h.next=now+(h.auto?1060:Math.max(60,performance.now()-first))
   dirty=true;last=performance.now();renderDesk13();return
@@ -112,6 +113,10 @@ function pressDesk13(action){
  let [a,u,v]=action.split('/'),i=+u,j=+v
  if(a!=='shut')h.shut=-1
  if(a==='close')return closeGov13()
+ if(a==='path'&&!h.menu&&early15(nation(h.pick))){
+  if(net14?.active)return order14('set',[settings13.length,i])
+  path15(nation(h.pick),i);save();renderDesk13();return
+ }
  if(net14?.active&&(a==='family'||submitDesk14(action)))return
  if(a==='stop')return stopDeskTime13()
  if(a==='take'||a==='resume'){
@@ -120,10 +125,10 @@ function pressDesk13(action){
   if(w.market?.player!==id){if(S.rate)prevRate=S.rate;S.rate=0;accum=0}
   govern13(id);desk13=resetDesk13(id,false)
   if(h.tab===1&&province(h.city)?.owner===id){desk13.city=h.city;desk13.tab=1}
-  desk13.hint='点工业投建工厂，或去议会争取改革。时间由你推进。'
+  desk13.hint=early15(nation(id))?'选择发展重心，推进时间以积累知识。':'点工业投建工厂，或去议会争取改革。时间由你推进。'
   chosenCountry=id;chosenCity=seat(id).id;save();renderDesk13(true);return
  }
- if(a==='release'){govern13(-1);closeGov13();toast('各国内阁继续执政，工业经济已保留。');return}
+ if(a==='release'){govern13(-1);closeGov13();toast('各国将继续自主发展。');return}
  if(a==='pick'){h.pick=i;h.exile='';renderDesk13();return}
  if(a==='zoom'){h.zoom=!h.zoom;renderDesk13();return}
  if(h.menu)return

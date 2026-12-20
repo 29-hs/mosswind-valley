@@ -7,7 +7,7 @@ function slotLabel(i){
  try{let s=JSON.parse(readSlot(i));return s?.people?`${safeText(s.title||'苔风谷',10)} · 第 ${day(s.time)} 天`:'空白世界'}catch{return '无法读取'}
 }
 function beginWorld(i){
- creating=i;genesis=true;ritual={tone:0,title:'苔风谷',seed:Math.floor(Math.random()*90000000)+10000000,souls:talents.slice(0,8).map((wish,trait)=>({wish,trait}))}
+ creating=i;genesis=true;ritual={era:0,tone:0,title:'苔风谷',seed:Math.floor(Math.random()*90000000)+10000000,souls:talents.slice(0,8).map((wish,trait)=>({wish,trait}))}
  showRitual(false)
  if(!$('birth').open)$('birth').showModal()
 }
@@ -34,19 +34,19 @@ function paintSky(){
 }
 function showRitual(edit){
  let r=ritual
- $('birth').innerHTML=`<div class="sky"><canvas width="276" height="66" id="sky"></canvas><h2>${edit?'初生的灵魂':'苔风谷 · 汽笛与议会 13.0'}</h2><span>${edit?'故乡的八位居民　·　赋予心愿':'七洲与群岛　·　64 国　·　640 城'}</span></div><div class="scroll">`+
+ $('birth').innerHTML=`<div class="sky"><canvas width="276" height="66" id="sky"></canvas><h2>${edit?'初生的灵魂':'苔风谷 · 文明之初'}</h2><span>${edit?'故乡的八位居民　·　赋予心愿':'七洲与群岛　·　64 国　·　640 城'}</span></div><div class="scroll">`+
  (edit?`<div class="split"><b>八位居民的性格与心愿</b><button data-ritual="shuffle">↻ 重新抽取</button></div>
  <div class="souls">${r.souls.map((p,i)=>`<div>${pic(i,42)}<b>${firstNames[i]}</b><select aria-label="${firstNames[i]}性格" data-trait="${i}">${options(traits.map((t,j)=>[j,t]),p.trait)}</select><select aria-label="${firstNames[i]}心愿" data-wish="${i}">${options(Object.keys(ideas).map(k=>[k,wishes[k]]),p.wish)}</select></div>`).join('')}</div>
  <button data-ritual="finish" class="action ink">唤醒他们　✦　降下第一场雨</button>
  <div class="split"><button data-ritual="back">上一步</button><button data-ritual="dry">静静降临</button></div>
  <p>第一场雨消耗 3 点神力。你也可以等居民先开口。</p>`:
  `<div class="fields"><div><label for="worldTitle">世界之名</label><input id="worldTitle" maxlength="10" value="${r.title}"></div><div><label for="worldSeed">地貌与命运种子</label><input id="worldSeed" inputmode="numeric" maxlength="10" value="${r.seed}"></div></div>
- <label>世界底色</label><div class="tones">${tones.map((n,i)=>`<button data-tone="${i}" class="${r.tone===i?'picked':''}">${pic(['wheat','log','heart','bolt','moon'][i],32)}${n}</button>`).join('')}</div>
+ ${eraPicker15("era15",r.era)}<label>世界底色</label><div class="tones">${tones.map((n,i)=>`<button data-tone="${i}" class="${r.tone===i?'picked':''}">${pic(['wheat','log','heart','bolt','moon'][i],32)}${n}</button>`).join('')}</div>
  <label><input type="checkbox" id="rivals9" ${r.rivals?"checked":""}> 允许其他神明降临七洲</label><label><input type="checkbox" id="create9" ${r.stars?"checked":""}> 创世后直接进入自由星球编辑器</label>
  <p id="toneDesc">${toneText[r.tone]}</p>
  <button data-ritual="next" class="action ink">下一步　·　塑造八位居民　→</button>
  <button data-net="open" class="action">联机大厅 · 创建 / 加入</button><div class="split"><button data-ritual="import">导入存档</button>${S.created?'<button data-ritual="cancel">返回原世界</button>':'<button data-ritual="quick">直接进入世界</button>'}</div>`)+'</div>'
- paintSky()
+ bindEra15('era15');paintSky()
 }
 function ritualClick(d){
  let r=ritual,a=d.ritual
@@ -68,12 +68,12 @@ function ritualClick(d){
   return showRitual(true)
  }
  names.splice(0,names.length,...firstNames);newWorld()
- S.rivals9=r.rivals;S.title=r.title;S.seed=r.seed;S.tone=r.tone;S.created=true;awaken()
+ S.rivals9=r.rivals;S.title=r.title;S.seed=r.seed;S.tone=r.tone;S.created=true;awaken();beginEra15(r.era)
  for(let [i,p] of S.people.slice(0,8).entries()){
   Object.assign(p,r.souls[i]);life(p).trait=p.trait;for(let m of life(p).events)m.msg=m.msg.replace('苔风谷',r.title);for(let m of p.mem)m.msg=m.msg.replace('苔风谷',r.title)
  }
  S.log.at(-1).msg='八位居民在'+r.title+'安下了家。'
- S.divine.history.push({time:S.time,msg:'你将八个灵魂放进'+r.title+'，赋予世界「'+tones[r.tone]+'」的底色。',tag:'创世',id:-1})
+ S.divine.history.push({time:S.time,msg:'你在'+stages[r.era]+'将八个灵魂放进'+r.title+'，赋予世界「'+tones[r.tone]+'」的底色。',tag:'创世',id:-1})
  slot=creating
  if(a==='finish')cast('rain')
  endRitual();setAtlas(true);resetCamera();music();save();$('labels').replaceChildren();openPanel('')

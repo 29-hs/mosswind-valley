@@ -10,6 +10,12 @@ function tell14(s){
 }
 function send14(m){if(net14?.ws?.readyState===1)net14.ws.send(JSON.stringify(m))}
 function open14(){
+ if(!net14){
+  $('startRoom15').innerHTML=eraPicker15('hostEra15',genesis?ritual.era:0)
+  bindEra15('hostEra15')
+  $('code14').oninput=()=>{$('startRoom15').hidden=document.querySelector('#entry14 [data-net=create]').hidden=!!$('code14').value.trim()}
+  $('code14').oninput()
+ }
  if(!$('room14').open)$('room14').showModal()
  draw14()
 }
@@ -19,7 +25,7 @@ function draw14(){
  $('inside14').hidden=!r
  if(!r){$('roomTitle14').textContent='七洲联机大厅';$('roomHud14').textContent='联机';return}
  let me=mySeat14(),host=r.peers.find(p=>p.host)
- $('roomTitle14').textContent=r.title+' · '+(r.online?(host&&!host.online?'房主离线':r.active?'已连接':'同步中'):'连接中')
+ $('roomTitle14').textContent=r.title+(r.active&&S.continent.dawn!=null?' · '+stages[S.continent.dawn]+'开局':'')+' · '+(r.online?(host&&!host.online?'房主离线':r.active?'已连接':'同步中'):'连接中')
  $('invite14').value=r.code.match(/.{5}/g).join('-')
  $('people14').innerHTML=r.peers.map(p=>'<div class="person14"><b>'+esc14(p.name)+(p.id===r.id?'（我）':'')+'</b><span>'+(p.host?'房主 · ':'')+(p.country>=0?countryName(p.country):'旁观')+'</span><small>'+(!p.online?'暂离':p.ready?'已准备':'在线')+'</small>'+(r.host&&!p.host?'<button data-net="kick/'+p.id+'">移出</button>':'')+'</div>').join('')
  $('actions14').innerHTML=(r.active?'<button data-net="desk" class="join14">'+(me?.country>=0?'进入内阁':'选择国家')+'</button>':'')+(me?.country>=0?'<button data-net="ready">'+(me.ready?'取消准备':'我准备好了')+'</button>':'')+(r.host?'<button data-net="day">'+(r.timer?'暂停推进':'推进一天')+'</button><button data-net="lock">'+(r.locked?'开放邀请':'锁定房间')+'</button>':'')
@@ -43,7 +49,7 @@ function enter14(create){
  if(!/^[A-HJ-NP-Z2-9]{20}$/.test(code))return tell14('请粘贴完整邀请码或邀请链接。')
  let title='苔风谷'
  if(!genesis)save()
- net14={code,name,title,token:token14(),host:create,id:'',seq:0,serial:0,rev:0,received:0,peers:[],offers:[],chat:[],attempt:0,chain:Promise.resolve(),controlled:[],enter:null}
+ net14={startEra:+$("hostEra15").value,code,name,title,token:token14(),host:create,id:'',seq:0,serial:0,rev:0,received:0,peers:[],offers:[],chat:[],attempt:0,chain:Promise.resolve(),controlled:[],enter:null}
  draw14();connect14(create?'create':'join')
 }
 function connect14(mode){
@@ -86,7 +92,7 @@ function receive14(m){
    if(r.host&&r.active)publish14()
    if(r.host&&!r.active){
     names.splice(0,names.length,...firstNames);newWorld()
-    S.title=r.title;S.created=true;S.tone=0;S.rate=0;S.away=false;awaken();initMarket13(S.continent)
+    S.title=r.title;S.created=true;S.tone=0;S.rate=0;S.away=false;awaken();beginEra15(r.startEra);initMarket13(S.continent)
     activate14()
    }
    tell14(r.host?'复制邀请给朋友，再选择各自的国家。':'已入场，正在接收世界。')
@@ -186,6 +192,7 @@ async function loadFrame14(buf,r){
   }
  }
  safe(world);checkWorld(world)
+
  if(!world.continent.market||world.continent.cities.length!==640||!Array.isArray(offers)||!offers.every(o=>Number.isSafeInteger(o.id)))throw Error('wrong edition')
  const mine=mySeat14()?.country??-1
  world.continent.market.player=mine
@@ -194,6 +201,7 @@ async function loadFrame14(buf,r){
   S=world;awaken();activate14();tell14('世界已同步。请选择执政国，也可以旁观。')
  }else{
   let w=S.continent
+  if(world.continent.dawn==null)delete w.dawn
   Object.assign(w,world.continent);world.continent=w;S=world
   geo.areas=regions.map(a=>w.cities.filter(c=>c.region===a.id));landRevision=-1
   names.splice(0,names.length,...S.names)

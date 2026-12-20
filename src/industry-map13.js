@@ -26,6 +26,8 @@ function economicLens13(layer,good=0){
  centerGlobe();changeLens8(layer);updateUI()
 }
 function localEconomy13(c){
+ const owner=nation(c.owner)
+ if(early15(owner))return '<h3>'+stages[owner.culture]+' · '+discoveries[owner.culture]+'</h3><p>'+starts15[owner.culture][1]+'</p><button class="action" data-gov13="'+c.owner+'">发展重心 · '+countryName(c.owner)+'</button>'
  if(!S.continent.market)return ''
  let m=nation(c.owner).cab,staff=staff13(c,m)
  let details=c.works.map((q,k)=>q?plants13[k][0]+' ×'+q:'').filter(Boolean).join('　')
@@ -83,6 +85,7 @@ function mapIndustry13(ctx){
  }
 }
 function urbanWorks13(c){
+ if(early15(nation(c.owner)))return
  if(!S.continent.market)return
  let n=nation(c.owner),m=n.cab,industrial=c.works.slice(5,10).reduce((s,q)=>s+q,0)
  let buildings=Math.min(3,industrial)

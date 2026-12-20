@@ -64,25 +64,32 @@ function newCab13(n){
   bill:null,cool:0,literacy:26+n.id%19,anger:19+n.id%15,strike:0,sol:14,gdp:1,legit:50,pop:0,jobs:0,idle:0,cost:0,cash:n.gold,budget:[],base:0,record:[],news:[],led:0,
   petition:null,next:day()+3+n.id%5,privateAt:day()+8,score:0,prev:[],won:0,passed:0,built:0,since:day(),voted:0}
 }
+function seedWorks15(c,j){
+ let i=c.owner,x=c.works=empty13(12),size=ppl(c)
+ let primary=[0,1,4,3,2,3][c.product]??0
+ x[primary]++
+ if(c.capital){x[0]++;x[5]++;x[7]++;x[11]++;x[6]++;x[9]++}
+ let industry=[0,1,3,4,2,6,7,5,0,2,9,3][(j+i*5)%12]
+ if(size>9000||j%3!==0)x[industry]++
+ if(size>19000)x[(j+i)%5]++
+ if(size>34000)x[6+(c.id%2)]++
+}
+function seedStock15(n){
+ let m=n.cab,u=inhabitants(n.id)/1000
+ m.stock=[1.55,.34,.21,.27,.26,.16,.18,.21,.055,.055].map(q=>fix13(q*u))
+ m.topic=charters13[n.nature][3]
+}
 function initMarket13(w){
  if(w.market)return
  w.market={start:S.time,player:-1,latest:day(),deals:[],pacts:[],plays:[],serial:0}
  let counts=empty13(w.states.length)
  for(let n of w.states)n.cab=newCab13(n)
  for(let c of w.cities){
-  let i=c.owner,j=counts[i]++,x=c.works=empty13(12),size=ppl(c)
-  let primary=[0,1,4,3,2,3][c.product]??0
-  x[primary]++
-  if(c.capital){x[0]++;x[5]++;x[7]++;x[11]++;x[6]++;x[9]++}
-  let industry=[0,1,3,4,2,6,7,5,0,2,9,3][(j+i*5)%12]
-  if(size>9000||j%3!==0)x[industry]++
-  if(size>19000)x[(j+i)%5]++
-  if(size>34000)x[6+(c.id%2)]++
+  let i=c.owner,j=counts[i]++
+  if(early15(nation(i)))c.works=empty13(12);else seedWorks15(c,j)
  }
  for(let n of w.states){
-  let m=n.cab,u=inhabitants(n.id)/1000
-  m.stock=[1.55,.34,.21,.27,.26,.16,.18,.21,.055,.055].map(q=>fix13(q*u))
-  m.topic=charters13[n.nature][3]
+  if(!early15(n))seedStock15(n)
  }
  industryDay13(w,true)
 }
@@ -312,6 +319,7 @@ function transfer13(w,c,old,now,revived){
  }
 }
 function check13(w,fail,valid,city,state){
+ if(w.dawn!=null&&(!valid(w.dawn,6)||w.states.some(n=>!valid(n.path15,3)||!valid(n.culture,9))))fail()
  let a=w.market
  const list=(v,n)=>Array.isArray(v)&&v.length<=n
  const numbers=(v,n,lo=-Infinity,hi=Infinity)=>list(v,n)&&v.length===n&&v.every(x=>Number.isFinite(x)&&x>=lo&&x<=hi)

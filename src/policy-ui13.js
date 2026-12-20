@@ -1,5 +1,5 @@
 function peers13(n){
- return relationsFor(n.id).filter(e=>(e.border||e.ocean||e.war)&&nation(warSide(e,n.id)).capital>=0).map(e=>warSide(e,n.id))
+ return relationsFor(n.id).filter(e=>!early15(nation(warSide(e,n.id)))&&(e.border||e.ocean||e.war)&&nation(warSide(e,n.id)).capital>=0).map(e=>warSide(e,n.id))
 }
 function marketPanel13(n){
  let h=desk13,m=n.cab,k=h.good,peers=peers13(n)

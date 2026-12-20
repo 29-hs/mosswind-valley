@@ -1,5 +1,5 @@
 // Long-lived records sit above the short rolling world log.
-const stages=['原始时代','农业时代','青铜时代','封建时代','大航海时代','工业时代','电气时代','信息时代','太空时代']
+const stages=['石器时代','农业时代','青铜时代','封建时代','大航海时代','工业时代','电气时代','信息时代','太空时代']
 const discoveries=['篝火营地','灌溉农场','青铜工坊','封建城堡','经纬海图','蒸汽铁路','城市电网','信息网络','轨道空间站']
 const monuments=['千穗水渠','永昼星塔','万木书廊','太阳之门','明月长桥','云上天坛','黑石巨像','七彩灯塔']
 function rememberWorld(type,msg,city){
@@ -15,10 +15,11 @@ function rememberWorld(type,msg,city){
 }
 function advanceCulture(n,owned){
  const w=S.continent
- n.insight=(n.insight||0)+discoveryRate(n,owned)
+ n.insight=(n.insight||0)+discoveryRate(n,owned)*(early15(n)&&n.path15===2?1.6:1)
  let thresholds=techCost,k=n.culture||0
  if(k<8&&n.insight>=thresholds[k+1]){
   n.culture=k+1
+  nextEra15(n,owned)
   if(!w.milestones.some(m=>m.level===k+1)){
    w.milestones.push({level:k+1,id:n.id,time:S.time})
    worldLine('纪元',countryName(n.id)+'率先建成'+discoveries[k+1]+'，世界步入'+stages[k+1]+'。',n.capital)

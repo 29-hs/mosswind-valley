@@ -258,6 +258,7 @@ function imperialDay(){
  for(let n of w.states){
   let i=n.id,owned=landsOf(i),income=0,gain=0
   if(!owned.length)continue
+  if(early15(n))harvest15(n)
   if(i<3)n.focus=[0,3,1,2][policy(i)]??n.focus
   let war=relationsFor(i).some(e=>e.war),bad=weather()==='drought'&&i<3
   let urban=0
@@ -280,8 +281,8 @@ function imperialDay(){
    }
   }
   let upkeep=round(armySize(i)*.041)
-  n.income=(w.market?0:Math.round(income*(n.route===1?1.13:1)))-upkeep
-  if(w.market){
+  n.income=(w.market&&!early15(n)?0:Math.round(income*(n.route===1?1.13:1)))-upkeep
+  if(w.market&&!early15(n)){
    n.cab.owed=Math.max(0,upkeep-n.gold)
    pay13(n,-upkeep,4);n.gold=Math.max(0,n.gold)
   }else n.gold=clamp(n.gold+n.income,0,1e7)
@@ -293,7 +294,7 @@ function imperialDay(){
   n.stability=clamp(n.stability+(n.grain>500?2:-4)+(war?-2:0)+(n.gold<500?-4:0)+wr(3)-1,5,100)
   if(n.gold>700&&n.grain>450&&n.reserve<6800){
    let levy=n.focus===2?315:173
-   n.reserve+=levy;n.grain-=round(.65*levy);if(w.market)pay13(n,-levy,4);else n.gold-=levy
+   n.reserve+=levy;n.grain-=round(.65*levy);if(w.market&&!early15(n))pay13(n,-levy,4);else n.gold-=levy
   }
   if(i>=3){
    n.rulerAge++
@@ -322,7 +323,7 @@ function imperialDay(){
    e.trust=clamp(e.trust+shift,-95,95)
    if(e.trust>50&&!e.pact){e.pact=true;worldLine('盟约',countryName(e.a)+'与'+countryName(e.b)+'签订互助盟约。',a.capital)}
    if(e.trust<16)e.pact=false
-   if(w.market){
+   if(w.market&&!early15(a)&&!early15(b)){
     if(compact13(a.id,b.id))e.trust=Math.max(0,e.trust)
     if(e.trust< -47&&e.until<S.time&&ongoing<14)contest13(a.reserve>b.reserve?a:b,a.reserve>b.reserve?b:a,0)
    }else if(e.trust< -41&&e.until<S.time&&ongoing<20&&mobilize(e,a.reserve>b.reserve?a.id:b.id))ongoing++

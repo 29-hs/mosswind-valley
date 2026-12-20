@@ -16,3 +16,20 @@
 #room14 #leave14{background:none;color:#ffb79a;margin-top:14px;border:none}
 #stage.online14 #speed,#stage.online14 #gear,#stage.online14 #storage{display:none!important}
 @media(max-width:760px){#roomHud14{padding:6px;font-size:12px}#tools:has(#roomHud14) #storage{display:none}#room14{padding:14px}}
+.start15 select{width:100%;font-weight:700;padding:8px 12px}
+#birth .start15{margin:12px 0 14px}
+#birth .start15 p{color:#715739;font-size:13px;margin:5px 0}
+#room14 .start15 select{background:#123034;color:#ffdb9b;border:1px solid #749789}
+#cabinet13 #sheet13.council15{flex:1;min-height:0;width:100%;overflow:auto;background:linear-gradient(155deg,#233f46,#112531)}
+.camp15{width:min(920px,96%);margin:0 auto;padding:18px 0}
+.trail15,.ways15{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 22px}
+.trail15 span{background:#122b36;padding:10px 0;text-align:center;border-bottom:3px solid #48616c;color:#adbec4}
+.trail15 .past{color:#9cdebd;border-color:#78c4a6}
+.trail15 .now{background:#513f30;border-color:#ffd088;color:#ffd088;font-weight:700}
+#cabinet13 .camp15>p{margin:6px 0 20px;color:#c5d5d4}
+.camp15 .two13{margin-bottom:14px}
+.ways15{grid-template-columns:repeat(3,1fr);margin-bottom:4px}
+#cabinet13 .ways15 button{height:auto;padding:14px;display:grid;gap:5px;white-space:normal}
+#cabinet13 .ways15 .picked13{border-color:#ffc986;color:#ffe0a7;background:#594636}
+#cabinet13 .ways15 small{color:inherit}
+@media(max-width:640px){.trail15{grid-template-columns:repeat(3,1fr);font-size:13px}.ways15{grid-template-columns:1fr}.camp15{padding-top:0}}
