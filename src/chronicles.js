@@ -40,13 +40,14 @@ function recordEra(){
  if(seasonNumber()<w.nextSeason)return
  w.nextSeason=seasonNumber()+1
  let since=w.chapters[0]?.time??w.expanded
- let rank=w.states.map(n=>({i:n.id,count:landsOf(n.id).length})).sort((a,b)=>b.count-a.count)
+ let rank=w.states.map(n=>({i:n.id,count:cities18(landsOf(n.id))})).sort((a,b)=>b.count-a.count)
  const switches=w.changes.filter(c=>c.time>since)
  let key=w.highlights.find(e=>e.time>since)
  let arrivals=w.ocean.arrivals-(w.chapters[0]?.sum||0)
  let msg=countryName(rank[0].i)+'坐拥 '+rank[0].count+' 座城，疆域居首。'+(switches.length?'这一季有 '+switches.length+' 次城池易主。':'各国守住了旧有的边界。')+arrivals+' 支船队抵达彼岸。'
+ if(!territoryCount())msg='氏族仍在营地中生活，尚未建立国家。'
  if(key)msg+=' '+key.msg
- w.chapters.unshift({time:S.time,s:seasonNumber()-1,sum:w.ocean.arrivals,msg,leader:rank[0].i,states:w.states.filter(s=>s.capital>=0).length,pop:w.cities.reduce((a,c)=>a+ppl(c),0)})
+ w.chapters.unshift({time:S.time,s:seasonNumber()-1,sum:w.ocean.arrivals,msg,leader:rank[0].i,states:territoryCount(),pop:w.cities.reduce((a,c)=>a+ppl(c),0)})
  if(w.chapters.length>60)w.chapters.pop()
 }
 function harbourEcho(i,report,q){

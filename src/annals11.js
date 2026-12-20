@@ -3,7 +3,7 @@ let zoom11=true,box11
 let id11=0,peer11=-1,col11=0,index11=0,run11=false,step11=0,frames11=[],raster11=null
 function sample11(w){
  let data=w.states.map(n=>[0,0,n.capital<0?0:n.reserve,n.capital<0?0:n.gold,n.stability,n.fatigue,n.capital,n.culture,n.era,n.king||'议会'])
- for(let c of w.cities){let v=data[c.owner];v[0]++;v[1]+=ppl(c);v[2]+=c.guard}
+ for(let c of w.cities){let v=data[c.owner];if(!c.outpost&&w.states[c.owner].dev?.born!==0)v[0]++;v[1]+=ppl(c);v[2]+=c.guard}
  for(let e of w.edges)if(e.war)data[e.war.attacker][2]+=e.war.count
  return {t:S.time,data,land:btoa(String.fromCharCode(...w.cities.map(c=>c.owner)))}
 }
@@ -36,7 +36,9 @@ function check11(w,fail){
 function signed11(v){return (v>0?'+':'')+fullNumber(v)}
 function story11(i,a,b){
  let u=a.data[i],v=b.data[i],msg=[]
- if(!u[0]&&v[0])msg.push('重新立国，定都'+province(v[6]).name)
+ if(!v[0]&&v[6]>=0)return '仍是氏族营地，人口变动 '+signed11(v[1]-u[1])+' 人'
+ if(!u[0]&&v[0]&&u[6]>=0)msg.push('从氏族立国，定都'+province(v[6]).name+'，现有 '+v[0]+' 城')
+ else if(!u[0]&&v[0])msg.push('重新立国，定都'+province(v[6]).name)
  else if(u[0]&&!v[0])msg.push('失去最后的领土，王廷覆亡')
  else if(!v[0])return '两次记录时均无领地'
  else{
@@ -50,11 +52,21 @@ function story11(i,a,b){
  return msg.join('，')
 }
 function recap11(w,start,label){
- let end=sample11(w),rank=w.states.map(n=>n.id).sort((i,j)=>Math.abs(end.data[j][0]-start.data[j][0])-Math.abs(end.data[i][0]-start.data[i][0]))
+ const end=sample11(w)
+ const rank=w.states.map(({id})=>{
+  const a=start.data[id],b=end.data[id]
+  const score=Number(!!a[0]!==!!b[0])*1000+Number(a[6]!==b[6])*100+Math.abs(b[0]-a[0])*10+
+   Number(a[7]!==b[7])*8+Number(a[9]!==b[9])*4+Number(b[5]>=60&&a[5]<60)*2+Math.min(1,Math.abs(b[1]-a[1])/Math.max(1,a[1]))
+  return {id,score}
+ }).sort((a,b)=>b.score-a.score).map(r=>r.id)
  let ids=Array.from(new Set([...w.watch.slice(0,4),...rank.slice(0,2)]))
  let msg=ids.map(i=>countryName(i)+'　'+story11(i,start,end)+'。')
  let recent=catchReport13(w,start.t)
- if(recent){ids.unshift(w.market.player);msg.unshift(recent)}
+ if(recent){
+  const index=ids.indexOf(w.market.player)
+  if(index>=0){ids.splice(index,1);msg.splice(index,1)}
+  ids.unshift(w.market.player);msg.unshift(recent)
+ }
  w.annals.brief={from:start.t,title:label+' · 第 '+day(start.t)+' 至 '+day()+' 天',ids,msg}
 }
 function brief11(w){

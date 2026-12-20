@@ -321,7 +321,7 @@ function catchReport13(w,start){
  let id=w.market?.player
  if(id==null||id<0)return ''
  let n=nation(id),m=n.cab,from=day(start),old=m.record.findLast(v=>v[0]<=from)
- let change=old?'生产总值 '+sign13(round((m.gdp/old[1]-1)*100))+'%，生活水平 '+sign13(m.sol-old[2])+'。':'生活水平 '+fmt13(m.sol)+'。'
+ let change=old?.[1]>0?'生产总值 '+sign13(round((m.gdp/old[1]-1)*100))+'%，生活水平 '+sign13(m.sol-old[2])+'。':'生活水平 '+fmt13(m.sol)+'。'
  if(early15(n))return countryName(id)+' · '+stages[n.culture]+'，迈向'+stages[n.culture+1]+'的进度为 '+progress16(n)+'%。'
  let item=m.news.find(r=>r[0]>from&&['文明','纪元','表决','施政报告','竣工','发明','罢工','外交','财政'].includes(r[1]))
  let play=playFor13(id)

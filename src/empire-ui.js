@@ -9,9 +9,12 @@ const picks=(items,key,active)=>`<div class="seaChips">${items.map(t=>`<button d
 const ageTitle=()=>stages[Math.max(S.continent.dawn||0,...S.continent.milestones.map(m=>m.level))]
 const territoryCount=()=>S.continent.states.filter(n=>n.capital>=0&&n.dev?.born!==0).length
 const peopleOf=arr=>arr.reduce((s,c)=>s+ppl(c),0)
-const flagsOf=arr=>new Set(arr.map(c=>c.owner)).size
+const settled18=c=>!c.outpost&&nation(c.owner).dev?.born!==0
+const cities18=arr=>arr.reduce((sum,c)=>sum+Number(settled18(c)),0)
+const holdings18=i=>nation(i).dev?.born===0?'氏族营地':cities18(landsOf(i))+' 城'
+const flagsOf=arr=>new Set(arr.filter(settled18).map(c=>c.owner)).size
 const miniNumber=n=>n>=10000?(n/1e4).toFixed(1)+'万':fullNumber(n)
-const groupLine=(r,only=false)=>`<button class="zoneRow" data-zone="${r.id}" style="--tone:${r.tone}"><b>${r.name}</b><span>${flagsOf(geo.areas[r.id])} 国 · ${r.count} 城</span>${only?'':'<small>'+r.tag+' · '+miniNumber(peopleOf(geo.areas[r.id]))+' 人</small><em>›</em>'}</button>`
+const groupLine=(r,only=false)=>`<button class="zoneRow" data-zone="${r.id}" style="--tone:${r.tone}"><b>${r.name}</b><span>${flagsOf(geo.areas[r.id])} 国 · ${cities18(geo.areas[r.id])} 城</span>${only?'':'<small>'+r.tag+' · '+miniNumber(peopleOf(geo.areas[r.id]))+' 人</small><em>›</em>'}</button>`
 function setAtlas(on,home=0){
  lens8=0;brush8=-1
  reviewEpoch(-1);atlasMode=on;cityScene=-1;hoverProvince=-1
@@ -76,7 +79,7 @@ function stateCard(t){
  let a=dynasties[t],n=nation(t)
  return `<div class="stateHero" style="--hue:${a[4]}">${seal8(t)}<div class="split"><strong>${a[0]}</strong>${warBadge(t)||'<small>'+a[6]+'纹章</small>'}</div>
  <div class="split"><span>${n.regime||a[5]} · ${crownName(t)}</span><b>${cultures[n.nature]} · ${strategic[n.focus]}</b></div></div>`+
- metrics([['领土',landsOf(t).length+' 城'],['人口',fullNumber(inhabitants(t))],['兵力',fullNumber(armySize(t))],['国库',fullNumber(n.gold)],['粮储',fullNumber(n.grain)],['稳定',n.stability+'%']])
+ metrics([['领土',holdings18(t)],['人口',fullNumber(inhabitants(t))],['兵力',fullNumber(armySize(t))],['国库',fullNumber(n.gold)],['粮储',fullNumber(n.grain)],['稳定',n.stability+'%']])
 }
 function cityRows(arr,detail=false){
  return arr.map(c=>`<button class="ballot" data-city="${c.id}"><span>${c.capital?'♛ ':''}${geo.ports.has(c.id)?'⚓︎ ':''}${c.name}　${c.owner!==c.home?'新领土':''}<b>${fullNumber(ppl(c))} 人 ›</b></span><small>${detail?countryName(c.owner):locArea(c).name} · ${cargo[c.product]} · 城防 ${c.walls} · 驻军 ${fullNumber(c.guard)}</small></button>`).join('')
@@ -84,23 +87,23 @@ function cityRows(arr,detail=false){
 function globePanel(w){
  return `<div class="stateHero" style="--hue:#eec276"><strong>${S.title}</strong>　${ageTitle()}<br>七块大陆 · 星环群岛 · ${w.lanes.length} 条远洋航线</div>
  <p>点击大洲飞近地图，点击城堡查看国家。滚轮缩放，拖动画面或小地图探索。按 G 返回全图。</p>`+
- regions.map(r=>`<div class="zoneCard">${groupLine(r)}<div class="split"><small>盛产${r.goods} · ${geo.areas[r.id].filter(c=>geo.ports.has(c.id)).length} 个通商港</small><button class="inlineLink" data-territory="${r.id}">列国详情 ›</button></div></div>`).join('')+
+ regions.map(r=>`<div class="zoneCard">${groupLine(r)}<div class="split"><small>盛产${r.goods} · ${geo.areas[r.id].filter(c=>settled18(c)&&geo.ports.has(c.id)).length} 个通商港</small><button class="inlineLink" data-territory="${r.id}">列国详情 ›</button></div></div>`).join('')+
  `<p>各地人口按城镇与附属村落统计。每座城都有一位可托梦的居民。点击「故乡」还能探望逐人模拟的居民，查看家谱、记忆和心愿。</p>${cta('world','guide','游玩指南')}`
 }
 function rankings(w){
  let r=regions[filterZone],arr=r?geo.areas[r.id]:w.cities
  let list=w.states.map(n=>{
   let i=n.id,cities=landsOf(i)
-  return {i,cities,人口:peopleOf(cities),领土:cities.length,兵力:armySize(i),海贸:n.merchants,关注:peopleOf(cities)}
+  return {i,cities,人口:peopleOf(cities),领土:cities18(cities),兵力:armySize(i),海贸:n.merchants,关注:peopleOf(cities)}
  }).filter(o=>(!r||regionOf[o.i]===r.id||o.cities.some(c=>c.region===r.id))&&(rankBy!=='关注'||w.watch.includes(o.i)))
- let towns=searchTerm?arr.filter(c=>c.name.includes(searchTerm)):[]
+ let towns=searchTerm?arr.filter(c=>!c.outpost&&c.name.includes(searchTerm)):[]
  if(searchTerm)list=list.filter(o=>[countryName(o.i),crownName(o.i),regions[regionOf[o.i]].name,seat(o.i).name].some(k=>k.includes(searchTerm)))
  list.sort((a,b)=>b[rankBy]-a[rankBy])
  let banner=r?`<div class="stateHero" style="--hue:${r.tone}"><strong>${r.name}</strong>　${r.tag}<br>${r.lore}</div><div class="split">${cta('zone',r.id,'飞往'+r.name,true)}${cta('territory',-1,'全部国家')}</div>`:
- `<div class="notice">${territoryCount()} 个现存国家 · ${arr.length} 座城 · ${arr.reduce((n,c)=>n+c.hamlets.length,0)} 个村落<br><small>按全国数据排列。点国名查看王廷、神迹与领土。</small></div>`
+ `<div class="notice">${territoryCount()} 个现存国家 · ${cities18(arr)} 座城 · ${arr.reduce((n,c)=>n+c.hamlets.filter(h=>h.n>0).length,0)} 个村落<br><small>按全国数据排列。点国名查看王廷、神迹与领土。</small></div>`
  return banner+picks(['人口','领土','兵力','海贸','关注'],'rankby',rankBy)+
  (towns.length?'<h3>城市 · '+towns.length+'</h3>'+cityRows(towns,true):'')+
- (list.length?'<h3>列国 · '+list.length+'</h3>':'')+list.map((o,j)=>`<button data-nation="${o.i}" class="ranking"><b style="background:${dynasties[o.i][4]}">${j+1}</b><span>${w.watch.includes(o.i)?'★ ':''}${countryName(o.i)} ${warBadge(o.i)}<small>${regions[regionOf[o.i]].name} · ${o.cities.length} 城 · ${strategic[nation(o.i).focus]}</small></span><strong>${fullNumber(o[rankBy])}${rankBy==='海贸'?' 航次':''} ›</strong></button>`).join('')+
+ (list.length?'<h3>列国 · '+list.length+'</h3>':'')+list.map((o,j)=>`<button data-nation="${o.i}" class="ranking"><b style="background:${dynasties[o.i][4]}">${j+1}</b><span>${w.watch.includes(o.i)?'★ ':''}${countryName(o.i)} ${warBadge(o.i)}<small>${regions[regionOf[o.i]].name} · ${holdings18(o.i)} · ${strategic[nation(o.i).focus]}</small></span><strong>${fullNumber(o[rankBy])}${rankBy==='海贸'?' 航次':''} ›</strong></button>`).join('')+
  (!towns.length&&!list.length?`<p>${rankBy==='关注'?'在王廷页点击「关注」，就能在这里找到它。':'没有匹配结果。'}</p>`:'')
 }
 function courtPanel(w,i,n){
@@ -111,12 +114,12 @@ function courtPanel(w,i,n){
  ${n.capital>=0?cta('survey',i,'查看势力图 · 本土、盟国与战线'):''}
  ${i<3?cta('homeland',i,'进入故乡 · '+titles(i)):''}
  <p>${n.capital<0?'第 '+day(n.fallen)+' 天覆亡。原都现属'+countryName(c.owner)+'，故土仍可能举旗复国。':r.name+(w.market?' · 上次国库净变动 ':' · 每日税收扣除军费 ')+(n.income>=0?'+':'')+fullNumber(n.income)+'。'+(i>=3?'第 '+n.era+' 任君主，在位 '+(day()-n.ascended+1)+' 天。':'王廷遵循故乡的选举结果。')}</p>
- <h3>文明 · ${stages[n.culture||0]}</h3><p>鼎盛疆域 ${n.peak} 城 · 战功 ${n.glory} · 复国 ${n.rebirth} 次<br>已完成 ${n.merchants} 次海贸。${owned.filter(c=>c.wonder!=null).map(c=>'坐拥'+monuments[c.wonder]+'。').join('')}</p>`+
+ <h3>文明 · ${stages[n.culture||0]}</h3><p>鼎盛疆域 ${n.peak} 地区 · 战功 ${n.glory} · 复国 ${n.rebirth} 次<br>已完成 ${n.merchants} 次海贸。${owned.filter(c=>c.wonder!=null).map(c=>'坐拥'+monuments[c.wonder]+'。').join('')}</p>`+
  cta('world','ages','王朝、科技与军队')+cta('worship',c.id,'宗教与显迹')+cta("front10",n.id,"本国战史 · 厌战 "+n.fatigue+"%")+strategy9(n)+house8(n,c)+witnessCard(c)+(routes.length?`<h3>海路 · ${routes.length}</h3>`+routes.map(laneRow).join(''):'')+
  (n.capital<0?'':'<h3>邻国与盟友</h3>'+relationsFor(i).filter(e=>e.border||e.ocean||e.pact||e.war||e.b<3).map(e=>{
   let o=warSide(e,i)
   return `<button class="treaty" data-nation="${o}"><span>${e.ocean?'⚓︎ ':''}${countryName(o)}</span><b class="seal ${e.war?'war':e.pact?'ally':'regular'}">${e.war?'交战':e.pact?'同盟':e.until>S.time?'休战':e.trust<-21?'交恶':'通商'}</b> ${e.trust} ›</button>`
- }).join('')+`<h3>领土 · ${owned.length} 城</h3>`+cityRows(owned.sort((a,b)=>b.capital-a.capital||ppl(b)-ppl(a))))
+ }).join('')+`<h3>领土 · ${holdings18(i)}</h3>`+cityRows(owned.filter(c=>!c.outpost).sort((a,b)=>b.capital-a.capital||ppl(b)-ppl(a))))
 }
 function worldPanel(){
  let w=S.continent,i=chosenCountry,n=nation(i),c=province(chosenCity)

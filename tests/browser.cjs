@@ -87,6 +87,13 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
   await q.click('[data-ritual=quick]')
   await q.evaluate(()=>{S.rate=0})
   assert.equal(await q.evaluate(()=>territoryCount()),0)
+  assert.ok(await q.evaluate(()=>{
+   const w=S.continent
+   if(!founding18(nation(0)).includes('农业时代'))return false
+   w.nextSeason=seasonNumber()
+   recordEra()
+   return w.chapters[0].states===0&&cities18(w.cities)===0&&sample11(w).data.every(v=>!v[0])&&rankings(w).includes('0 座城')
+  }))
   await q.click('#eraTools [data-hub]')
   await q.click('[data-hub=pin]')
   await q.click('[data-hub=rule]')
@@ -96,7 +103,8 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
    summaryMode=true
    for(let i=0;i<1440*17;i++)tick()
    checkWorld(S)
-   return territoryCount()>0&&S.continent.plus.pins[0].log.length>1
+   const w=S.continent,f=sample11(w),first=w.annals.frames[0],id=w.states.findIndex(n=>n.dev.born&&n.capital>=0)
+   return id>=0&&story11(id,first,f).includes('立国')&&f.data.reduce((sum,v)=>sum+v[0],0)===cities18(w.cities)&&w.plus.pins[0].log.length>1
   }))
   assert.deepEqual(errors,[])
   console.log('Mobile, tribes, resident actions and world validation passed')

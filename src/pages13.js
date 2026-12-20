@@ -70,7 +70,7 @@ function picker13(){
  <div class="pickerMap13"><canvas width="960" height="540" id="chart13" aria-label="点地图选择国家"></canvas>${btn13('zoom',h.zoom?'七洲全图':'聚焦本国','zoom13')}<div class="mapBadge13">${tag13(locArea(c).name+' · '+countryName(n.id))}</div></div>
  <section class="countryCard13"><div class="nation13">${flag13(n.id,58)}<div><h2>${countryName(n.id)}</h2><small>${c.name} · ${n.regime||dynasties[n.id][5]} · ${relationsFor(n.id).some(e=>e.war)?'<b class="red13">交战中</b>':geo.ports.has(c.id)?'海港首都':cultures[n.nature]+'传统'}</small></div>
  ${btn13('take',occupant14(n.id)&&live!==n.id?'已有人执政':live===n.id?'返回内阁':live>=0?'转任此国 →':'开始执政 →','gold13 large13',n.capital<0||!!occupant14(n.id)&&live!==n.id)}</div>
- <div class="profile13">${[['国民',short13(pop)+' 人'],['疆域',towns.length+' 城'],['国库',short13(n.gold)+' 金'],early15(n)?['时代',stages[n.culture]]:[m?'生产总值':'首项研究',m?fullNumber(m.gdp):science13[principle[3]][0]],['稳定',n.stability+'%']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')}</div>
+ <div class="profile13">${[['国民',short13(pop)+' 人'],['疆域',holdings18(n.id)],['国库',short13(n.gold)+' 金'],early15(n)?['时代',stages[n.culture]]:[m?'生产总值':'首项研究',m?fullNumber(m.gdp):science13[principle[3]][0]],['稳定',n.stability+'%']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')}</div>
  <p>${early15(n)?starts15[n.culture][1]+' 下一时代 · '+stages[n.culture+1]:m?'<b class="goldText13">'+m.bloc.map(i=>groups13[i]).join('、')+'执政</b>　生活水平 '+fmt13(m.sol)+'，不满度 '+m.anger+'%。转任后，原国家恢复自治。':'<b class="goldText13">'+principle[0]+'</b>　'+principle[4]+'<br>首次就任后七洲同步开启工业经济，交还内阁后仍会继续演化。'}</p>
  ${live>=0?btn13('release','交还'+countryName(live)+'内阁，转为旁观','quiet13'):''}
  </section></div></div>`
@@ -79,7 +79,7 @@ function countries13(){
  let w=S.continent,h=desk13
  let conflict=new Set(w.edges.flatMap(e=>e.war?[e.a,e.b]:[]))
  let stats=w.states.map(n=>({n,c:seat(n.id),pop:0,count:0,atWar:conflict.has(n.id)}))
- for(let c of w.cities){let item=stats[c.owner];item.count++;item.pop+=ppl(c)}
+ for(let c of w.cities){let item=stats[c.owner];if(settled18(c))item.count++;item.pop+=ppl(c)}
  let filtered=stats.filter(({n,c})=>n.capital>=0&&(h.region<0||c.region===h.region)&&[countryName(n.id),c.name,crownName(n.id),locArea(c).name].join('/').includes(h.query.trim()))
  let score=p=>[w.market?.player===p.n.id?1e9:-p.n.id,p.pop,p.n.gold,p.count,p.n.cab?.gdp||0,p.n.cab?.sol||0,(p.atWar?-10000:0)+p.n.stability+Math.min(120,p.n.gold/190)+p.count*3+(p.n.cab?.sol||0)*2-(p.n.cab?.anger||0)][h.sort]
  filtered.sort((a,b)=>score(b)-score(a))

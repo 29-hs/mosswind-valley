@@ -45,6 +45,19 @@ function nextEra15(n,owned){
  if(n.cab)post13(n,'纪元',msg,true)
  if(here13(n)&&!summaryMode)toast(countryName(n.id)+msg)
 }
+function founding18(n){
+ if(!S.continent.plus.tribes)return ''
+ const c=seat(n.id)
+ if(!n.dev.born){
+  const pending=[]
+  if(n.culture<1)pending.push('进入农业时代')
+  if(c.urban<740)pending.push('营地再增加 '+(740-c.urban)+' 人')
+  if(n.grain<100)pending.push('再储备 '+(100-n.grain)+' 粮')
+  return section13('氏族立国',pair13('营地人口',c.urban+' / 740')+pair13('立国储粮',n.grain+' / 100')+tip13(pending.length?'还需'+pending.join('、')+'。':'条件已满足，将在下一次日结时检查立国。'))
+ }
+ const sites=landsOf(n.id),next=sites.find(c=>c.outpost)
+ return section13('第 '+n.dev.born+' 天立国',pair13('定居城市',cities18(sites)+' / '+sites.length)+tip13(next?'下一个定居点是'+next.name+'，需要 70 粮，每天至多开拓一地。':'境内所有地区均已定居。'))
+}
 function council15(n){
  const k=n.culture
  const pc=clamp(Math.floor(100*(n.insight-techCost[k])/(techCost[k+1]-techCost[k])),0,99)
@@ -54,7 +67,7 @@ function council15(n){
  return '<div class="top13">'+btn13('choose',flag13(n.id,40)+'<span><small>更换国家　⌄</small><b>'+countryName(n.id)+'</b></span>','brand13',false)+
  '<strong>'+stages[k]+'</strong>'+btn13('close','返回世界 ×','exit13')+'</div>'+
  '<div id="sheet13" class="council15"><div class="camp15"><button data-hub="open/0">世界中心 · 居民与发展</button><div class="trail15">'+timeline+'</div>'+
- '<h2>'+seat(n.id).name+' · '+discoveries[k]+'</h2><p>'+starts15[k][1]+'</p>'+
+ '<h2>'+seat(n.id).name+' · '+discoveries[k]+'</h2><p>'+starts15[k][1]+'</p>'+founding18(n)+
  '<div class="two13">'+section13('领地近况',pair13('人口',fullNumber(inhabitants(n.id)))+pair13('储粮',fullNumber(n.grain))+pair13('国库',fullNumber(n.gold)+' 金')+pair13('军备',arms8[k])+pair13('民心',n.stability+'%'))+
  section13('下一步 · '+stages[k+1],pair13(discoveries[k+1],pc+'%')+bar13(pc)+tip13('各国独立积累知识。盟友的先进技术也能加速研究。进入蒸汽时代后开放工厂、市场和议会。')+events)+'</div>'+
  section13('发展重心','<div class="ways15">'+paths+'</div>','择一持续生效，每日结算')+panel16(n)+'</div></div>'+footer13(n)
