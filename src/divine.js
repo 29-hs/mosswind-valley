@@ -46,8 +46,9 @@ function seasonNumber(){
  return a?a.season+Math.floor((a.offset+day()-a.at)/S.laws.length):Math.floor((day()-1)/7)
 }
 function seasonDay(){return (day()-S.calendar.at+S.calendar.offset)%S.laws.length}
-function record(msg,tag='回声',id=-1,important=false){
+function record(msg,tag='回声',id=-1,important=false,dream=0,step=''){
  let d=S.divine,row={time:S.time,msg,tag,id}
+ if(dream){row.dream18=dream;row.step18=step}
  d.history.unshift(row)
  if(d.history.length>720){
   let i=d.history.findLastIndex(e=>['祈祷','回声','信仰','神约'].includes(e.tag))
@@ -91,7 +92,7 @@ function cast(k,id=0,idea='chat',text=''){
  const d=S.divine,[title,cost,cool,delay]=miracles[k]
  if(canCast(k))return false
  d.mana-=cost;d.cool[k]=S.time+cool;d.taught=true
- d.queue.push({k,id,idea,text:text||ideas[idea],who:names[id],at:S.time+delay+(k==='rain'?0:Math.floor(random()*delay*.6))})
+ d.queue.push({k,id,uid:S.people[id]?.uid,idea,text:text||ideas[idea],who:names[id],at:S.time+delay+(k==='rain'?0:Math.floor(random()*delay*.6))})
  return true
 }
 function omen(p,k,harsh){
@@ -102,16 +103,16 @@ function omen(p,k,harsh){
 }
 function deliver(q){
  let d=S.divine,k=q.k,m=miracles[k],p=S.people[q.id],name=names[q.id],dark=m[1]>=8
- if(m[6]&&name!==q.who){record('原本要去往'+q.who+'的神迹散在风中。','神迹',-1,true);return}
+ if(m[6]&&(name!==q.who||q.uid!=null&&p.uid!==q.uid)){record('原本要去往'+q.who+'的神迹散在风中。','神迹',-1,true);return}
  d.last=S.time;d[dark?'bad':'good']++;d.flash={at:S.time,k,id:q.id}
  let event=''
  if(k==='dream'){
-  d.oracles++
+  d.oracles=(d.oracles||0)+1
   let doubt=(p.trait===7?.46:.09)+(p.fear>50?.22:0)-(S.tone===4?.08:0)
   let r=random(),mode=r<doubt?'doubt':r<doubt+.19?'twist':'heed'
   let task=mode==='twist'?choose(Object.keys(ideas).filter(x=>x!==q.idea)):q.idea
   let line=mode==='doubt'?'一场梦而已，我想走自己的路。':mode==='twist'?'难道是要我'+verb[task]+'？':['也许有人需要我。','这背后一定藏着线索。','等手上的活干完就去。','像一首没有结尾的诗。','先看看能不能办到。','我得告诉大家！','听起来像一个请求。','真的是我的想法吗？','先记在纸上。','好想试试看。','慢慢来，总会明白的。','先让我想一想。'][p.trait]
-  p.vision={text:q.text,task,mode,until:S.time+2160,shared:false,done:false,depth:0}
+  p.vision={dream18:d.oracles,text:q.text,task,mode,until:S.time+2160,shared:false,done:false,depth:0}
   remember(p,'梦见有人说“'+q.text+'”。'+line)
   event=name+'梦见“'+q.text+'”，醒来后说：“'+line+'”'
  }else{
@@ -138,8 +139,9 @@ function deliver(q){
   if(!dark&&witness.belief>=50){power(1);d.worship++}
   event+=names[witness.id]+'说：“'+witness.whisper.line+'”'
  }
- record(event,'神迹',m[6]?p.id:-1,true)
- d.legends.push({at:S.time,k,name:m[6]?name:'',text:k==='dream'?q.text:''})
+ const dream=k==='dream'?d.oracles:0
+ record(event,'神迹',m[6]?p.id:-1,true,dream,'入梦')
+ d.legends.push({at:S.time,k,dream18:dream,name:m[6]?name:'',text:k==='dream'?q.text:''})
  if(d.legends.length>24)d.legends.shift()
  identity()
 }
@@ -169,7 +171,7 @@ function divineTalk(p,o){
    let text=task!==v.task?ideas[task]:v.text
    b.vision={...v,text,task,depth:v.depth+1,shared:false,done:false,mode:b.trait===7?'doubt':'rumor'}
    remember(b,names[a.id]+'说，有人听到天上在讲“'+text+'”。')
-   record(names[a.id]+'悄悄告诉'+names[b.id]+'：“听说神的意思是，'+text+'。”','回声',b.id,true)
+   record(names[a.id]+'悄悄告诉'+names[b.id]+'：“听说神的意思是，'+text+'。”','回声',b.id,true,v.dream18,'转述')
    return
   }
   if(a.whisper&&a.whisper.until>S.time&&random()<.55){
@@ -197,7 +199,7 @@ function divineResult(p,a){
  if(v&&!v.done&&v.until>S.time&&v.task===a&&v.mode!=='doubt'){
   v.done=true
   let str='去'+verb[a]+'时又想起那句“'+v.text+'”。'
-  remember(p,str);record(names[p.id]+str,'回声',p.id,true)
+  remember(p,str);record(names[p.id]+str,'回声',p.id,true,v.dream18,'想起')
   if(!p.rebel){power(1);S.divine.worship++}
  }
  if(a==='learn'&&p.insight>S.time){p.insight=0;ledger(p.town).lore+=9;record(names[p.id]+'照着脑海中的星图画出了新的历法。','回声',p.id,true)}
@@ -255,7 +257,7 @@ function dawn(){
  if(past){
   past.told=true
   let line=past.k==='dream'?'老人说，'+past.name+'曾把“'+past.text+'”从星海带回来。':'孩子们唱起《'+miracles[past.k][0]+'之歌》，说那天'+(past.name||'山谷')+'曾与神说话。'
-  record(line,'传说',-1,true)
+  record(line,'传说',-1,true,past.dream18,'传说')
   remember(choose(S.people),line)
  }
  if(weather()==='clear'&&random()<.32){d.weather=phase()===3?'snow':'rain';d.until=S.time+240}

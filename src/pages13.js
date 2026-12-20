@@ -59,7 +59,7 @@ function footer13(n){
 function picker13(){
  const w=S.continent,h=desk13,n=nation(h.pick),m=n.cab,live=w.market?.player??-1,c=seat(n.id),towns=landsOf(n.id)
  let pop=inhabitants(n.id),principle=charters13[n.nature]
- return `<div class="chooseTop13"><div>${glyph13(3,31)}<div><small>苔风谷　/　17.0</small><h2>${stages[n.culture]}</h2></div></div>
+ return `<div class="chooseTop13"><div>${glyph13(3,31)}<div><small>苔风谷　/　18.0</small><h2>${stages[n.culture]}</h2></div></div>
  <div class="row13">${live>=0?btn13('resume','继续执政','gold13'):''}${btn13('close','返回世界 ×','exit13')}</div></div>
  <div class="picker13">
  <div class="county13"><div class="heading13"><h3>选择执政国</h3><small>${territoryCount()} 国 · ${w.states.filter(n=>!n.dev.born).length} 氏族</small></div>

@@ -1,4 +1,4 @@
-# 苔风谷 · 万象新生 V17
+# 苔风谷 · 万象新生 V18
 
 [打开游戏](https://29-hs.github.io/mosswind-valley/) · [查看源码](https://github.com/29-hs/mosswind-valley)
 
@@ -78,6 +78,10 @@
 
 勾选「离线经济托管」会额外发送每国的城市数、时代和路线。云端每小时结算一次粮食、税收、地方灾情与研究，最多 168 轮。读取时合并，完整游戏日历和战争不随之推进。
 
+## 梦迹与传说
+
+在「显迹」里选择「托梦」，指定居民和意图，也可以改写梦里的话。送出后打开「神之笔记 → 梦迹」，按同一场梦查看居民的反应、转述、行动时想起的话和后来的传说。这里只记录实际发生的事件，最多显示最近有动静的 12 场梦。旧版本已经发生的梦仍在原编年史中。
+
 ## 本地 AI 与独立联机主机
 
 使用 npm run desktop 启动[本机入口](http://127.0.0.1:8790/)。只接受本机访问，游戏仍连接线上房间。公开网页和直接打开的 HTML 可能因浏览器跨域限制而无法连接本机模型。
@@ -99,7 +103,9 @@ node scripts/local.mjs
 
 打开 [本机游戏](http://127.0.0.1:8787/)，用两个独立窗口联调。重新构建后重启本机服务。修改 README.md 后重新构建，说明会一起嵌入游戏。
 
-测试时运行 node tests/browser.cjs 检查桌面和移动端玩法，运行 node tests/mind.cjs 和 node tests/recovery.cjs 验证本机对话和房间备份。运行 node tests/saves.cjs 检查浏览器存储空间不足、坏档保护和多槽位切换。运行 node tests/rooms.cjs --local 启动临时测试服务并验证双人联机、房主交接和续玩。
+运行 npm run test:full 可重新构建并执行整套本地测试。测试使用独立浏览器环境，模型和云端请求由测试数据模拟。
+
+单独测试时运行 node tests/browser.cjs 检查桌面和移动端玩法，运行 node tests/mind.cjs 和 node tests/recovery.cjs 验证本机对话和房间备份。运行 node tests/saves.cjs 检查浏览器存储空间不足、坏档保护和多槽位切换。运行 node tests/rooms.cjs --local 启动临时测试服务并验证双人联机、房主交接和续玩。
 
 运行 node tests/longrun.cjs 90 25578125 14 模拟 90 天。参数依次为天数、种子、起始时代编号。可追加旧版 HTML 文件路径以逐字节比较两次模拟的世界存档。
 

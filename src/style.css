@@ -811,3 +811,6 @@ background:linear-gradient(#254454,#142e3e);color:#ffedc5;border:2px solid #1727
 #trip12 .tripText12 b{display:block;color:#ffe1ab;font-size:15px}
 #trip12 .tripText12 button{margin-top:7px;font-size:13px;color:#a9ecd7}
 @media(max-width:700px){#family12 button.trail12{font-size:11px;top:5px;left:5px;padding:3px 7px}#trip12 .tripText12{font-size:13px}}
+
+#content .filters{flex-wrap:wrap}
+#content .dream18{border-left:2px solid #aa8d66;padding-left:13px;margin-left:5px}

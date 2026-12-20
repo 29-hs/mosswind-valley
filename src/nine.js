@@ -125,7 +125,7 @@ function bio9(c){
 }
 function overview9(w){
  let a=w.nine
- return `<div class="stateHero" style="--hue:#ffd478"><strong>众生与帝国 · 17.0</strong><br>${territoryCount()} 国 · ${w.edges.filter(e=>e.war).length} 条战线 · ${a.stars.length} 颗远星</div>
+ return `<div class="stateHero" style="--hue:#ffd478"><strong>众生与帝国 · 18.0</strong><br>${territoryCount()} 国 · ${w.edges.filter(e=>e.war).length} 条战线 · ${a.stars.length} 颗远星</div>
  ${cta('cosmos',-1,'✧ 自由创世与星际探索',true)}
  ${a.stars.map((p,i)=>cta('cosmos',i,p.name+' · '+p.tribes.filter(t=>t.pop).length+' 个文明')).join('')}
  <div class="split">${cta('world','wars','军团战报')+cta('world','great','家族命运')}</div>

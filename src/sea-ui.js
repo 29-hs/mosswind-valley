@@ -159,7 +159,7 @@ function exportWorld(){
 }
 
 function atlasGuide(w){
- return `<div class="stateHero" style="--hue:#f8c879"><strong>万象新生 · 17.0</strong><br>七洲与星环群岛　${w.cities.length} 座城　${geo.ports.size} 座港</div>
+ return `<div class="stateHero" style="--hue:#f8c879"><strong>万象新生 · 18.0</strong><br>七洲与星环群岛　${cities18(w.cities)} 座城　${geo.ports.size} 座港</div>
  <h3>执政与工业</h3>
  <p>点「执政」选择国家。蒸汽时代前可选发展重心和科技路线，之后开放产业、市场与议会。单机打开内阁会暂停世界，联机由房主按天推进。回到地图后仍保留执政权，点国名可换国或交还内阁。</p>
  <p>总览会根据本地供需推荐工程。也可以先在市场找短缺商品，到工业页选城市并投资。工厂需要劳工、原料和运力。缺货可以进口，研究蒸汽动力后可改用机器。</p>

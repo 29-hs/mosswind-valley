@@ -122,9 +122,9 @@ function godContent(){
   let rows=[...d.history,...S.records.map(e=>({...e,tag:'文明'}))].sort((a,b)=>b.time-a.time)
   let q=d.question,e=q&&petitions[q.key]
   return (q?'<div class="notice"><b>'+e[0]+' · '+(q.answer===null?'祈愿':'商议中')+'</b><br>'+e[1].replace('星野',names[q.who])+(q.answer===null?'<div class="split">'+e[2].map((s,i)=>'<button class="action ink" data-answer="'+i+'" '+(d.mana<2?'disabled':'')+'>'+s+' ✦ 2</button>').join('')+'</div><small>今晚 22 时前若没有回应，居民会自行决定。</small>':'')+'</div>':'')+(d.returned?`<div class="score"><strong>归来时 · 第 ${day(d.returned.time)} 天</strong><br>${d.returned.msg}</div>`:'')+
-   `<div class="filters">${[['all','编年史'],['sign','神迹'],['echo','回声'],['people','人间']].map(([k,v])=>`<button data-filter="${k}" class="${archiveFilter===k?'on':''}">${v}</button>`).join('')}</div>`+
+   `<div class="filters">${[['all','编年史'],['sign','神迹'],['echo','回声'],['dreams','梦迹'],['people','人间']].map(([k,v])=>`<button data-filter="${k}" class="${archiveFilter===k?'on':''}">${v}</button>`).join('')}</div>`+
    action('report','导出本年故事长图')+
-   (rows.filter(e=>archiveFilter==='all'||({sign:['创世','神迹','神约'],echo:['信仰','祈祷','回声','传说'],people:['世代','往来','文明','祈愿','姻缘','议事','邦交','战事']}[archiveFilter]||[]).includes(e.tag)).slice(0,150).map(e=>`<div class="story"><small><b>${e.tag}</b>第 ${day(e.time)} 天　${clockText(e.time)}</small><br>${e.msg}</div>`).join('')||'<p>这页还空着，等山谷写下第一笔。</p>')
+   (archiveFilter==='dreams'?dreams18(d):rows.filter(e=>archiveFilter==='all'||({sign:['创世','神迹','神约'],echo:['信仰','祈祷','回声','传说'],people:['世代','往来','文明','祈愿','姻缘','议事','邦交','战事']}[archiveFilter]||[]).includes(e.tag)).slice(0,150).map(e=>`<div class="story"><small><b>${e.tag}</b>第 ${day(e.time)} 天　${clockText(e.time)}</small><br>${e.msg}</div>`).join('')||'<p>这页还空着，等山谷写下第一笔。</p>')
  }
  if(view==='faith')return `<div class="score"><small>居民眼中的你</small><br><strong style="font-size:20px">${d.name||'尚无神名'}</strong>　${d.mood}<br>${d.temple?'河边的小神庙已落成。':'居民还在篝火边祈祷。'}</div>
  <p>每天清晨恢复 2 点神力。祈祷、感恩、供奉与祭典也会带来神力。长久沉默，村民也会记得。</p>
@@ -148,6 +148,24 @@ function godContent(){
   <p>显迹需要时间，居民会有自己的解读。紫色的月亮可以把一句话送进梦里。</p>`
  }
 }
+function dreams18(d){
+ const groups=new Map()
+ for(const row of d.history){
+  if(!Number.isSafeInteger(row.dream18)||row.dream18<=0)continue
+  if(!groups.has(row.dream18))groups.set(row.dream18,[])
+  groups.get(row.dream18).unshift(row)
+ }
+ let html=d.queue.filter(q=>q.k==='dream').map(q=>'<p class="notice">'+esc14(q.who)+'的梦还在路上，约 '+Math.max(0,q.at-S.time)+' 分钟后抵达。</p>').join('')
+ if(!groups.size&&!html)html='<p>在「显迹」里选择托梦。居民醒来后的第一句话、私下的转述和日后的传说，都会按同一个梦收在这里。</p>'
+ for(const [id,rows] of [...groups].slice(0,12)){
+  html+='<h3>第 '+id+' 场梦 · '+(rows.some(e=>e.step18==='传说')?'已被编成传说':rows.some(e=>e.step18==='转述')?'在人群中流传':'梦中的话')+'</h3>'
+  for(const row of rows){
+   const link=Number.isInteger(row.id)&&S.people[row.id]?'<button class="inlineLink" data-id="'+row.id+'">'+esc14(names[row.id])+' ›</button>':''
+   html+='<div class="story dream18"><small><b>'+esc14(row.step18)+'</b> 第 '+day(row.time)+' 天 '+clockText(row.time)+'</small><br>'+esc14(row.msg)+link+'</div>'
+  }
+ }
+ return html+cta('tab','powers','前往显迹')
+}
 function attitude(p){return p.rebel?'弑神者':p.fear>30?'畏惧':p.belief>=65?'虔信':p.belief>=42?'敬畏':'存疑'}
 function powerForm(){
  let m=miracles[chosen]
@@ -157,7 +175,7 @@ function powerForm(){
  ${m[6]?`<label>见证者<select id="target">${options(S.people.map(p=>[p.id,names[p.id]+' · '+traits[p.trait]+' · '+attitude(p)]),target)}</select></label>`:''}
  ${chosen==='dream'?`<label>要留下怎样的念头？<select id="idea">${options(Object.entries(ideas),'chat')}</select></label>
  <label>梦里的话（可改写）<input id="whisper" maxlength="42" value="${ideas.chat}"></label>
- <small>意图影响行动，原话留在记忆里。居民可能误解，或把它传给朋友。</small>`:''}
+ <small>意图影响行动，原话留在记忆里。居民可能误解，或把它传给朋友。到「神之笔记 → 梦迹」查看后续。</small>`:''}
  <button id="cast" data-do="cast" class="action ink"></button></div>`
 }
 
