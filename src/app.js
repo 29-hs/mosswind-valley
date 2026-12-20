@@ -272,7 +272,7 @@ function panelContent(){
   projects.map(([name,x,y,w,l,info],i)=>'<button class="row" data-site="'+i+'">'+pic(i<village.level?'village':'log',38)+'<span>'+name+' · '+(i<village.level?'已落成':i===village.level?'筹建中':'规划中')+'<small>'+info+'</small></span></button>').join('')+
   '<h3>山谷大事记</h3>'+S.records.slice().reverse().map(e=>'<p>第 '+day(e.time)+' 天　'+e.msg+'</p>').join('')+'<p>第 1 天　八位居民建立了'+S.title+'</p>'+(S.children.some(c=>c.town===town)?'<h3>下一代</h3>'+S.children.filter(c=>c.town===town).map(c=>'<p>'+c.parent+'家的'+c.name+' · '+(c.adult?'已成年':'成长中')+'</p>').join(''):'')
  }
- if(view==='settings')return '<button data-hub="open/7" class="action">世界中心 · 云存档</button><button class="action" data-manual="open">游戏说明 · README</button>'+(atlasMode?cta('world','guide','七洲地图 · 游玩指南',true):'')+'<button class="action ink" data-open="slots">平行世界 · 切换或创世</button>'+action('music','四季音乐　'+(S.volume?'开启':'关闭'))+'<p></p><b>观察山谷</b><p>拖动地图平移，滚轮或双指缩放。点击居民可以查看记忆。按空格键暂停或继续，Esc 关闭面板。</p><p>每 '+S.laws.length+' 天换季。常速下，现实 1 秒等于谷中 3 分钟。居民根据性格、需求、心愿与关系自主行动。</p>'+action('labels','居民姓名　'+(S.labels?'显示':'隐藏'))+action('away','离开期间演化　'+(S.away?'开启':'关闭'))+'<p>离开后按常速推演，最多补算 14 个谷中日。暂停时世界会停在原地。</p><h3>本地存档</h3><p>'+(saved?(vaultMode12?'已启用浏览器扩展存储，旧版存档保留。':'自动保存在此浏览器。')+'移动网页或清理数据前请导出。':'浏览器存储不可用，请手动导出。')+'</p>'+action('export','导出存档')+action('import','导入存档')+'<button class="action" data-open="reset">重新开始</button>'
+ if(view==='settings')return '<button data-hub="open/7" class="action">世界中心 · 云存档</button><button class="action" data-manual="open">游戏说明 · README</button>'+(atlasMode?cta('world','guide','七洲地图 · 游玩指南',true):'')+'<button class="action ink" data-open="slots">平行世界 · 切换或创世</button>'+action('music','四季音乐　'+(S.volume?'开启':'关闭'))+'<p></p><b>观察山谷</b><p>拖动地图平移，滚轮或双指缩放。点击居民可以查看记忆。按空格键暂停或继续，Esc 关闭面板。</p><p>每 '+S.laws.length+' 天换季。常速下，现实 1 秒等于谷中 3 分钟。居民根据性格、需求、心愿与关系自主行动。</p>'+action('labels','居民姓名　'+(S.labels?'显示':'隐藏'))+action('away','离开期间演化　'+(S.away?'开启':'关闭'))+'<p>离开后按常速推演，最多补算 14 个谷中日。暂停时世界会停在原地。</p><h3>本地存档</h3><p>'+(saved?(vaultMode12?'已启用浏览器扩展存储，旧版存档保留。':'自动保存在此浏览器。')+'移动网页或清理数据前请导出。':'浏览器存储不可用，请手动导出。')+'</p>'+action('export','导出存档')+action('zip','下载压缩备份')+action('import','导入存档')+'<button class="action" data-open="reset">重新开始</button>'
  if(view==='reset')return '<p>将清除本地的当前世界，重新开始第一天。可以先导出存档。</p>'+action('export','导出当前存档')+action('new','确认重新开始')+'<button class="action" data-open="settings">取消</button>'
  return ''
 }
@@ -300,30 +300,33 @@ function updateUI(){
 function togglePause(){if(S.rate){prevRate=S.rate;S.rate=0}else S.rate=prevRate;dirty=true;save()}
 function resetCamera(){if(atlasMode){urbanX=550;urbanY=350;urbanZoom=1;centerGlobe();return}follow=false;zoom=1;cx=-14;cy=0;resize()}
 function importGame(){
- const input=document.createElement('input');input.type='file';input.accept='.json'
+ const input=document.createElement('input');input.type='file';input.accept='.json,.gz,application/json,application/gzip'
  input.onchange=async()=>{
-  let old=S
+  let candidate
+  const old=S,originalSlot=slot,wasCreating=genesis,destination=creating
   try{
    let file=input.files[0];if(!file)return
-   if(file.size>12000000)throw Error()
-   const data=JSON.parse(await file.text())
-   function validate(obj,depth=0){
-    if(depth>12||typeof obj==='string'&&/[<>&"']/.test(obj)||typeof obj==='number'&&!isFinite(obj))throw Error()
-    if(obj&&typeof obj==='object')for(let [k,v] of Object.entries(obj)){
-     if(!/^[a-zA-Z0-9]+$/.test(k))throw Error()
-     validate(v,depth+1)
-    }
-   }
-   validate(data)
+   const data=JSON.parse(await readFile18(file))
+   if(net14||S!==old||genesis!==wasCreating||slot!==originalSlot||creating!==destination)return
+   validateTree18(data)
    if(![0,1,3,10,50].includes(data.rate)||!Number.isInteger(data.time)||!projects[data.level]&&data.level!==6||!Array.isArray(data.log)||!Array.isArray(data.records)||!Array.isArray(data.people)||data.people.length<8||data.people.length>36)throw Error()
-   for(let [i,p] of data.people.entries())if(p.id!==i||!Array.isArray(p.path)||!Array.isArray(p.mem)||!p.encounters||!p.skills||!p.friends||!verb[p.task]||!Number.isFinite(p.x+p.y+p.left+p.energy+p.hunger+p.social))throw Error()
+   for(let [i,p] of data.people.entries())if(p.id!==i||!Array.isArray(p.path)||!Array.isArray(p.mem)||!p.encounters||!p.skills||!p.friends||!Object.hasOwn(verb,p.task)||!Number.isFinite(p.x+p.y+p.left+p.energy+p.hunger+p.social))throw Error()
    checkWorld(data)
    if(S.created&&(!genesis||creating===slot)&&!confirm('用这个存档替换当前山谷吗？'))return
-   S=data;S.created=true;awaken()
+   candidate=data;S=data;S.created=true;awaken()
    if(genesis){slot=creating;endRitual()}
    if(!S.volume)music()
    setAtlas(true);resetCamera();$('labels').replaceChildren();openPanel('');paint();save();toast('存档已恢复')
-  }catch{S=old;awaken();if(genesis){$('toneDesc').textContent='无法读取，请选择完整的苔风谷存档。'}else toast('无法读取这个存档，请选择完整的苔风谷存档')}
+  }catch(err){
+   if(S!==old&&S!==candidate)return
+   if(S!==old){
+    S=old;slot=originalSlot;awaken()
+    if(wasCreating&&!genesis){genesis=true;$('birth').showModal()}
+   }
+   const message=err.message?.includes('超过 64 MB')?'存档超过 64 MB。':'无法读取，请选择完整的苔风谷 JSON 或压缩备份。'
+   if(genesis&&$('toneDesc'))$('toneDesc').textContent=message
+   else toast(message)
+  }
  }
  input.click()
 }
@@ -378,6 +381,7 @@ document.onclick=e=>{
   case 'labels':S.labels=!S.labels;save();break
   case 'away':S.away=!S.away;save();break
   case 'new':openPanel('');beginWorld(slot);break
+  case 'zip':archiveFile18(S,toast).catch(()=>toast('无法压缩备份，请导出完整 JSON。'));break
   case 'export':{
    save();let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=S.title+'-第'+day()+'天.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);break
   }

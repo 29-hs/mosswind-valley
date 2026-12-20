@@ -39,16 +39,19 @@ async function lastBackup17(){
   r.onsuccess=()=>ok(r.result?.raw);r.onerror=()=>no(r.error)
  })
 }
-function validateCopy17(world){
+function validateTree18(world){
  function safe(x,level){
-  if(level>18||typeof x==='string'&&/[<>&"']/.test(x))throw Error('存档内容有误')
+  if(level>18||typeof x==='number'&&!Number.isFinite(x)||typeof x==='string'&&/[<>&"']/.test(x))throw Error('存档内容有误')
   if(x&&typeof x==='object')for(let k of Object.keys(x)){
    if(!/^[a-zA-Z0-9]+$/.test(k)||k==='constructor'||k==='prototype')throw Error('存档属性有误')
    safe(x[k],level+1)
   }
  }
  safe(world,0)
- if(!Number.isSafeInteger(world.time)||!world.created||!world.continent?.v16||!Array.isArray(world.people)||world.people.length>36||!world.people.every((p,i)=>p.id===i&&verb[p.task]))throw Error('此处仅支持 V16 以来的完整世界。')
+}
+function validateCopy17(world){
+ validateTree18(world)
+ if(!Number.isSafeInteger(world.time)||!world.created||!world.continent?.v16||!Array.isArray(world.people)||world.people.length>36||!world.people.every((p,i)=>p.id===i&&Object.hasOwn(verb,p.task)))throw Error('此处仅支持 V16 以来的完整世界。')
  checkWorld(world)
  return world
 }
@@ -138,8 +141,9 @@ async function cloudRead17(del,field){
 async function storeAction17(a){
  if(['cloud','fetch','delete'].includes(a))return cloudAction18(a)
  if(a==='copy')return copyText18($('pass17').value.trim(),$('pass17'),note17,'取档码')
- if(a==='export'){
+ if(a==='export'||a==='zip'){
   if(!S.created||genesis)return note17('请先进入世界。')
+  if(a==='zip')return archiveFile18(S,note17)
   return download17('苔风谷-'+day()+'天.json',S)
  }
  if(a==='download'&&cloudCopy17)return download17('苔风谷-云端副本.json',cloudCopy17)
@@ -171,12 +175,32 @@ async function storeAction17(a){
  resume17=data
  try{enter14(true)}finally{resume17=null}
 }
+const fileLimit18=64000000
+async function readFile18(file){
+ if(file.size>fileLimit18)throw Error('存档超过 64 MB。')
+ const first=new Uint8Array(await file.slice(0,2).arrayBuffer())
+ if(first[0]===31&&first[1]===139)return unpackSnapshot18(file,fileLimit18)
+ return file.text()
+}
+async function archiveFile18(world,notify){
+ const title=safeText(world.title,30)+'-第'+day(world.time)+'天.json.gz'
+ const source=new Blob([JSON.stringify(world)])
+ if(source.size>fileLimit18)return notify('此世界超过 64 MB，请导出完整 JSON。')
+ if(!window.CompressionStream)return notify('浏览器不支持压缩，请导出完整 JSON。')
+ notify('正在压缩备份…')
+ const blob=await new Response(source.stream().pipeThrough(new CompressionStream('gzip'))).blob()
+ saveBlob18(title,blob.slice(0,blob.size,'application/gzip'))
+ notify('已生成本地备份 · '+Math.ceil(blob.size/1024)+' KB，压缩前 '+Math.ceil(source.size/1024)+' KB。')
+}
 function download17(name,data){
+ saveBlob18(name,new Blob([JSON.stringify(data)],{type:'application/json'}))
+}
+function saveBlob18(name,blob){
  const link=document.createElement('a')
- link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+ link.href=URL.createObjectURL(blob);link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
 }
 function storagePage17(){
- return serverPanel17()+'<h2>世界档案</h2><p>房主的最近一局自动保存在本机浏览器。续玩会生成新邀请，所有人重新选国。</p>'+button17('store/resume','从房主存档开房')+button17('store/export','导出当前世界')+
+ return serverPanel17()+'<h2>世界档案</h2><p>房主的最近一局自动保存在本机浏览器。续玩会生成新邀请，所有人重新选国。</p>'+button17('store/resume','从房主存档开房')+button17('store/export','导出当前世界')+button17('store/zip','下载压缩备份')+'<p>本地备份未加密。可以直接导入 JSON 或压缩备份，解压后上限 64 MB。</p>'+
  '<h3>跨设备云存档</h3><p>点击上传才会发送加密副本，30 天后过期。每次生成独立取档码，持码者能读取和删除该副本。请妥善保管。</p>'+
  '<label><input type="checkbox" id="hosted17"> 启用离线经济托管</label><p>另发各国城市数、时代和路线。每小时结算粮食、税收、灾情与知识，最多 168 轮。读取时合并，不推进战争或游戏日历。</p>'+
  button17('store/cloud','上传新副本')+'<input id="pass17" autocomplete="off" spellcheck="false" placeholder="在此粘贴或复制取档码">'+button17('store/copy','复制取档码')+button17('store/fetch','读取副本')+button17('store/delete','删除云端副本')+

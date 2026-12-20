@@ -251,7 +251,7 @@ async function unpackSnapshot18(bytes,limit){
  let stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),reader=stream.getReader(),parts=[],size=0
  while(true){
   let {done,value}=await reader.read();if(done)break
-  if((size+=value.length)>limit){reader.cancel();throw Error('解压后的世界过大')}
+  if((size+=value.length)>limit){reader.cancel().catch(()=>{});throw Error('解压后的世界过大')}
   parts.push(value)
  }
  return new Blob(parts).text()
@@ -262,14 +262,7 @@ async function loadFrame14(buf,r){
  const raw=await unpackSnapshot18(buf.slice(5),16000000)
  if(net14!==r||r.host)return
  let {world,offers}=JSON.parse(raw)
- function safe(v,d=0){
-  if(d>15||typeof v==='string'&&/[<>&"']/.test(v))throw Error('invalid room data')
-  if(v&&typeof v==='object')for(let k of Object.keys(v)){
-   if(!/^[a-zA-Z0-9]+$/.test(k)||k==='constructor'||k==='prototype')throw Error('bad property')
-   safe(v[k],d+1)
-  }
- }
- safe(world);checkWorld(world)
+ validateTree18(world);checkWorld(world)
  if(!world.continent.plus){leave14('房主版本过旧，请更新后重新开房。');return}
 
  if(!world.continent.market||world.continent.cities.length!==640||!Array.isArray(offers)||!offers.every(o=>Number.isSafeInteger(o.id)))throw Error('wrong edition')
