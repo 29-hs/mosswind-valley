@@ -209,7 +209,7 @@ function house8(n,c){
 }
 function earthPanel8(w){
  let f=w.fate,d=S.divine
- return `<div class="stateHero" style="--hue:#8ddfbe"><strong>命运之书　·　16.0</strong><br>${territoryCount()} 国　${w.cities.length} 城　全球污染 ${f.heat}%</div>
+ return `<div class="stateHero" style="--hue:#8ddfbe"><strong>命运之书　·　17.0</strong><br>${territoryCount()} 国　${w.cities.length} 城　全球污染 ${f.heat}%</div>
  <div class="split">${cta('world','fork','时间线与分岔',true)}${cta('eight','quiet','纯净画面 · H')}</div>
  ${cta("world","sky8","远星航路 · "+w.states.filter(n=>n.outposts?.some(Boolean)).length+" 国已建立基地")}${cta("cosmos",-1,"✧ 自由创世与星际探索")}<h3>地图图层</h3><div class="grid8">${layers8.slice(0,w.market?11:8).map((v,i)=>cta('lens',i,(lens8===i?'◆ ':'')+v)).join('')}</div>
  <p>军事显示军粮运输与前线。宗教按信仰着色。经济、人口及生态由深到浅表示从低到高。放大查看城市、商队与难民。</p>

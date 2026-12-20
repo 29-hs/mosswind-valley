@@ -46,7 +46,7 @@ function renderDesk13(reset=false){
  let screen=[overview13,plantPanel13,marketPanel13,moneyPanel13,societyPanel13,lawPanel13,sciencePanel13,foreign13,gazette13][h.tab]
  dlg.innerHTML=header13(n)+`<div class="workspace13">${navigation13(n)}
  <div id="sheet13"><div class="pageTop13"><div class="row13">${glyph13(h.tab,24)}<h2>${tabs13[h.tab]}</h2></div><small>${note13[h.tab]}</small>
- ${btn13('choose','换国 / 交还内阁','link13')}</div>
+ <button data-hub="open/1">世界中心</button>${btn13('choose','换国 / 交还内阁','link13')}</div>
  ${screen(n)}</div></div>`+footer13(n)
  let pane=$('sheet13');pane.scrollTop=scroll
  dlg.querySelector('nav').scrollLeft=bar

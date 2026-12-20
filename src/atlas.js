@@ -153,7 +153,7 @@ function drawRoutes(ctx){
 function drawAtlasPlaces(ctx){
  const w=S.continent,scale=clamp(mag,.49,1.43),wide=wideAtlas()
  for(let c of w.cities){
-  if(!mapPoint(c.x,c.y,130))continue
+  if(c.outpost||!mapPoint(c.x,c.y,130))continue
   let x=mapX(c.x),y=mapY(c.y),a=displayOwner(c),port=geo.ports.has(c.id)
   if(!wide&&mag>1.31)for(let v of c.hamlets)if(fieldAt(v.x,v.y)>0){
    let sz=clamp(mag*.65,.85,2)
@@ -293,7 +293,7 @@ function mapFrame(){
  ctx.imageSmoothingEnabled=mag<.5
  for(let c of [baseLand,politicalLand])ctx.drawImage(c,mapX(0),mapY(0),round(CW*mag),round(CH*mag))
  ctx.imageSmoothingEnabled=false
- oceanDecor(ctx);landscapes8(ctx);roads9(ctx);drawAtlasPlaces(ctx);drawRoutes(ctx);drawFronts(ctx);lines8(ctx);skies9(ctx);mapIndustry13(ctx);lights12(ctx);continentLabels(ctx)
+ oceanDecor(ctx);landscapes8(ctx);roads9(ctx);railMap17(ctx);drawAtlasPlaces(ctx);drawRoutes(ctx);drawFronts(ctx);lines8(ctx);skies9(ctx);mapIndustry13(ctx);lights12(ctx);continentLabels(ctx)
  paintMiniMap()
 }
 function paintMiniMap(){

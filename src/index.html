@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<link rel="icon" href="data:,"><title>苔风谷 · 从篝火到群星</title>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="ministry13.css"><link rel="stylesheet" href="online14.css"><link rel="stylesheet" href="civil16.css">
+<link rel="icon" href="data:,"><title>苔风谷 · 万象新生</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="ministry13.css"><link rel="stylesheet" href="online14.css"><link rel="stylesheet" href="civil16.css"><link rel="stylesheet" href="hub17.css">
 </head>
 <body>
 <main id="stage">
@@ -27,16 +27,17 @@
 <aside class="panel" id="drawer" hidden><header><span id="heading"></span><button id="close" title="关闭（Esc）" data-do="close">×</button></header><div class="tabbar" id="tabs" hidden></div><div id="worldSearch" hidden><input id="finder" type="search" aria-label="搜索地图"><button data-world="clearsearch">清空</button></div><div id="content"></div></aside>
 <aside id="timeveil" hidden><div class="panel"><h2>七海时光</h2><div id="flightHint"></div><progress id="flightBar" max="1"></progress><p id="flashStory"></p><button data-world="stopjump">在这里停下</button></div></aside>
 <dialog id="cabinet13" aria-label="从篝火到群星 · 国家执政"></dialog><dialog id="family12" aria-label="万家灯火 · 家族档案"></dialog><dialog id="annals11" aria-label="列国兴衰"></dialog><dialog id="war10" aria-label="七洲战史"></dialog><dialog id="system9"></dialog><div id="toast" hidden></div><dialog id="birth" class="panel"></dialog>
+<dialog id="hub17" aria-label="世界中心"><header><div><small>苔风谷　/　世界中心</small><strong id="label17"></strong></div><button data-hub="close">返回 ×</button></header><nav id="tabs17"></nav><div id="paper17"></div><footer id="note17" role="status"></footer></dialog>
 <dialog id="manual16" aria-label="游戏说明"><header><b>苔风谷　/　README</b><button data-manual="close">返回 ×</button></header><article><!--manual16--></article></dialog>
 <dialog id="room14" aria-labelledby="roomTitle14">
 <header><strong id="roomTitle14">七洲联机大厅</strong><button data-manual="open">说明</button><button data-net="hide" aria-label="收起">×</button></header>
-<section id="entry14">
+<div><button data-hub="open/7">联机续玩 · 云存档</button></div><section id="entry14">
 <p>与朋友执掌不同国家，在同一张地图上建设、贸易与谈判。</p>
 <label>你的昵称<input id="nick14" maxlength="12"></label>
 <div id="startRoom15"></div><button class="join14" data-net="create">创建新世界</button>
 <label>已有房间<input id="code14" placeholder="粘贴邀请链接或邀请码"></label>
 <button data-net="join">加入房间</button>
-<p>最多 8 人执政，含旁观共 12 人。房主统一推进时间，请保持网页打开。联机另开新世界，结束后进度不保留，单机存档不变。请只加入可信房主的房间。</p></section>
+<p>最多 8 人执政，含旁观共 12 人。时间由房主推进，断线可由已同步的成员接任。房主本机自动保留最近一局，不覆盖单机存档。请只加入可信房主的房间。</p></section>
 <section id="inside14" hidden>
 <div><input id="invite14" aria-label="邀请码" readonly><button data-net="copy">复制邀请</button></div>
 <article id="people14"></article><div id="actions14"></div><article id="offers14"></article>
@@ -88,5 +89,5 @@
 <script src="policy-ui13.js"></script>
 <script src="ministry13.js"></script>
 <script src="cabinet-ui13.js"></script>
-<script src="era15.js"></script><script src="config14.js"></script><script src="orders14.js"></script><script src="net14.js"></script><script src="app.js"></script>
+<script src="era15.js"></script><script src="config14.js"></script><script src="orders14.js"></script><script src="net14.js"></script><script src="frontier17.js"></script><script src="storage17.js"></script><script src="hub17.js"></script><script src="app.js"></script>
 </body></html>

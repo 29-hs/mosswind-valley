@@ -149,12 +149,12 @@ function starIndex9(i){
  let dialog=$('system9'),a=S.continent.nine
  openPanel('')
  if(!dialog.open)dialog.showModal()
- star9=a.stars[i]||null;tool9=0;pick9=-1;mag9=1;cam9=[.5,.5]
+ starIdx17=i;star9=a.stars[i]||null;tool9=0;pick9=-1;mag9=1;cam9=[.5,.5]
  let top=`<header><b>✧　${star9?star9.name:'星海 · 自由创世'}</b><div>${star9?'<button data-cosmos="-1">星图</button>':''}<button data-exit9>返回母星 ×</button></div></header>`
  if(!star9){
   dialog.innerHTML=top+`<div class="systemGrid9"><section class="sky9"><h2>${S.title} 恒星系</h2><p>母星与远星共享时间。母星国家发射四次后可向远星派出移民。</p>
   <div class="sun9"></div>${a.stars.map((p,j)=>`<button class="orb9" data-cosmos="${j}" style="--h:${p.seed%360}deg"><i></i>${p.name}<small>第 ${p.cycle} 纪 · ${p.tribes.filter(t=>t.pop).length} 国</small></button>`).join('')||'<p>创建第一颗行星，或选择空白星球亲手绘制陆地。</p>'}</section>
-  <section class="form9"><h2>塑造新星球　${a.stars.length} / 6</h2>
+  <section class="form9"><h2>塑造新星球　${a.stars.length} / 24</h2>
   <div class="args9">${[
    ['name','星球名称','<input maxlength="12" value="'+(stars8[a.stars.length]||'远星 '+(a.stars.length+1))+'">'],
    ['seed','种子','<input type="number" value="'+((S.origin+1753*(a.stars.length+1))>>>0)+'">'],
@@ -164,20 +164,20 @@ function starIndex9(i){
    ['tech','初始科技',stages,2],['climate','气候',['温带','寒带','干热'],0],['rich','资源',['稀少','标准','丰饶'],1],['conflict','冲突',['和平','偶发','频繁'],1]
   ].map(([key,title,value,def])=>`<label>${title}${(Array.isArray(value)?'<select>'+options(value.map((v,i)=>[i,v]),def)+'</select>':typeof value==='number'?'<input type="number" value="'+value+'">':value).replace(/^<(input|select)/,'<$1 id="s9'+key+'"')}</label>`).join('')}</div>
   <p>大陆可能因海面升降连接或分离。自然演化从每族八人、石器时代开始。沙盒可免费改造本星球。</p>
-  <button data-create9="normal" ${a.stars.length>=6?'disabled':''}>✦　生成新世界</button> <button data-create9="blank" ${a.stars.length>=6?'disabled':''}>空白海洋</button><p id="errors9"></p></section></div>`
+  <button data-create9="normal" ${a.stars.length>=24?'disabled':''}>✦　生成新世界</button> <button data-create9="blank" ${a.stars.length>=24?'disabled':''}>空白海洋</button><p id="errors9"></p></section></div>`
   return
  }
  dialog.innerHTML=top+`<div class="surface9"><div class="view9"><canvas id="planet9"></canvas><div class="brush9">${tools9.map((v,j)=>`<button data-pencil="${j}">${v}</button>`).join('')}<button data-zoom9="1.5">＋</button><button data-zoom9=".66667">−</button></div></div><section class="detail9"><div id="clock9"></div>
- <div class="controls9">${[0,1,10,50].map(r=>`<button data-rate9="${r}">${r?r+'×':'暂停'}</button>`).join('')}<button data-next9>一天 ›</button></div>
+ <div class="controls9" ${net14?'style="display:none"':''}>${[0,1,10,50].map(r=>`<button data-rate9="${r}">${r?r+'×':'暂停'}</button>`).join('')}<button data-next9>一天 ›</button></div>
  <p id="hint9"></p><div id="status9"></div><div id="edit9" hidden><input id="title9" maxlength="14"><input type="color" id="flag9"><select id="race9">${options(race9.map((s,i)=>[i,s]),0)}</select><button data-rename9>保存国名、旗色与族群</button></div>
- <button data-reset9>☄　文明覆灭与重生</button><div id="events9"></div></section></div>`
+ <button ${net14&&!net14.host?"hidden":""} data-reset9>☄　文明覆灭与重生</button><div id="events9"></div></section></div>`
  bindStar9();drawStar9()
 }
 async function makeStar9(blank){
  let a=S.continent.nine
- if(a.stars.length>=6||starBusy9)return
+ if(a.stars.length>=24||starBusy9)return
  let val=k=>$('s9'+k).value,num=(k,l=0,h=200)=>clamp(Math.trunc(+val(k)||0),l,h)
- let p={name:safeText(val('name'),12)||'新星',seed:num('seed',0,4294967295),count:num('count',1,20),width:[96,128,192,256,320][num('width')],water:num('water',15,95),initial:num('initial',8,5000),tech:num('tech'),mode:blank?2:num('mode'),climate:num('climate'),rich:num('rich')+1,conflict:[0,10,45][num('conflict')],tribes:[],visitors:[],animals:[],log:[],winter:0,rebirth:0,cycle:1}
+ let p={parent:-1,name:safeText(val('name'),12)||'新星',seed:num('seed',0,4294967295),count:num('count',1,20),width:[96,128,192,256,320][num('width')],water:num('water',15,95),initial:num('initial',8,5000),tech:num('tech'),mode:blank?2:num('mode'),climate:num('climate'),rich:num('rich')+1,conflict:[0,10,45][num('conflict')],tribes:[],visitors:[],animals:[],log:[],winter:0,rebirth:0,cycle:1}
  let count=blank?0:num('n')
  starBusy9=true;$('errors9').textContent='正在绘制海岸与山脉…'
  try{
@@ -185,7 +185,7 @@ async function makeStar9(blank){
   p.land=encode9(grid);p.own=encode9(new Uint8Array(grid.length));p.rng=p.seed
   for(let j=0;j<count;j++)found9(p,randomSite9(p))
   event9(p,p.name+'形成，'+p.tribes.length+' 支文明点燃篝火。')
-  flush9(p);a.stars.push(p);save();starIndex9(a.stars.length-1)
+  flush9(p);a.stars.push(p);if(net14?.host)publish14();save();starIndex9(a.stars.length-1)
  }finally{starBusy9=false}
 }
 
@@ -242,6 +242,12 @@ function bindStar9(){
   if(u<0||v<0||u>=W||v>=H||prev===i)return
   prev=i
   if(!tool9){let id=p.tribes.findIndex(t=>t.pop&&Math.hypot(t.capital%W-u,Math.floor(t.capital/W)-v)*scale<7);select9(id<0?m.own[i]-1:id);drawStar9();return}
+  if(net14&&!net14.host){
+   if(!S.continent.plus.edit||!clientNation17())return tell14('共同绘制需要执政席位和房主授权。')
+   if(performance.now()-(net14.brushAt||0)<240)return
+   net14.brushAt=performance.now()
+   return order14('set',[settings13.length+2,10,starIdx17,i,tool9])
+  }
   if(p.mode!==2&&S.divine.mana<1)return
   if(tool9===5){
    if(!found9(p,i)){setHTML($('hint9'),'请选择空闲陆地，最多容纳 200 个文明');return}
@@ -259,7 +265,7 @@ function bindStar9(){
    }
   }
   if(p.mode!==2)S.divine.mana--
-  flush9(p);drawStar9()
+  flush9(p);if(net14?.host)publish14();drawStar9()
  }
  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,...cam9];prev=-1;if(tool9)act(e)}
  c.onpointermove=e=>{
@@ -280,6 +286,7 @@ function starClick9(d){
  if(d.create9)return makeStar9(d.create9==='blank')
  if(!p)return
  if(d.zoom9)mag9=clamp(mag9*+d.zoom9,1,12)
+ if(net14?.host&&(d.rename9!=null||d.reset9!=null))publish14()
  if(d.rate9!=null)S.rate=+d.rate9
  if(d.next9!=null){S.rate=0;for(let i=0;i<1440;i++)tick();save()}
  if(d.pencil!=null)tool9=+d.pencil
@@ -296,7 +303,7 @@ function starClick9(d){
 function check9(w,bad){
  let a=w.nine
  if(!a)return
- if(!Array.isArray(a.stars)||a.stars.length>6||!Array.isArray(a.log)||!Array.isArray(a.signs))bad()
+ if(!Array.isArray(a.stars)||a.stars.length>24||!Array.isArray(a.log)||!Array.isArray(a.signs))bad()
  for(let e of w.edges)if(e.war&&(!Number.isInteger(e.war.unit)||e.war.unit<0||e.war.unit>2))bad()
  for(let n of w.states)if(!n.plan||!Array.isArray(n.legions)||n.legions.length!==3||n.plan.to>=w.states.length)bad()
  for(let p of a.stars){

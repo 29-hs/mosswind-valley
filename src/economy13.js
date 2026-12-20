@@ -133,7 +133,7 @@ function output13(m,k){
 function jobs13(m,k){return round(plants13[k][3]*(m.era16>=12?.9:1)*[1,.88,.75][autoMethod13(m,k)])}
 function workerCap13(c){return Math.floor(ppl(c)*.47)}
 function access13(c){
- let count=works13(c),cap=3+(c.capital?5:0)+(geo.ports.has(c.id)?2:0)+Math.floor(c.urban/10200)+(c.trains||0)*5
+ let count=works13(c),cap=3+5*(c.links17||0)+(c.capital?5:0)+(geo.ports.has(c.id)?2:0)+Math.floor(c.urban/10200)+(c.trains||0)*5
  return clamp(cap/Math.max(1,count),.44,1)
 }
 function staff13(c,m){

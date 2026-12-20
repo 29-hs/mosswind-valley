@@ -146,7 +146,7 @@ function civicTurn(w,n,owned){
  }
  if(n.id>2&&(n.stability<23||owned.length>15&&n.stability<53)&&day()-(n.lastRevolt||0)>19&&wr(4)===0){
   n.lastRevolt=day();n.revolts++;n.nature=wr(6);n.focus=preferredFocus(n);n.era++;n.king=by12(c,c.soul.gen);n.line=n.king[0];n.ascended=day();n.rulerAge=16;n.stability=55
-  n.regime=wp(['共和国','军政府','议会制','新王朝']);news7('革命',countryName(n.id)+'爆发革命，'+n.king+'从'+guildJobs[c.soul.job]+'成为领袖，确立'+n.regime+'。',c)
+  n.dev.regime=-1;n.regime=wp(['共和国','军政府','议会制','新王朝']);news7('革命',countryName(n.id)+'爆发革命，'+n.king+'从'+guildJobs[c.soul.job]+'成为领袖，确立'+n.regime+'。',c)
   let breakaway=owned.filter(t=>!t.capital&&t.home!==n.id).sort((x,y)=>x.loyalty-y.loyalty)
   if(breakaway.length>=2){
    let first=breakaway[0],group=breakaway.filter(t=>t.home===first.home)

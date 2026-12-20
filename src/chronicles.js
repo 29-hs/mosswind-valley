@@ -15,7 +15,7 @@ function rememberWorld(type,msg,city){
 function advanceCulture(n,owned){
  const w=S.continent
  if(!cycle16(n,owned))return
- n.insight=(n.insight||0)+discoveryRate(n,owned)*(n.civ.peak>n.culture?2:1)*(early15(n)&&n.path15===2?1.6:1)
+ n.insight=(n.insight||0)+discoveryRate(n,owned)*w.plus.mod.science/100*(n.civ.peak>n.culture?2:1)*(early15(n)&&n.path15===2?1.6:1)
  let thresholds=techCost,k=n.culture||0
  if(k<19&&n.insight>=thresholds[k+1]){
   n.culture=k+1

@@ -1,0 +1,157 @@
+let resume17=null,localCopy17=null,cloudCopy17=null
+const db17=vaultOpen12()
+db17.catch(()=>{})
+function note17(msg){$('note17').textContent=msg}
+async function backup17(raw){
+ try{
+  const db=await db17
+  const tx=db.transaction('worlds','readwrite')
+  tx.objectStore('worlds').put({id:170,raw})
+  tx.oncomplete=()=>{localCopy17=raw}
+  tx.onabort=()=>tell14('联机存档空间不足，请导出文件。')
+ }catch{tell14('本地存档不可用，请手动导出。')}
+}
+async function lastBackup17(){
+ if(localCopy17)return localCopy17
+ const db=await db17
+ return new Promise((ok,no)=>{
+  let r=db.transaction('worlds').objectStore('worlds').get(170)
+  r.onsuccess=()=>ok(r.result?.raw);r.onerror=()=>no(r.error)
+ })
+}
+function validateCopy17(world){
+ function safe(x,level){
+  if(level>18||typeof x==='string'&&/[<>&"']/.test(x))throw Error('存档内容有误')
+  if(x&&typeof x==='object')for(let k of Object.keys(x)){
+   if(!/^[a-zA-Z0-9]+$/.test(k)||k==='constructor'||k==='prototype')throw Error('存档属性有误')
+   safe(x[k],level+1)
+  }
+ }
+ safe(world,0)
+ if(!Number.isSafeInteger(world.time)||!world.created||!world.continent?.v16||!Array.isArray(world.people)||world.people.length>36||!world.people.every((p,i)=>p.id===i&&verb[p.task]))throw Error('此处仅支持 V16 以来的完整世界。')
+ checkWorld(world)
+ return world
+}
+async function saveCloud17(){
+ if(!S.created||genesis||net14&&!net14.active)return note17('请先进入已创建的世界。')
+ const hosted=$('hosted17').checked
+ const w=S.continent
+ const rows=hosted?w.states.map(n=>[landsOf(n.id).length,n.culture,n.civ.branch]):null
+ const id=token14(),key=crypto.getRandomValues(new Uint8Array(32))
+ const secret=await crypto.subtle.importKey('raw',key,'AES-GCM',false,['encrypt'])
+ const iv=crypto.getRandomValues(new Uint8Array(12))
+ const raw=JSON.stringify(S)
+ const zip=await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
+ const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},secret,zip)
+ let res=await cloudRequest17(id,'POST',new Blob([iv,cipher]),rows)
+ if(res.status!==201)throw Error('上传未完成')
+ $('pass17').value=id+'.'+Array.from(key,v=>v.toString(16).padStart(2,'0')).join('')
+ $('pass17').select()
+ note17('已生成 30 天取档码。请复制并私下保存，关闭面板后不再显示。')
+}
+async function cloudRequest17(id,method,body,rows){
+ const res=await fetch(relay14.socket.replace(/^wss:/,'https:')+'/vault17',{method,headers:{Authorization:'Bearer '+id,...(rows?{'X-Turns':JSON.stringify(rows)}:{})},body,cache:'no-store'})
+ if(!res.ok)throw Error(({404:'存档不存在或已过期',413:'压缩后超过 4 MB',429:'请稍后重试'})[res.status]||'服务暂不可用 '+res.status)
+ return res
+}
+async function cloudRead17(del){
+ const code=$('pass17').value.trim()
+ if(!/^[a-f0-9]{48}\.[a-f0-9]{64}$/.test(code))throw Error('请输入完整取档码')
+ const [id,key]=code.split('.')
+ if(del){
+  if(confirm('删除此取档码对应的云端副本？')){
+   await cloudRequest17(id,'DELETE');note17('云端副本已删除。')
+  }
+  return
+ }
+ const res=await cloudRequest17(id,'GET'),buf=await res.arrayBuffer()
+ const secret=await crypto.subtle.importKey('raw',new Uint8Array(key.match(/../g).map(v=>parseInt(v,16))),'AES-GCM',false,['decrypt'])
+ const zip=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},secret,buf.slice(12))
+ const raw=await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+ const data=validateCopy17(JSON.parse(raw))
+ const [turn,board]=JSON.parse(res.headers.get('X-Turns'))
+ if(turn&&board){
+  let total=0
+  for(let [i,n] of data.continent.states.entries()){
+   const [towns,k,b,food,gold,lore,hazards]=board[i]
+   if(!towns)continue
+   n.grain=Math.max(0,Math.min(60000,n.grain+food-200))
+   n.gold=Math.max(0,n.gold+gold);n.insight+=lore;total+=hazards
+  }
+  data.continent.history.unshift({type:'托管',msg:'离线完成 '+turn+' 轮生产，累计遭遇 '+total+' 次地方灾情。',city:-1,time:data.time})
+  data.continent.history.length=Math.min(250,data.continent.history.length)
+ }
+ cloudCopy17=data
+ $('restore17').hidden=false
+ $('restoreLabel17').textContent=data.title+' · 第 '+day(data.time)+' 天 · 托管 '+turn+' 轮'
+ note17('已解密并校验。选择载入方式。')
+}
+async function storeAction17(a){
+ if(a==='cloud')return saveCloud17()
+ if(a==='fetch'||a==='delete')return cloudRead17(a==='delete')
+ if(a==='copy'){await navigator.clipboard.writeText($('pass17').value);return note17('取档码已复制。')}
+ if(a==='export'){
+  if(!S.created||genesis)return note17('请先进入世界。')
+  return download17('苔风谷-'+day()+'天.json',S)
+ }
+ if(net14)return note17('请先离开房间，再载入其他世界。')
+ let data=cloudCopy17
+ if(a==='resume'){
+  const raw=await lastBackup17()
+  if(!raw)return note17('此设备没有房主存档。')
+  data=validateCopy17(JSON.parse(raw).world)
+ }
+ if(!data)return note17('请先读取副本。')
+ data=structuredClone(data);data.last=Date.now();data.away=false;data.rate=0
+ if(a==='solo'){
+  let free=[1,2,3].find(i=>!readSlot(i))
+  if(!free)return note17('三个槽位均已使用。请先备份并腾出空位，或用副本开房。')
+  if(!confirm('将副本写入空白槽位 '+free+' 并载入？'))return
+  const db=await db17
+  await new Promise((ok,no)=>{
+   let tx=db.transaction('worlds','readwrite'),store=tx.objectStore('worlds')
+   store.put({id:130+free,raw:JSON.stringify(data)});store.put({id:130,active:free})
+   tx.oncomplete=ok;tx.onabort=()=>no(tx.error)
+  })
+  localStorage.setItem(vaultFlag12,'1');localStorage.setItem(key+'-active',free)
+  genesis=true;location.reload();return
+ }
+ if(!confirm('从「'+data.title+'」第 '+day(data.time)+' 天创建新房间？原房间席位和聊天不会恢复。'))return
+ $('hub17').close()
+ if(!$('room14').open)open14()
+ resume17=data
+ try{enter14(true)}finally{resume17=null}
+}
+function download17(name,data){
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+}
+function storagePage17(){
+ return serverPanel17()+'<h2>世界档案</h2><p>房主的最近一局自动保存在本机浏览器。续玩会生成新邀请，所有人重新选国。</p>'+button17('store/resume','从房主存档开房')+button17('store/export','导出当前世界')+
+ '<h3>跨设备云存档</h3><p>点击上传才会发送加密副本，30 天后过期。每次生成独立取档码，持码者能读取和删除该副本。请妥善保管。</p>'+
+ '<label><input type="checkbox" id="hosted17"> 启用离线经济托管</label><p>另发各国城市数、时代和路线。每小时结算粮食、税收、灾情与知识，最多 168 轮。读取时合并，不推进战争或游戏日历。</p>'+
+ button17('store/cloud','上传新副本')+'<input id="pass17" autocomplete="off" spellcheck="false" placeholder="在此粘贴或复制取档码">'+button17('store/copy','复制取档码')+button17('store/fetch','读取副本')+button17('store/delete','删除云端副本')+
+ '<section id="restore17" hidden><h3 id="restoreLabel17"></h3>'+button17('store/solo','载入空白单机槽位')+button17('store/restore','从副本开房')+'</section>'
+}
+function serverPanel17(){
+ if(location.origin!=='http://127.0.0.1:8790')return '<p>要让所有玩家下线后仍继续模拟，可在本机启动器的「存档」页开启独立托管。</p>'
+ return '<h2>独立联机主机</h2><p>本机需保持开机和联网。关闭玩家页面后也会继续运行。主机占用一个旁观位，使用独立存档。开始新局时旧进度会另存。</p>'+
+ select17('eraServer17',stages.map((s,i)=>[i,s]))+'<label>每个游戏日的现实秒数 <input id="speedServer17" type="number" min="10" max="86400" value="120"></label>'+
+ ['start','resume','status','stop'].map((a,i)=>button17('server/'+a,['新建托管','续开托管','查看邀请','停止并存档'][i])).join('')+
+ '<div id="stateServer17"></div>'
+}
+async function serverAction17(action){
+ if(action==='stop'&&!confirm('结束托管房间并保存？'))return
+ note17('正在联系本机主机…')
+ const r=await fetch('/host',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,era:value17('eraServer17'),seconds:value17('speedServer17')})})
+ const info=await r.json()
+ if(info.error)return note17(info.error)
+ const box=$('stateServer17')
+ if(!box)return
+ box.replaceChildren()
+ if(info.url){
+  const input=document.createElement('input')
+  input.value=info.url;input.readOnly=true;input.style.width='96%';box.append(input);input.select()
+  note17((info.online?'运行中':'重连中')+' · 第 '+info.day+' 天 · '+info.users+' 位成员。复制上方链接邀请朋友。')
+ }else note17('托管未运行。')
+}

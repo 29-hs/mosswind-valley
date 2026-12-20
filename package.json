@@ -1,13 +1,19 @@
 {
-  "name":"mosswind-valley",
-  "version":"16.0.0",
-  "private":true,
-  "type":"module",
-  "scripts":{
-    "build":"node scripts/build.cjs",
-    "dev":"wrangler dev --local --ip 127.0.0.1 --port 8787",
-    "test":"node --test tests/*.test.mjs",
-    "deploy:worker":"wrangler deploy"
+  "name": "mosswind-valley",
+  "version": "17.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "desktop": "node scripts/desktop.mjs",
+    "build": "node scripts/build.cjs",
+    "dev": "wrangler dev --local --ip 127.0.0.1 --port 8787",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.cjs",
+    "deploy:worker": "wrangler deploy"
   },
-  "devDependencies":{"wrangler":"4.176.0","ws":"8.23.4"}
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "wrangler": "4.176.0",
+    "ws": "8.23.4"
+  }
 }

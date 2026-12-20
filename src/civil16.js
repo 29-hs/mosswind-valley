@@ -107,14 +107,14 @@ function command16(n,i){
   return [true,'转向'+paths16[i][0]+'路线。已有积累保留。']
  }
  const [name,era,cost,time]=trips16[i-5]
- if(x.mission||n.culture<era||n.gold<cost||i===7&&S.continent.nine.stars.length>=6)return [false,'时代、资金或星球空位不足，或已有远征在途。']
+ if(x.mission||n.culture<era||n.gold<cost||i===7&&S.continent.nine.stars.length>=24)return [false,'时代、资金或星球空位不足，或已有远征在途。']
  if(i===6&&seat(n.id).urban<1300)return [false,'首都人口不足。']
  n.gold-=cost;x.mission=i-4;x.end=day()+Math.ceil(time/(n.culture>=18?2:1))
  return [true,name+'已经开始，第 '+x.end+' 天完成。']
 }
 function seedPlanet16(n,create){
  let stars=S.continent.nine.stars,seed=(S.origin+1753*(1+stars.length)+day()*11+n.id)>>>0
- let p={name:(create?'镜界':'远星')+'·'+(stars.length+1),seed,rng:seed,count:4,width:96,water:48,initial:60,tech:2,mode:0,climate:0,rich:2,conflict:10,tribes:[],visitors:[],animals:[],log:[],winter:0,rebirth:0,cycle:1}
+ let p={parent:-1,name:(create?'镜界':'远星')+'·'+(stars.length+1),seed,rng:seed,count:4,width:96,water:48,initial:60,tech:2,mode:0,climate:0,rich:2,conflict:10,tribes:[],visitors:[],animals:[],log:[],winter:0,rebirth:0,cycle:1}
  let grid=kernel9(p)
  p.land=encode9(grid);p.own=encode9(new Uint8Array(grid.length))
  for(let i=0;i<(create?6:2);i++)found9(p,randomSite9(p))
@@ -126,15 +126,15 @@ function finish16(n){
  let x=n.civ,i=x.mission,stars=S.continent.nine.stars
  x.mission=0
  let fail=()=>{n.gold+=trips16[i-1][2];story16(n,'的远征未能完成，资金已退回。')}
- if(n.culture<trips16[i-1][1]||i===3&&stars.length>=6)return fail()
+ if(n.culture<trips16[i-1][1]||i===3&&stars.length>=24)return fail()
  if(i===2){
   if(seat(n.id).urban<1300)return fail()
   let p=stars.find(p=>!p.visitors.includes(n.id)&&!p.winter&&randomSite9(p)>=0)
-  if(!p&&stars.length<6)p=seedPlanet16(n,false)
+  if(!p&&stars.length<24)p=seedPlanet16(n,false)
   if(!p||!found9(p,randomSite9(p),n.id))return fail()
   seat(n.id).urban-=120;p.visitors.push(n.id);flush9(p)
   story16(n,'的 120 名移民在'+p.name+'建立据点。')
- }else if(stars.length<6){
+ }else if(stars.length<24){
   let p=seedPlanet16(n,i===3)
   if(i===3)x.worlds++
   story16(n,(i===3?'创造了':'发现了')+p.name+'。')
@@ -150,8 +150,8 @@ function panel16(n){
   return btn13('civil/'+j,'<b>'+name+' · '+rank+'/3</b>'+bar13(x.depth[j]/30*100)+'<small>'+(rank===3?'已掌握':nodes[rank]+'　'+x.depth[j]+'/'+[5,14,30][rank])+'</small>',j===x.branch?'picked13':'')
  }).join('')
  let stars=S.continent.nine.stars
- let space=k<15?'':section13('星际远征',tip13(x.mission?trips16[x.mission-1][0]+' · 第 '+x.end+' 天完成':'发现新星、派遣移民，或创造独立演化的文明。星系最多容纳 6 颗星球。')+
- '<div class="exp16">'+trips16.map(([name,era,cost,t],i)=>btn13('civil/'+(i+5),name+' · '+(era>k?stages[era]:cost+' 金 / '+Math.ceil(t/(k>=18?2:1))+' 天'),era<=k?'gold13':'',!!x.mission||era>k||n.gold<cost||i===2&&stars.length>=6)).join('')+'</div>'+
+ let space=k<15?'':section13('星际远征',tip13(x.mission?trips16[x.mission-1][0]+' · 第 '+x.end+' 天完成':'发现新星、派遣移民，或创造独立演化的文明。星系最多容纳 24 颗星球。')+
+ '<div class="exp16">'+trips16.map(([name,era,cost,t],i)=>btn13('civil/'+(i+5),name+' · '+(era>k?stages[era]:cost+' 金 / '+Math.ceil(t/(k>=18?2:1))+' 天'),era<=k?'gold13':'',!!x.mission||era>k||n.gold<cost||i===2&&stars.length>=24)).join('')+'</div>'+
  stars.map((p,i)=>pair13(p.name,p.tribes.filter(t=>t.pop).length+' 支文明 · '+fullNumber(p.tribes.filter(t=>t.pop&&t.origin===n.id).reduce((s,t)=>s+t.pop,0))+' 本国移民')).join('')+(!net14&&stars.length?btn13('stars16','打开星系地图 →'):'') ,n.orbit+' 次任务')
  return '<div class="tech16">'+section13(stages[k]+' · '+discoveries[k],tip13(eras16[k][4])+pair13(k<19?'下一站 · '+stages[k+1]:'文明顶点',summary)+bar13(pc)+tip13(status+' 历史巅峰 · '+stages[x.peak]+'　衰退 '+x.ruins+' 次')+
  '<div class="branch16">'+tree+'</div>'+tip13('选择一条路线，每日积累 1 点，达到 5、14、30 点时升级。每级分别增加每日兵源 15、粮食 65、知识 1.4、收入 48 金，或加快信仰恢复。切换保留进度。')+

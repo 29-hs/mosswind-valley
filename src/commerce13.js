@@ -120,7 +120,7 @@ function assess13(m,initial=false){
 }
 function forecast13(n){
  let m=n.cab,u=m.pop/1000
- let tax=round(m.gdp*rates13[m.tax]*(m.politics[4]?1.115:1)),tariff=m.duties||0
+ let tax=round(m.gdp*S.continent.plus.mod.income/100*rates13[m.tax]*(m.politics[4]?1.115:1)),tariff=m.duties||0
  let education=round(u*(.16+.51*m.edu+(m.politics[1]?.42:0))+m.levels[11]*25)
  let care=round(u*(m.relief*.47+(m.politics[3]?.45:0)+(m.politics[0]?.2:0)))
  let arms=round(m.troops*(.005+m.arms*.01)*(m.war?1.3:1))

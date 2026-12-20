@@ -113,6 +113,7 @@ function plan(p){
   if(p.town===2)score.farm+=5
   if(p.wish in score)score[p.wish]+=11
   if(p.task in score)score[p.task]-=14
+  if(p.idea17){if(Object.hasOwn(score,p.idea17))score[p.idea17]+=65;delete p.idea17}
   if(p.hunger<24)score.eat=100
   if(p.energy<16)score.rest=110
   let high=-Infinity
@@ -218,6 +219,7 @@ function tick(){
  S.time++
  divineTick();politicsTick();continentalTick()
  if(S.time%1440===360){
+  think17()
   for(let p of S.people)for(let [id,v] of Object.entries(p.friends)){
    if(+id<=p.id||S.time-(p.encounters[id]||0)<2880)continue
    let o=S.people[id],next=Math.max(1,v-3)

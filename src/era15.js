@@ -1,10 +1,10 @@
 const starts15=eras16.map(a=>[a[1],a[4],a[5],a[6]])
 function eraPicker15(id,index){
- return '<div class="start15"><label for="'+id+'">开场时代</label><select id="'+id+'">'+options(starts15.map(([s],i)=>[i,stages[i]+' · '+s]),index)+'</select><p>'+starts15[index][1]+'</p></div>'
+ return '<div class="start15"><label for="'+id+'">开场时代</label><select id="'+id+'">'+options(starts15.map(([s],i)=>[i,stages[i]+' · '+s]),index)+'</select><p>'+starts15[index][1]+'</p><label '+(index?'hidden':'')+'><input type="checkbox" '+(id==='era15'&&ritual?.tribal?'checked':'')+' id="'+id+'Tribe"> 氏族开局 · 从营地逐步立国</label></div>'
 }
 function bindEra15(id){
  const el=$(id)
- if(el)el.onchange=()=>{el.nextElementSibling.textContent=starts15[+el.value][1];if(id==='era15')ritual.era=+el.value}
+ if(el)el.onchange=()=>{el.nextElementSibling.nextElementSibling.hidden=+el.value!==0;el.nextElementSibling.textContent=starts15[+el.value][1];if(id==='era15')ritual.era=+el.value}
 }
 function beginEra15(k){
  const w=S.continent
@@ -53,7 +53,7 @@ function council15(n){
  let events=n.cab.news.filter(a=>a[1]==='纪元').slice(0,4).map(a=>tip13('第 '+a[0]+' 天　'+a[2])).join('')
  return '<div class="top13">'+btn13('choose',flag13(n.id,40)+'<span><small>更换国家　⌄</small><b>'+countryName(n.id)+'</b></span>','brand13',false)+
  '<strong>'+stages[k]+'</strong>'+btn13('close','返回世界 ×','exit13')+'</div>'+
- '<div id="sheet13" class="council15"><div class="camp15"><div class="trail15">'+timeline+'</div>'+
+ '<div id="sheet13" class="council15"><div class="camp15"><button data-hub="open/0">世界中心 · 居民与发展</button><div class="trail15">'+timeline+'</div>'+
  '<h2>'+seat(n.id).name+' · '+discoveries[k]+'</h2><p>'+starts15[k][1]+'</p>'+
  '<div class="two13">'+section13('领地近况',pair13('人口',fullNumber(inhabitants(n.id)))+pair13('储粮',fullNumber(n.grain))+pair13('国库',fullNumber(n.gold)+' 金')+pair13('军备',arms8[k])+pair13('民心',n.stability+'%'))+
  section13('下一步 · '+stages[k+1],pair13(discoveries[k+1],pc+'%')+bar13(pc)+tip13('各国独立积累知识。盟友的先进技术也能加速研究。进入蒸汽时代后开放工厂、市场和议会。')+events)+'</div>'+

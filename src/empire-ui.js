@@ -7,7 +7,7 @@ const cta=(k,v,text,prime=false)=>`<button class="action ${prime?'primary':''}" 
 const backs=(k,v,t)=>`<button class="back" data-${k}="${v}">‹ ${t}</button>`
 const picks=(items,key,active)=>`<div class="seaChips">${items.map(t=>`<button data-${key}="${t}" class="${t===active?'sel':''}">${t}</button>`).join('')}</div>`
 const ageTitle=()=>stages[Math.max(S.continent.dawn||0,...S.continent.milestones.map(m=>m.level))]
-const territoryCount=()=>S.continent.states.filter(n=>n.capital>=0).length
+const territoryCount=()=>S.continent.states.filter(n=>n.capital>=0&&n.dev?.born!==0).length
 const peopleOf=arr=>arr.reduce((s,c)=>s+ppl(c),0)
 const flagsOf=arr=>new Set(arr.map(c=>c.owner)).size
 const miniNumber=n=>n>=10000?(n/1e4).toFixed(1)+'万':fullNumber(n)
@@ -39,10 +39,10 @@ function atlasPanelUI(){
  const eraTitle=w.dawn==null?'汽笛与议会':stages[w.market?.player>=0?nation(w.market.player).culture:Math.max(...w.states.filter(n=>n.capital>=0).map(n=>n.culture))]
  document.title=S.title+' · '+eraTitle
  $('brand').querySelector('h1').textContent=city?city.name:S.title&&S.title!=='苔风谷'?S.title:eraTitle
- let count=w.cities.length,people=peopleOf(w.cities),alive=territoryCount()
+ let count=w.cities.filter(c=>!c.outpost&&nation(c.owner).dev.born).length,people=peopleOf(w.cities),alive=territoryCount()
  $('storage').dataset.open='world'
  $('storage').title=city?'查看城市':'列国排名与搜索'
- setHTML($('storage'),city?`${pic('flag',23)} ${countryName(city.owner)} ${pic('people',24)} ${fullNumber(ppl(city))}`:`${pic('flag',24)} ${alive} 国 ${pic('village',28)} ${count} 城 ${pic('people',27)} ${fullNumber(people)} 人`)
+ setHTML($('storage'),city?`${pic('flag',23)} ${countryName(city.owner)} ${pic('people',24)} ${fullNumber(ppl(city))}`:`${pic('flag',24)} ${alive} 国${w.plus.tribes&&w.states.some(n=>!n.dev.born)?' · '+w.states.filter(n=>!n.dev.born).length+' 族':''} ${pic('village',28)} ${count} 城 ${pic('people',27)} ${fullNumber(people)} 人`)
  sevenHUD(w)
  let wars=w.edges.filter(e=>e.war),n=w.watch.length
  const dock=(key,icon,text)=>`<button data-world="${key}" class="${view==='world'&&worldTab===key?'active':''}">${icon}<span>${text}</span></button>`

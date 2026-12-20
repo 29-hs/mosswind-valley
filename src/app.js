@@ -260,7 +260,7 @@ function panelContent(){
   projects.map(([name,x,y,w,l,info],i)=>'<button class="row" data-site="'+i+'">'+pic(i<village.level?'village':'log',38)+'<span>'+name+' · '+(i<village.level?'已落成':i===village.level?'筹建中':'规划中')+'<small>'+info+'</small></span></button>').join('')+
   '<h3>山谷大事记</h3>'+S.records.slice().reverse().map(e=>'<p>第 '+day(e.time)+' 天　'+e.msg+'</p>').join('')+'<p>第 1 天　八位居民建立了'+S.title+'</p>'+(S.children.some(c=>c.town===town)?'<h3>下一代</h3>'+S.children.filter(c=>c.town===town).map(c=>'<p>'+c.parent+'家的'+c.name+' · '+(c.adult?'已成年':'成长中')+'</p>').join(''):'')
  }
- if(view==='settings')return '<button class="action" data-manual="open">游戏说明 · README</button>'+(atlasMode?cta('world','guide','七洲地图 · 游玩指南',true):'')+'<button class="action ink" data-open="slots">平行世界 · 切换或创世</button>'+action('music','四季音乐　'+(S.volume?'开启':'关闭'))+'<p></p><b>观察山谷</b><p>拖动地图平移，滚轮或双指缩放。点击居民可以查看记忆。按空格键暂停或继续，Esc 关闭面板。</p><p>每 '+S.laws.length+' 天换季。常速下，现实 1 秒等于谷中 3 分钟。居民根据性格、需求、心愿与关系自主行动。</p>'+action('labels','居民姓名　'+(S.labels?'显示':'隐藏'))+action('away','离开期间演化　'+(S.away?'开启':'关闭'))+'<p>离开后按常速推演，最多补算 14 个谷中日。暂停时世界会停在原地。</p><h3>本地存档</h3><p>'+(saved?(vaultMode12?'已启用浏览器扩展存储，旧版存档保留。':'自动保存在此浏览器。')+'移动网页或清理数据前请导出。':'浏览器存储不可用，请手动导出。')+'</p>'+action('export','导出存档')+action('import','导入存档')+'<button class="action" data-open="reset">重新开始</button>'
+ if(view==='settings')return '<button data-hub="open/7" class="action">世界中心 · 云存档</button><button class="action" data-manual="open">游戏说明 · README</button>'+(atlasMode?cta('world','guide','七洲地图 · 游玩指南',true):'')+'<button class="action ink" data-open="slots">平行世界 · 切换或创世</button>'+action('music','四季音乐　'+(S.volume?'开启':'关闭'))+'<p></p><b>观察山谷</b><p>拖动地图平移，滚轮或双指缩放。点击居民可以查看记忆。按空格键暂停或继续，Esc 关闭面板。</p><p>每 '+S.laws.length+' 天换季。常速下，现实 1 秒等于谷中 3 分钟。居民根据性格、需求、心愿与关系自主行动。</p>'+action('labels','居民姓名　'+(S.labels?'显示':'隐藏'))+action('away','离开期间演化　'+(S.away?'开启':'关闭'))+'<p>离开后按常速推演，最多补算 14 个谷中日。暂停时世界会停在原地。</p><h3>本地存档</h3><p>'+(saved?(vaultMode12?'已启用浏览器扩展存储，旧版存档保留。':'自动保存在此浏览器。')+'移动网页或清理数据前请导出。':'浏览器存储不可用，请手动导出。')+'</p>'+action('export','导出存档')+action('import','导入存档')+'<button class="action" data-open="reset">重新开始</button>'
  if(view==='reset')return '<p>将清除本地的当前世界，重新开始第一天。可以先导出存档。</p>'+action('export','导出当前存档')+action('new','确认重新开始')+'<button class="action" data-open="settings">取消</button>'
  return ''
 }
@@ -329,6 +329,10 @@ document.onclick=e=>{
  let el=e.target.closest('button');if(!el)return
  let d=el.dataset
  if(d.net!=null){action14(d.net);return}
+ if(net14&&$('system9').open){
+  if(d.exit9!=null||d.cosmos!=null||d.zoom9!=null||d.pencil!=null||net14.host&&(d.create9||d.rename9!=null||d.reset9!=null))starClick9(d)
+  return
+ }
  if(net14&&!(net14.active&&(d.m13||d.gov13||d.lens||d.cargo13||d.city||d.nation||d.zone||d.enter||d.survey||d.locate||['political','earth','globe','water','states','back','country','town','globes','routes','land'].includes(d.world)||['in','out','close','resetCam'].includes(d.do))))return
  if(film&&d.cine==null)endFilm()
  if(skipRun){if(d.world==='stopjump')skipRun.stopping=true;return}
@@ -376,7 +380,7 @@ $('cabinet13').onchange=e=>deskField13(e.target)
 $('cabinet13').oncancel=e=>{e.preventDefault();closeGov13()}
 $('family12').oncancel=e=>{e.preventDefault();close12()}
 window.onkeydown=e=>{
- if(net14||$("room14").open)return
+ if(net14||$("hub17").open||$("room14").open)return
  if($('cabinet13').open){if(e.code==='Space'&&!['INPUT','SELECT','BUTTON'].includes(e.target.tagName)&&!desk13.menu){e.preventDefault();if(!e.repeat)desk13.remaining?stopDeskTime13():startDeskTime13(1,true)}return}
  if($('family12').open)return
  if($('annals11').open)return
@@ -399,7 +403,7 @@ function loop(now){
  requestAnimationFrame(loop)
  if(document.hidden||genesis||skipRun)return
  let dt=Math.max(0,Math.min(2,(now-last)/1000));last=now
- if(net14&&!net14.active||$("room14").open||$("manual16").open)return
+ if(net14&&!net14.active||$("room14").open||$("manual16").open||$("hub17").open)return
  if($("cabinet13").open){animate13(now);return}
  if($("family12").open){animate12(now);return}
  if($("annals11").open){animate11(now);return}

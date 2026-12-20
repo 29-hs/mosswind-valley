@@ -190,6 +190,7 @@ function newContinent(){
  buildShipping(w,upgrade);activeFrontiers();awakenWitnesses(w);awakenAges(w);upgrade16(w);if(typeof awaken8==="function")awaken8(w);if(typeof init9==="function")init9(w);if(typeof init10==="function")init10(w)
  if(typeof daily11==="function"&&!w.annals){w.annals={frames:[]};daily11(w)}
  if(typeof setup12==="function")setup12(w)
+ init17(w)
  if(upgrade){
   worldLine('开海','七洲与星环群岛互通海图，'+w.states.length+' 国、'+w.cities.length+' 座城迎来远航纪元。')
  }
@@ -223,7 +224,7 @@ function checkSeas(c){
  if(!large)return
  if(c.market)check13(c,fail,valid,city,state)
  if(c.clans)check12(c,fail,valid,city,state)
- validate16(c,fail,valid)
+ validate16(c,fail,valid);check17(c,fail,valid)
  if(c.annals)check11(c,fail)
  if(c.archive)check10(c,fail)
  if(c.nine)check9(c,fail)

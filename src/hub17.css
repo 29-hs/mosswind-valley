@@ -1,0 +1,35 @@
+#hub17{box-sizing:border-box;width:min(910px,96vw);height:min(780px,94dvh);max-height:94dvh;border:1px solid #5e8883;border-radius:18px;background:#10282e;color:#dfebe4;box-shadow:0 22px 90px #07191ebb;padding:0;font:15px/1.65 system-ui;user-select:text}
+#hub17[open]{display:flex;flex-direction:column}
+#hub17::backdrop{background:#071820ac;backdrop-filter:blur(3px)}
+#hub17 [hidden],.start15 [hidden]{display:none!important}
+#hub17 header,#tabs17{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:15px 24px}
+#hub17 header{background:linear-gradient(115deg,#27514e,#17343f);border-bottom:1px solid #426264}
+#hub17 strong{display:block;color:#ffdb95;font-size:19px}
+#hub17 small{color:#b5d5c7}
+#hub17 button,#hub17 input,#hub17 select,#birth [data-hub]{border:1px solid #547d78;color:#edf5e8;border-radius:8px;padding:9px 13px;max-width:100%;font:inherit;box-sizing:border-box;background:#26504e;margin:4px;cursor:pointer}
+#hub17 input,#hub17 select{background:#0c2027;cursor:auto}
+#hub17 input[type=number]{width:105px}
+#hub17 button:hover,#hub17 .at17,#eraTools .entry17{background:#edcd8a;color:#18312e}
+#hub17 button:disabled{opacity:.48;cursor:default}
+#hub17 #tabs17{overflow:auto;padding:10px 18px;flex-shrink:0;background:#17353a}
+#tabs17 button{white-space:nowrap;flex:1;padding:7px 12px}
+#paper17{padding:14px 26px 30px;overflow:auto;flex:1;overscroll-behavior:contain}
+#hub17 section{background:#17373d;border:1px solid #42605d;border-radius:12px;padding:15px;margin-top:12px}
+#hub17 h2,#hub17 h3{color:#ffe1a3;line-height:1.45;margin:14px 0 8px}
+#hub17 h2{font-size:21px}
+#hub17 h3{font-size:17px}
+#hub17 p{font:inherit;color:#b9d5cf;margin:8px 0 13px}
+#hub17 table{border-collapse:collapse;white-space:nowrap;width:100%;text-align:left}
+#hub17 td,#hub17 th{padding:8px;border-bottom:1px solid #395b60}
+#hub17 th{color:#90d7c4;background:#213d43}
+#hub17 label{display:block;padding:7px 0}
+#hub17 #pass17{width:96%}
+#hub17 .wrap17{overflow:auto}
+#note17{min-height:26px;border-top:1px solid #355861;padding:10px 22px;color:#efce95}
+.wins17{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.galaxy17{display:block;width:100%;max-height:380px;background:radial-gradient(ellipse,#253c62,#0b1a2b 74%);border-radius:14px}
+.galaxy17 text{text-anchor:middle;font-size:12px;fill:#132432;font-weight:700}
+.galaxy17 g{cursor:pointer}
+#birth [data-hub]{width:100%;margin:8px 0 0}
+#room14 .start15 input[type=checkbox]{width:auto}
+@media(max-width:680px){#paper17{padding:10px 14px}#hub17 header{padding:12px}#hub17 strong{font-size:16px}#hub17 #tabs17{padding:5px 8px}.wins17{grid-template-columns:1fr 1fr}#hub17 button{margin:2px;padding:8px}#hub17{font-size:14px}}

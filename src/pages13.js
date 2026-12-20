@@ -59,10 +59,10 @@ function footer13(n){
 function picker13(){
  const w=S.continent,h=desk13,n=nation(h.pick),m=n.cab,live=w.market?.player??-1,c=seat(n.id),towns=landsOf(n.id)
  let pop=inhabitants(n.id),principle=charters13[n.nature]
- return `<div class="chooseTop13"><div>${glyph13(3,31)}<div><small>苔风谷　/　16.0</small><h2>${stages[n.culture]}</h2></div></div>
+ return `<div class="chooseTop13"><div>${glyph13(3,31)}<div><small>苔风谷　/　17.0</small><h2>${stages[n.culture]}</h2></div></div>
  <div class="row13">${live>=0?btn13('resume','继续执政','gold13'):''}${btn13('close','返回世界 ×','exit13')}</div></div>
  <div class="picker13">
- <div class="county13"><div class="heading13"><h3>选择执政国</h3><small>${territoryCount()} 个主权国家</small></div>
+ <div class="county13"><div class="heading13"><h3>选择执政国</h3><small>${territoryCount()} 国 · ${w.states.filter(n=>!n.dev.born).length} 氏族</small></div>
  <input type="search" maxlength="20" id="filter13" placeholder="找国家或首都" aria-label="搜索国家或首都">
  <div class="row13">${select13('region',h.region,[[-1,'全部大洲'],...regions.map(r=>[r.id,r.name])],'按洲筛选') +select13('sort',h.sort,[[0,'默认排序'],[1,'人口'],[2,'国库'],[3,'领土'],[6,'安稳开局'],...(w.market?[[4,'产值'],[5,'生活水平']]:[])],'国家排序')}</div>
  <div id="countryList13"></div></div>
@@ -83,7 +83,7 @@ function countries13(){
  let filtered=stats.filter(({n,c})=>n.capital>=0&&(h.region<0||c.region===h.region)&&[countryName(n.id),c.name,crownName(n.id),locArea(c).name].join('/').includes(h.query.trim()))
  let score=p=>[w.market?.player===p.n.id?1e9:-p.n.id,p.pop,p.n.gold,p.count,p.n.cab?.gdp||0,p.n.cab?.sol||0,(p.atWar?-10000:0)+p.n.stability+Math.min(120,p.n.gold/190)+p.count*3+(p.n.cab?.sol||0)*2-(p.n.cab?.anger||0)][h.sort]
  filtered.sort((a,b)=>score(b)-score(a))
- $('countryList13').innerHTML=filtered.map(({n,c,pop,atWar})=>btn13('pick/'+n.id,flag13(n.id,34)+'<div><b>'+countryName(n.id)+(occupant14(n.id)?' · '+esc14(occupant14(n.id).name):'')+(w.market?.player===n.id?' · 执政中':'')+(atWar?' <span class="red13">交战</span>':'')+'</b><small>'+c.name+' · '+stages[n.culture]+'　'+short13(pop)+'人</small></div><span>›</span>','pick13 '+(n.id===h.pick?'picked13':''))).join('')||tip13('找不到这个国家。试试城名或切换大洲。')
+ $('countryList13').innerHTML=filtered.map(({n,c,pop,atWar})=>btn13('pick/'+n.id,flag13(n.id,34)+'<div><b>'+countryName(n.id)+(n.dev.born?"":"氏族")+(occupant14(n.id)?' · '+esc14(occupant14(n.id).name):'')+(w.market?.player===n.id?' · 执政中':'')+(atWar?' <span class="red13">交战</span>':'')+'</b><small>'+c.name+' · '+stages[n.culture]+'　'+short13(pop)+'人</small></div><span>›</span>','pick13 '+(n.id===h.pick?'picked13':''))).join('')||tip13('找不到这个国家。试试城名或切换大洲。')
 }
 function drawPicker13(){
  let h=desk13,w=S.continent,n=nation(h.pick),filter=landsOf(n.id)

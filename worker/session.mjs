@@ -105,6 +105,7 @@ export class Session {
   if(data instanceof ArrayBuffer){
    if(!p?.host)return deny(s,'仅房主可以发布世界状态。')
    if(data.byteLength<8||data.byteLength>5*1024*1024||new Uint8Array(data,0,1)[0]!==14)return notice(s,'世界数据超出限制。')
+   this.data.rev=new DataView(data).getUint32(1)
    this.broadcast(data,s)
    return
   }
@@ -117,6 +118,7 @@ export class Session {
    return this.start(s,m,a,now)
   }
   let room=this.data
+  if(m.type==='standby'&&!p.host&&Number.isInteger(m.rev)&&m.rev>0&&m.rev<=this.data.rev){a.rev=m.rev;this.io.set(s,a);return}
   if(m.type==='bye')return this.drop(s,true)
   if(m.type==='chat'){
    if(!safeText(m.message)||!m.message.trim()||m.message.length>140)return notice(s,'聊天消息最长 140 字。')
@@ -187,6 +189,17 @@ export class Session {
    try{s.close(1000,'bye')}catch{}
   }else{
    p.off=Date.now();p.ready=false
+   if(p.host){
+    const revision=v=>this.io.get(this.socket(v))?.rev||0
+    const next=this.peers.filter(v=>!v.off&&this.socket(v)&&revision(v)).sort((a,b)=>revision(b)-revision(a))[0]
+    if(next){
+     const rev=Math.max(this.data.rev||0,revision(next))
+     p.host=false;next.host=true
+     this.broadcast({type:'promote',id:next.id,rev})
+     await this.alarmBy(p.off+guestTTL)
+     return this.commit(next.name+' 已接任房主，请核对最新回合。')
+    }
+   }
    await this.alarmBy(p.off+(p.host?hostTTL:guestTTL))
   }
   await this.commit(p.name+(quit?' 退出房间':p.host?' 断线，世界暂停，保留房间十分钟':' 断线，席位保留两分钟'))

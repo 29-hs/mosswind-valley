@@ -8,6 +8,7 @@ function sevenHUD(w){
  let tools=`<button class="industry13" data-gov13="-1">${w.market?.player>=0?"内阁":"执政"}${w.market?.player>=0&&(nation(w.market.player).cab.petition||playFor13(w.market.player))?"<i></i>":""}</button><button class="hearth12" data-album12="-1">家族${unread12(w)?"<i></i>":""}</button><button class="open11" data-annals="${w.watch[0]??chosenCountry}">兴衰</button><button class="chron10" data-front10="-1">战史</button><button class="new9" data-world="nine">众生</button><button data-world="fate" class="fate8">✦ 命运</button><button data-seven="sphere">${planetMode?'▦ 全图':'◉ 星球'}</button><button data-world="ages">文明</button><button data-world="pantheon">诸神</button><button data-seven="watch">▶ 观影</button>`
  if(net14?.active)tools='<button data-gov13="-1">国家内阁</button><button data-net="open">联机房间</button><button data-lens="8">产业</button>'
  else if(q)tools=`<button data-report="${q.serial}">本战纪事</button><button data-seven="leave">‹ 返回疆域</button><button data-nation="${q.attacker}">王廷</button><button data-world="wars">各地战线</button>`
+ if(!q)tools='<button data-hub="open/0" class="entry17">世界中心</button>'+tools
  setHTML($('eraTools'),tools)
  let msg=''
  if(film)msg=`<section><small>七洲纪实　·　第 ${day()} 天　·　${film.title}</small><strong>${film.subtitle}</strong>

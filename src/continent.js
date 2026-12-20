@@ -140,6 +140,9 @@ function frontOf(e,attacker){
 }
 function mobilize(e,attacker,route){
  let n=nation(attacker),other=warSide(e,attacker),w=S.continent
+ if(n.dev?.born===0||nation(other).dev?.born===0)return false
+ const deterrent=nation(other).dev
+ if(deterrent?.units[7]&&deterrent.stance===2&&wr(4)!==0)return false
  if(e.treaty>S.time||n.fatigue>=86)return false
  if(n.reserve<550||e.war||n.capital<0||nation(other).capital<0)return false
  if(w.sphere&&relationsFor(attacker).filter(o=>o.war?.attacker===attacker).length>=2)return false
@@ -177,6 +180,7 @@ function settleWar(e,truce=false){
  const r=w.lane>=0?activeRoute(w.lane):null
  let attack=w.count*(.73+worldRandom()*.5)*(a.grain>800?1:.71)*(r?(r.calm>S.time?1:r.storm>S.time?.49:.83):1)
  let defense=(b.guard+b.walls*151+support.length*180+Math.min(d.reserve*.16,415))*(.73+worldRandom()*.52)*(d.focus===3?1.16:1)*(b.supply<28?.74:1)
+ attack*=strength17(a,!!r,false);defense*=strength17(d,!!r,true)
  let displaced=Math.min(Math.floor(b.urban*.035),230+wr(310)),refuge=seat(d.id)
  if(refuge===b)refuge=landsOf(d.id).filter(c=>c!==b).sort((x,y)=>y.urban-x.urban)[0]
  if(refuge){b.urban-=displaced;refuge.urban+=displaced;if(S.continent.fate)caravan8(b,refuge,1,displaced)}
@@ -263,16 +267,17 @@ function imperialDay(){
   let war=relationsFor(i).some(e=>e.war),bad=weather()==='drought'&&i<3
   let urban=0
   for(let c of owned){
+   if(c.outpost)continue
    let rural=ppl(c)-c.urban,seasonal=phase()===2?.214:phase()===3?(c.region===1?.046:.081):.149
-   let output=round(rural*seasonal*(n.focus===0?1.22:1)*(bad?.52:1)*(c.product===0?1.35:1)*(c.region===3?.9:1)*(1+(n.culture||0)*.038)*(.4+.6*S.laws.yield))
+   let output=round(rural*w.plus.mod.food/100*seasonal*(n.focus===0?1.22:1)*(bad?.52:1)*(c.product===0?1.35:1)*(c.region===3?.9:1)*(1+(n.culture||0)*.038)*(.4+.6*S.laws.yield))
    let balance=output-round(c.urban*.027)
-   urban+=c.urban;gain+=balance;income+=round(c.urban*.009+rural*.006)
+   urban+=c.urban;gain+=balance;income+=round((c.urban*.009+rural*.006)*w.plus.mod.income/100)
    c.supply=clamp(c.supply+(n.grain>800?2:-9)+(bad?-5:0)+wr(5)-2,0,100)
    let isColony=c.home!==i,resent=isColony&&(n.stability<45||war&&n.grain<1200)
    c.loyalty=clamp(c.loyalty+(c.supply<28?-4:1)+(n.stability<38?-2:0)+(resent?-2:0)+wr(3)-1,0,100)
    let growth=(c.supply>30?.00083:-.0025)+(worldRandom()-.48)*.002
    c.urban=clamp(c.urban+round(c.urban*growth),600,200000)
-   for(let h of c.hamlets)h.n=clamp(h.n+round(h.n*growth+worldRandom()-.5),60,4500)
+   if(n.dev.born)for(let h of c.hamlets)h.n=clamp(h.n+round(h.n*growth+worldRandom()-.5),60,4500)
    if(c.guard<(c.capital?1650:550)&&n.reserve>250){c.guard+=20;n.reserve-=20}
    if(n.focus===3&&c.walls<5&&n.gold>1200&&wr(7)===0){n.gold-=320;c.walls++}
    if(isColony){
@@ -317,7 +322,7 @@ function imperialDay(){
   }else if(!e.war){
    if(!e.border&&!e.ocean){e.pact=false;continue}
    let strain=(a.focus===2||b.focus===2?4:0)+(S.tone===3?4:0)+(a.grain<1000||b.grain<1000?2:0)
-   let shift=foreignPolicy(a,b,e)+wr(29)-12-round((strain+1)*S.laws.conflict)-Math.trunc(e.trust*.045)
+   let shift=[a,b].reduce((v,n)=>v+(n.dev.units[7]?[0,2,-2][n.dev.stance]:0),0)+foreignPolicy(a,b,e)+wr(29)-12-round((strain+1)*S.laws.conflict)-Math.trunc(e.trust*.045)
    if(e.ocean&&w.seaLaw==='peace')shift+=8
    if(e.ocean&&wr(19)===0&&w.seaLaw!=='peace')shift-=34
    e.trust=clamp(e.trust+shift,-95,95)
@@ -335,5 +340,5 @@ function imperialDay(){
    if(rich.grain>poor.grain+500&&poor.gold>90){rich.grain-=150;poor.grain+=150;poor.gold-=65;rich.gold+=65}
   }
  }
- seaDay();witnessDay(w);ageDay(w);if(w.fate)fateDay(w);if(w.nine)realmsDay9(w);if(w.archive)armistice10(w);recordEra();if(w.clans)familyDay12(w);if(w.market)industryDay13(w);if(w.annals)daily11(w)
+ seaDay();witnessDay(w);ageDay(w);if(w.fate)fateDay(w);if(w.nine)realmsDay9(w);if(w.archive)armistice10(w);recordEra();if(w.clans)familyDay12(w);if(w.market)industryDay13(w);daily17(w);if(w.annals)daily11(w)
 }
