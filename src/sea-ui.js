@@ -79,8 +79,6 @@ function historyPanel(w){
  let a=w.chapters,head=`<div class="stateHero" style="--hue:#e2b461"><strong>${ageTitle()}</strong>　 第 ${Math.floor(seasonNumber()/4)+1} 年<br>${w.revision} 次易主 · ${w.states.reduce((s,n)=>s+n.falls,0)} 次覆亡 · ${w.states.reduce((s,n)=>s+n.rebirth,0)} 次复国</div>
  <div class="split">${cta('world','epochs','疆域变迁',true)}${cta('world','postcard','导出世界长图')}</div>
  ${brief11(w)}
- ${w.journey?'<div class="notice">'+w.journey+'</div>':''}
- ${w.returned?'<div class="notice">'+w.returned+'</div>':''}
  ${picks(['大事','全部','季报','奇观','关注','航海'],'logmode',logMode)}`
  if(logMode==='奇观')return head+wondersPanel(w)
  if(logMode==='季报')return head+(a.map(c=>`<div class="story"><small>第 ${Math.floor(c.s/4)+1} 年 ${seasons[c.s%4]} · ${c.states} 国 · ${fullNumber(c.pop)} 人</small><br>${c.msg}</div>`).join('')||'<p>本季结束后，第一份世界季报将在这里出现。</p>')

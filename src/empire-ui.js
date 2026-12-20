@@ -230,6 +230,10 @@ function worldAction(d,el){
  if(cmd==='postcard'){exportWorld();return}
  if(cmd==='clearsearch'){searchTerm='';$('finder').value='';$('finder').focus();refreshPage();return}
  if(d.rankby){rankBy=d.rankby;refreshPage();return}
+ if(d.edition!=null){
+  edition18=clamp(+d.edition,0,w.annals.previous18?.length||0)
+  refreshPage();return
+ }
  if(d.logmode){logMode=d.logmode;refreshPage();return}
  if(d.lanefilter){laneFilter=d.lanefilter;refreshPage();return}
  if(d.territory!=null){worldTab='states';filterZone=+d.territory;searchTerm='';rankBy='人口'}
@@ -241,7 +245,7 @@ function worldAction(d,el){
  else if(cmd){
   if(cmd==='states'&&worldTab!=='country'){filterZone=-1;searchTerm='';rankBy='人口'}
   if(cmd==='routes'){searchTerm='';laneFilter='全部'}
-  if(cmd==='history')w.news=0
+  if(cmd==='history'){w.news=0;edition18=0}
   worldTab=cmd
  }else return
  openPanel('world')

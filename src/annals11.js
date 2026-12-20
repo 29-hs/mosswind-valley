@@ -25,7 +25,11 @@ function check11(w,fail){
  let a=w.annals
  if(!a)return
  if(!Array.isArray(a.frames)||!a.frames.length||a.frames.length>144)fail()
- if(a.brief&&(!Array.isArray(a.brief.ids)||!Array.isArray(a.brief.msg)||a.brief.ids.some(i=>!Number.isInteger(i)||!w.states[i])||a.brief.ids.length!==a.brief.msg.length))fail()
+ if(a.previous18&&(!Array.isArray(a.previous18)||a.previous18.length>7))fail()
+ for(const b of [a.brief,...(a.previous18||[])].filter(Boolean)){
+  if(!Array.isArray(b.ids)||!Array.isArray(b.msg)||b.ids.some(i=>!Number.isInteger(i)||!w.states[i])||b.ids.length!==b.msg.length)fail()
+  if(b.moments18&&(!Array.isArray(b.moments18)||b.moments18.length>4||b.moments18.some(e=>!Number.isSafeInteger(e.time)||typeof e.msg!=='string'||typeof e.tag!=='string')))fail()
+ }
  for(let r of a.frames){
   if(!Number.isInteger(r.t)||!Array.isArray(r.data)||r.data.length!==w.states.length||typeof r.land!=='string'||r.land.length>1000)fail()
   let ids=atob(r.land)
@@ -51,6 +55,25 @@ function story11(i,a,b){
  }
  return msg.join('，')
 }
+function moments18(w,since){
+ const rows=[],seen=new Set()
+ const add=e=>{
+  if(!e||e.time<=since||seen.has(e.msg))return
+  seen.add(e.msg)
+  rows.push({time:e.time,msg:safeText(e.msg,130),tag:safeText(e.type||e.tag,10)})
+ }
+ const posts=w.highlights.filter(e=>e.time>since)
+ add(posts.find(e=>['覆亡','复国','迁都','分裂'].includes(e.type)))
+ add(posts.find(e=>['奇观','纪元','新法'].includes(e.type)))
+ const personal=S.divine.history.filter(e=>e.time>since)
+ add(personal.find(e=>e.dream18||e.tag==='传说'))
+ add(personal.find(e=>['世代','姻缘'].includes(e.tag)))
+ for(const e of posts){
+  if(rows.length>=4)break
+  if(!rows.some(r=>r.tag===e.type))add(e)
+ }
+ return rows.sort((a,b)=>a.time-b.time)
+}
 function recap11(w,start,label){
  const end=sample11(w)
  const rank=w.states.map(({id})=>{
@@ -67,11 +90,26 @@ function recap11(w,start,label){
   if(index>=0){ids.splice(index,1);msg.splice(index,1)}
   ids.unshift(w.market.player);msg.unshift(recent)
  }
- w.annals.brief={from:start.t,title:label+' · 第 '+day(start.t)+' 至 '+day()+' 天',ids,msg}
+ const a=w.annals
+ if(a.brief){
+  a.previous18=[a.brief,...(a.previous18||[])].slice(0,7)
+ }
+ const title=label+' · 第 '+day(start.t)+' 天'+(day(start.t)===day()?' '+clockText(start.t)+' 至 '+clockText(S.time):' 至第 '+day()+' 天')
+ a.brief={from:start.t,to:S.time,title,ids,msg,summary18:label==='推演回顾'?w.journey:w.returned,moments18:moments18(w,start.t)}
+ edition18=0
 }
+let edition18=0
 function brief11(w){
- let b=w.annals.brief
- return (b?.from!=null&&w.clans?highlights12(w,b.from):'')+cta('annals',w.watch[0]??0,'列国兴衰 · 对比与回放',true)+(b?`<h3>${b.title}</h3>${b.msg.map((msg,j)=>cta('annals',b.ids[j],msg)).join('')}`:'')
+ const a=w.annals,issues=[a.brief,...(a.previous18||[])].filter(Boolean)
+ const link=cta('annals',w.watch[0]??0,'列国兴衰 · 对比与回放',true)
+ if(!issues.length)return link
+ if(edition18>=issues.length)edition18=0
+ const b=issues[edition18]
+ const nav=issues.length===1?'':'<div class="split">'+(edition18?cta('edition',edition18-1,'‹ 较新'):'')+'<small>'+(edition18+1)+' / '+issues.length+'</small>'+(edition18+1<issues.length?cta('edition',edition18+1,'较早 ›'):'')+'</div>'
+ const moments=(b.moments18||[]).map(e=>'<div class="story"><small><b>'+esc14(e.tag)+'</b>第 '+day(e.time)+' 天</small><br>'+esc14(e.msg)+'</div>').join('')
+ const summary=b.summary18||(!edition18&&(w.returned||w.journey))
+ return '<h3>'+esc14(b.title)+'</h3>'+nav+(summary?'<div class="notice">'+esc14(summary)+'</div>':'')+moments+b.msg.map((msg,j)=>cta('annals',b.ids[j],esc14(msg))).join('')+
+  (!edition18&&b.from!=null&&w.clans?highlights12(w,b.from):'')+link
 }
 function open11(i){
  let w=S.continent,dlg=$('annals11')

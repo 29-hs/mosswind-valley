@@ -284,7 +284,7 @@ function awayStory(start){
  let newLife=S.log.filter(e=>e.time>start&&/挚友|朋友|拌了嘴|和好|和解/.test(e.msg))
  let stories=[]
  for(let choices of [events.filter(e=>['战事','邦交','议事'].includes(e.tag)),events.filter(e=>e.tag==='神迹'),events.filter(e=>e.tag==='回声'),civil,events.filter(e=>e.tag==='世代'),events.filter(e=>['信仰','传说','神约'].includes(e.tag)),newLife,events.filter(e=>e.tag==='祈祷'),S.log.filter(e=>e.time>start)]){
-  let e=choices.find(e=>!stories.includes(e));if(e&&stories.length<6)stories.push(e)
+  let e=choices.find(e=>!stories.some(s=>s.msg===e.msg));if(e&&stories.length<6)stories.push(e)
  }
  let hours=Math.floor((S.time-start)/60)
  let intro='谷中已过 '+(hours>=24?Math.floor(hours/24)+' 天':'')+(hours%24?' '+(hours%24)+' 小时':'')+'。'
@@ -294,7 +294,7 @@ function awayStory(start){
  let w=S.continent
  let changes=w.changes.filter(c=>c.time>start),posts=w.highlights.filter(e=>e.time>start)
  let voyages=w.ocean.arrivals-(w.lastFleet??w.ocean.arrivals)
- w.returned='离开期间，'+intro+catchReport13(w,start)+ (changes.length?'有 '+changes.length+' 次城池易主。':'各国疆界未变。')+(voyages>0?voyages+' 艘货船靠港。':'')+(posts[0]?.msg||'')
+ w.returned='离开期间，'+intro+(changes.length?'有 '+changes.length+' 次城池易主。':'各国疆界未变。')+(voyages>0?voyages+' 艘货船靠港。':'')
  toast('第 '+day()+' 天 · '+(atlasMode?(posts[0]?.msg||'七海有了新的消息。')+' 查看史册':(stories[0]?.msg||'山谷安好')+'　查看神之笔记'))
 }
 function divineArt(t){
