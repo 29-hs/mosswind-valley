@@ -186,7 +186,7 @@ function serverPanel17(){
  if(location.origin!=='http://127.0.0.1:8790')return '<p>要让所有玩家下线后仍继续模拟，可在本机启动器的「存档」页开启独立托管。</p>'
  return '<h2>独立联机主机</h2><p>本机需保持开机和联网。关闭玩家页面后也会继续运行。主机占用一个旁观位，使用独立存档。开始新局时旧进度会另存。</p>'+
  select17('eraServer17',stages.map((s,i)=>[i,s]))+'<label>每个游戏日的现实秒数 <input id="speedServer17" type="number" min="10" max="86400" value="120"></label>'+
- ['start','resume','status','stop'].map((a,i)=>button17('server/'+a,['新建托管','续开托管','查看邀请','停止并存档'][i])).join('')+
+ ['start','resume','status','pause','continue','stop'].map((a,i)=>button17('server/'+a,['新建托管','续开托管','查看邀请','暂停并存档','继续推进','停止并存档'][i])).join('')+
  '<div id="stateServer17"></div>'
 }
 async function serverAction17(action){
@@ -201,6 +201,7 @@ async function serverAction17(action){
  if(info.url){
   const input=document.createElement('input')
   input.value=info.url;input.readOnly=true;input.style.width='96%';box.append(input);input.select()
-  note17((info.online?'运行中':'重连中')+' · 第 '+info.day+' 天 · '+info.users+' 位成员。复制上方链接邀请朋友。')
- }else note17('托管未运行。')
+  const mode=info.writeFailed?'存档失败，等待重试':!info.online?'重连中':info.paused?'已暂停':'运行中'
+  note17(mode+' · 第 '+info.day+' 天 · '+info.users+' 位在线访客'+(info.savedDay?' · 已存至第 '+info.savedDay+' 天':'')+'。')
+ }else note17(info.reason||'托管未运行。')
 }
