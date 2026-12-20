@@ -20,11 +20,29 @@ function open14(){
  if(!$('room14').open)$('room14').showModal()
  draw14()
 }
+function audience18(r){
+ return r.peers.some(p=>!p.host&&p.online)
+}
+function syncLabel18(r){
+ $('retry18').hidden=r.host
+ $('retry18').disabled=!r.online
+ let label=!r.online?'等待连接':r.host&&!audience18(r)?'仅房主在线，已暂停上传快照':r.transfer18||'等待世界快照'
+ $('sync18').textContent=label
+}
+function retrySync18(r){
+ if(r.host||!r.online)return
+ if(!r.peers.some(p=>p.host&&p.online))return tell14('请等待房主重新上线。')
+ if(Date.now()-(r.retry18||0)<5000)return tell14('同步请求已发送，请稍候。')
+ r.retry18=Date.now()
+ send14({type:'sync'})
+ tell14('已请求房主发送最新世界。')
+}
 function draw14(){
  let r=net14
  $('entry14').hidden=!!r
  $('inside14').hidden=!r
  if(!r){$('roomTitle14').textContent='七洲联机大厅';$('roomHud14').textContent='联机';return}
+ syncLabel18(r)
  let me=mySeat14(),host=r.peers.find(p=>p.host)
  $('roomTitle14').textContent=r.title+(r.active&&S.continent.dawn!=null?' · '+stages[S.continent.dawn]+'开局':'')+' · '+(r.online?(host&&!host.online?'房主离线':r.active?'已连接':'同步中'):'连接中')
  $('invite14').value=r.code.match(/.{5}/g).join('-')
@@ -78,7 +96,13 @@ function connect14(mode){
     if(!r.latest||net14!==r)return
     let buf=r.latest;r.latest=null
     await loadFrame14(buf,r)
-   }).catch(err=>{console.error(err);tell14('世界同步失败，正在重新请求。');send14({type:'sync'})})
+   }).catch(err=>{
+    if(net14!==r||r.host||r.leaving)return
+    console.error(err)
+    r.errors18=(r.errors18||0)+1
+    if(r.errors18<=2)retrySync18(r)
+    else tell14('未能载入世界，请检查游戏版本后点击重新同步。')
+   })
   }
  }
  ws.onclose=event=>{
@@ -182,14 +206,25 @@ function publish14(){
   if(net14!==r||r.leaving||!r.online)return void (r.scheduled=false)
   r.again=false
   try{
-   if(r.ws.bufferedAmount>900000){r.again=true;return}
+   if(audience18(r)&&r.ws.bufferedAmount>65536){
+    r.again=true
+    r.transfer18='正在上传，等待发送最新进度'
+    syncLabel18(r)
+    return
+   }
    const json=JSON.stringify({world:S,offers:r.offers})
    clearTimeout(r.batchTimer18);r.batchTimer18=null
    r.unsent18=0
    scheduleBackup18(json)
+   if(!audience18(r))return
+   const sentDay=day()
    const zip=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
    let head=new DataView(new ArrayBuffer(5));head.setUint8(0,14);head.setUint32(1,++r.rev)
-   if(r.online&&net14===r&&r.ws.readyState===1)r.ws.send(new Blob([head,zip]))
+   if(r.online&&net14===r&&r.ws.readyState===1&&audience18(r)){
+    r.ws.send(new Blob([head,zip]))
+    r.transfer18='已发送 · 第 '+sentDay+' 天 · '+Math.ceil(zip.byteLength/1024)+' KB'
+    syncLabel18(r)
+   }
   }catch(e){console.error(e);tell14('同步暂时失败。')}
   finally{r.scheduled=false;if(r.again&&net14===r){r.again=false;publish14()}}
  },160)
@@ -235,6 +270,8 @@ async function loadFrame14(buf,r){
  if(star9&&$('system9').open){star9=wStar17();if(star9){if(!star9.tribes[pick9])pick9=-1;drawStar9()}}
  if($('hub17').open&&[1,2,3,4,5].includes(page17))open17(page17,true)
  r.received=rev
+ r.errors18=0
+ r.transfer18='已接收 · 第 '+day()+' 天 · '+Math.ceil(buf.byteLength/1024)+' KB'
  send14({type:"standby",rev})
  let fresh=offers.find(o=>o.to===mine&&!r.offers.some(v=>v.id===o.id))
  r.offers=offers
@@ -294,6 +331,7 @@ function action14(key){
  if(a==='hide'){$('room14').close();return}
  if(a==='create'||a==='join')return enter14(a==='create')
  if(!r)return
+ if(a==='sync')return retrySync18(r)
  if(a==='desk'){$('room14').close();openGov13();return}
  if(a==='ready')send14({type:'ready',ready:!mySeat14()?.ready})
  if(a==='lock')send14({type:'lock',locked:!r.locked})
