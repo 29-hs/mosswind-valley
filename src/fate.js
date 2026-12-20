@@ -132,10 +132,10 @@ function fateDay(w){
   if(!island.pop&&day()-island.day>=3&&c.urban>500){island.pop=100;c.urban-=100;news7('开拓',c.name+'首批移民抵达新岛，建立港埠。',c)}
   if(island.pop){island.pop+=Math.ceil(island.pop*.008);island.pop=Math.min(6000,island.pop);nation(c.owner).gold+=round(island.pop/70)}
  }
- if(day()>=f.next){f.next=day()+28;queueMicrotask(()=>{if(w===S.continent&&S.created&&!genesis)stamp8(true)})}
+ if(day()>=f.next){f.next=day()+28;queueMicrotask(()=>{if(w===S.continent&&S.created&&!genesis&&!net14)stamp8(true)})}
 }
 
-// Snapshots are separate from the three regular save slots.
+// Snapshots are separate from the regular save slots.
 let archive8=[],db8,pending8=false
 async function store8(mode,fn){
  db8??=new Promise((ok,no)=>{
@@ -151,18 +151,22 @@ async function store8(mode,fn){
 }
 async function list8(){
  let f=S.continent.fate
- let ids=await store8('readonly',s=>s.getAllKeys())
+ const prefix=f.id+'|'
+ let ids=await store8('readonly',s=>s.getAllKeys(IDBKeyRange.bound(prefix,prefix+'\uffff')))
  if(f!==S.continent.fate)return
  archive8=ids.filter(id=>id.startsWith(f.id+'|')).sort().reverse().map(id=>{
-  let [,date,d,label,auto]=id.split('|')
-  return {id,d,label,auto,date}
+  let [,date,d,label,auto,,summary='']=id.split('|')
+  return {id,d,label:safeText(label,40),auto,date,summary:safeText(summary,120)}
  })
  if(view==='world'&&worldTab==='fork')refreshPage()
 }
 async function stamp8(auto=false,label=''){
  let f=S.continent.fate
  try{
-  let id=[f.id,Date.now(),day(),label||f.title,auto?1:0,crypto.randomUUID()].join('|')
+  const w=S.continent
+  const headline=territoryCount()+' 国 · '+fullNumber(peopleOf(w.cities))+' 人 · '+w.edges.filter(e=>e.war).length+' 场战争'
+  const title=safeText(label||f.title,40).replaceAll('|','·')
+  let id=[f.id,Date.now(),day(),title,auto?1:0,crypto.randomUUID(),headline].join('|')
   let data=JSON.stringify({...S,rate:0})
   await store8('readwrite',s=>s.put({id,data}))
   if(f!==S.continent.fate)return
@@ -172,6 +176,17 @@ async function stamp8(auto=false,label=''){
   if(!auto)toast('完整世界已保存 · 第 '+day()+' 天')
   return true
  }catch{toast('无法保存时间节点，请检查浏览器存储空间或导出存档');return false}
+}
+async function downloadMoment18(row){
+ if(!row)return
+ try{
+  const record=await store8('readonly',s=>s.get(row.id))
+  const copy=JSON.parse(record.data)
+  if(copy.continent.fate.id!==S.continent.fate.id)throw Error()
+  checkWorld(copy)
+  download17('苔风谷-第'+row.d+'天-'+row.label.replace(/[\\/:*?]/g,'-')+'.json',copy)
+  toast('已导出第 '+row.d+' 天的世界，当前时间线保持不变。')
+ }catch{toast('无法导出此节点，请重新打开时间线后再试。')}
 }
 async function fork8(row){
  if(!row||pending8||!confirm('保存当前世界，然后从第 '+row.d+' 天分出新时间线？'))return
@@ -193,9 +208,9 @@ async function fork8(row){
 function forkPanel8(w){
  let f=w.fate
  return `<div class="stateHero" style="--hue:#f8cc86"><strong>${f.title}</strong><br>第 ${day()} 天 · ${territoryCount()} 国 · ${fullNumber(peopleOf(w.cities))} 人</div>
- <p>${f.note}每 28 天自动留存一次，保留最近六个自动节点。手动节点与分岔前的世界单独保留。节点仅存在当前浏览器，导出文件只含当前世界。</p>
- ${cta('eight','stamp','＋ 留下此刻的完整世界',true)}${cta('world','epochs','播放疆域变迁 · '+w.changes.length+' 次易主')}
- <h3>平行时间线</h3>${archive8.map((r,i)=>`<div class="moment8"><b>${r.label} · 第 ${r.d} 天</b><small>${r.auto==='1'?'自动':'手动'} · ${new Date(+r.date).toLocaleString('zh-CN')}</small><div class="split">${cta('fork',i,'从此处分岔')}${cta('forget',i,'删除节点')}</div></div>`).join('')||'<p>留下一个节点，以后可以回到这一刻尝试另一种命运。</p>'}`
+ <p>${f.note}每 28 天自动留存一次，保留最近六个自动节点。手动节点与分岔前的世界单独保留。节点仅存在当前浏览器。可逐个导出 JSON，在空白世界导入后继续演化。</p>
+ ${cta('eight','stamp','＋ 留下此刻的完整世界',true)}${cta('eight','named','命名并保存节点')}${cta('world','epochs','播放疆域变迁 · '+w.changes.length+' 次易主')}
+ <h3>平行时间线</h3>${archive8.map((r,i)=>`<div class="moment8"><b>${r.label} · 第 ${r.d} 天</b><small>${r.auto==='1'?'自动':'手动'} · ${new Date(+r.date).toLocaleString('zh-CN')}</small>${r.summary?'<small>'+r.summary+'</small>':''}${cta('moment',i,'导出这个世界')}<div class="split">${cta('fork',i,'从此处分岔')}${cta('forget',i,'删除节点')}</div></div>`).join('')||'<p>留下一个节点，以后可以回到这一刻尝试另一种命运。</p>'}`
 }
 function house8(n,c){
  let h=n.house,e=c.eco
@@ -231,6 +246,12 @@ function eightAction(d){
  if(d.world==='fork'){archive8=[];list8().catch(()=>toast('此浏览器不支持本地节点，请导出存档'))}
  if(d.world==='epochs'||['earth','political','water','shipping','globe'].includes(d.world)||d.seven)brush8=-1
  if(['epochs','earth','political','water','shipping'].includes(d.world))lens8=d.world==='earth'?1:['shipping','water'].includes(d.world)?7:0
+ if(d.moment!=null){downloadMoment18(archive8[+d.moment]);return true}
+ if(d.eight==='named'){
+  const label=prompt('给这段历史起个名字（最多 24 字）',S.continent.fate.title)
+  if(label!=null)stamp8(false,safeText(label,24))
+  return true
+ }
  if(d.fork!=null){fork8(archive8[+d.fork]);return true}
  if(d.forget!=null){
   let row=archive8[+d.forget]

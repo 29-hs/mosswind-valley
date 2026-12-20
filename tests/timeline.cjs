@@ -1,0 +1,43 @@
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+const url=require('node:url').pathToFileURL(require('node:path').resolve('docs/index.html')).href
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome',headless:true})
+ try{
+  const p=await b.newPage()
+  p.setDefaultTimeout(12000)
+  p.on('dialog',d=>d.type()==='prompt'?d.accept('开国|第一天'):d.accept())
+  await p.goto(url)
+  await p.click('[data-ritual=quick]')
+  await p.evaluate(()=>{S.rate=0;worldTab='fork';openPanel('world')})
+  await p.click('[data-eight=named]')
+  await p.waitForFunction(()=>archive8.length===1)
+  assert.ok(await p.evaluate(()=>archive8[0].label==='开国·第一天'&&archive8[0].summary.includes('国')))
+  await p.evaluate(async()=>{
+   summaryMode=true
+   for(let i=0;i<1440*3;i++)tick()
+   summaryMode=false
+   for(let j=0;j<8;j++)await stamp8(true)
+   const id=[S.continent.fate.id,100,1,'旧节点',0,'legacy'].join('|')
+   await store8('readwrite',s=>s.put({id,data:JSON.stringify(S)}))
+   await list8()
+  })
+  assert.deepEqual(await p.evaluate(()=>[archive8.length,archive8.filter(x=>x.auto==='1').length]),[8,6])
+  const index=await p.evaluate(()=>archive8.findIndex(r=>r.label==='开国·第一天'))
+  const downloading=p.waitForEvent('download')
+  await p.click('[data-moment="'+index+'"]')
+  const file=await (await downloading).path()
+  assert.equal(await p.evaluate(()=>day()),4)
+  await p.click('[data-fork="'+index+'"]')
+  await p.waitForFunction(()=>day()===1&&!pending8)
+  assert.ok(await p.evaluate(()=>S.continent.fate.note.includes('开国·第一天')))
+  const q=await b.newPage()
+  await q.goto(url)
+  const chooser=q.waitForEvent('filechooser')
+  await q.click('[data-ritual=import]')
+  await (await chooser).setFiles(file)
+  await q.waitForFunction(()=>!genesis,null,{timeout:7000})
+  assert.equal(await q.evaluate(()=>day()),1)
+  console.log('Named timeline, legacy metadata, snapshot retention, branch and file restore passed')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
