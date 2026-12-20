@@ -128,7 +128,7 @@ function plan(p){
   if(p.town===2)score.farm+=5
   if(p.wish in score)score[p.wish]+=11
   if(p.task in score)score[p.task]-=14
-  if(p.idea17){if(Object.hasOwn(score,p.idea17))score[p.idea17]+=65;delete p.idea17}
+  if(p.idea17){if(p.hunger>=24&&p.energy>=16&&Object.hasOwn(score,p.idea17))score[p.idea17]+=65;delete p.idea17}
   if(p.hunger<24)score.eat=100
   if(p.energy<16)score.rest=110
   let high=-Infinity
@@ -160,6 +160,7 @@ function plan(p){
   const free=places.filter(([x,y])=>!S.people.some(o=>(o.x-x)**2+(o.y-y)**2<196))
   dest=choose(free.length?free:places)
  }
+ if(!night&&p.plans18)decidePlan18(p,task)
  p.task=task;p.path=route(p,...dest);p.left=30+Math.floor(random()*38)
  if(partner)partner.left=Math.max(partner.left,Math.ceil(p.path.length*2.5)+10)
 }
@@ -211,7 +212,7 @@ function complete(p){
  if(a==='eat'){let k=Math.min(2,village.food);p.hunger=Math.min(100,p.hunger+(k?40*k:35));village.food-=k;if(!k)msg='在林间找了些野果充饥'}
  if(a==='build'&&p.goal===village.level){
   const [name,,,w,l]=projects[village.level]
-  if(village.wood<w||village.lore<l)return
+  if(village.wood<w||village.lore<l){finishPlan18(p,a,'材料或知识不足，未能开工');return}
   village.work++;msg='为'+name+'出了份力';kind='village'
   if(village.work>=3+village.level){
    village.level++;village.work=0;village.wood-=w
@@ -222,6 +223,7 @@ function complete(p){
    msg=''
   }
  }
+ if(p.plans18)finishPlan18(p,a,msg||(a==='chat'?'结束了交谈':a==='build'?'工程已完工':''))
  divineResult(p,a)
  let vow=p.mem.find(m=>m.promised===a&&!m.kept&&S.time-m.time<1000)
  if(vow){vow.kept=true;p.joy+=5;memory(p,'想起了和'+(vow.former||names[vow.withId])+'的约定，今天特地去'+verb[a]+'。')}

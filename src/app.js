@@ -280,6 +280,7 @@ function panelContent(){
 
 function setHTML(el,data){if(el._html!==data){el.innerHTML=data;el._html=data}}
 function updateUI(){
+ if($('hub17').open&&page17===0)planPanel18()
  legend8()
  regionHUD();realmHUD()
  dashboard()

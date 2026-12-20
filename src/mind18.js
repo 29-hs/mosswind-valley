@@ -22,7 +22,48 @@ function showLocal18(message){
  const line=$('localState18')
  if(line)line.textContent=message
 }
+function addPlan18(p,task,autonomous){
+ const plans=p.plans18??=[]
+ const previous=plans.find(v=>v.stage==='waiting')
+ if(previous){previous.stage='changed';previous.end=S.time}
+ plans.unshift({at:S.time,task,autonomous,stage:'waiting'})
+ if(plans.length>5){
+  const index=plans.findLastIndex(v=>v.stage!=='acting')
+  plans.splice(index,1)
+ }
+ p.idea17=task
+}
+function decidePlan18(p,actual){
+ const plan=p.plans18?.find(v=>v.stage==='waiting')
+ if(!plan)return
+ plan.actual=actual
+ if(actual===plan.task)plan.stage='acting'
+ else{plan.stage='other';plan.end=S.time}
+}
+function finishPlan18(p,actual,result){
+ const plan=p.plans18?.find(v=>v.stage==='acting')
+ if(!plan)return
+ plan.end=S.time
+ plan.actual=actual
+ plan.result=safeText(result,64)
+ plan.stage=plan.task===actual?'finished':'other'
+}
+function planText18(plan){
+ const actual=verb[plan.actual]
+ const stage=plan.stage==='waiting'?'等下一次白天决定':plan.stage==='changed'?'又有了新打算':
+  plan.stage==='acting'?'正在行动':plan.stage==='other'?(['eat','rest'].includes(plan.actual)?'先去':'改去')+actual:
+  plan.result||'已结束'
+ return '第 '+day(plan.at)+' 天 · '+(plan.autonomous?'自主思考':'交谈后')+'想去'+verb[plan.task]+'。'+(plan.end!=null&&day(plan.end)!==day(plan.at)?'第 '+day(plan.end)+' 天，':'')+stage
+}
+function planPanel18(){
+ const box=$('plans18')
+ if(!box)return
+ const p=S.people[value17('talkWho17')],plans=p?.plans18||[]
+ box.parentElement.hidden=!plans.length
+ setHTML(box,plans.map(v=>'<li>'+esc14(planText18(v))+'</li>').join(''))
+}
 function recall18(){
+ planPanel18()
  const box=$('recall18')
  if(!box)return
  const p=S.people[value17('talkWho17')]
@@ -203,7 +244,7 @@ async function ask17(ai,person=null){
    }
   }
   reply||='我想'+wishes[p.wish]+'。等忙完手里的事，就去'+(verb[task]||'散步')+'吧。'
-  p.idea17=task;memory(p,(person?'我的打算：':'与旅人交谈：')+reply)
+  addPlan18(p,task,!!person);memory(p,(person?'我的打算：':'与旅人交谈：')+reply)
   if(!person){remember18(p,reply);recall18();preview18()}
   if(ans)ans.textContent=names[p.id]+' · '+reply+'　〔'+source+'〕'
   save()

@@ -382,6 +382,10 @@ function mediate(a,b){
 function checkWorld(data){
  if(![0,1,3,10,50].includes(data.rate)||!Number.isSafeInteger(data.time)||data.time<0||!projects[data.level]&&data.level!==6||!Array.isArray(data.log)||!Array.isArray(data.records)||!Array.isArray(data.people)||data.people.length<8||data.people.length>36)throw Error()
  for(let [i,p] of data.people.entries())if(p.id!==i||!Array.isArray(p.path)||!Array.isArray(p.mem)||!p.mem.every(m=>typeof m?.msg==='string')||!p.encounters||!p.skills||!p.friends||!Object.hasOwn(verb,p.task)||![p.x,p.y,p.left,p.energy,p.hunger,p.social].every(Number.isFinite))throw Error()
+ for(const p of data.people)if(p.plans18!=null&&(!Array.isArray(p.plans18)||p.plans18.length>5||!p.plans18.every(v=>
+  Number.isSafeInteger(v.at)&&Object.hasOwn(verb,v.task)&&['waiting','changed','acting','other','finished'].includes(v.stage)&&
+  (v.actual==null||Object.hasOwn(verb,v.actual))&&(v.end==null||Number.isSafeInteger(v.end))&&
+  (v.result==null||typeof v.result==='string'&&v.result.length<=64))))throw Error()
  if(data.continent)checkSeas(data.continent)
  if(data.album){
  if(!Array.isArray(data.towns)||data.towns.length!==2||data.people.some(p=>!data.album[p.uid]||!jobs[p.role]||![0,1,2].includes(p.town)))throw Error()

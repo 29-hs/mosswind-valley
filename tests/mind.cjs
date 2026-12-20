@@ -58,12 +58,37 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
   assert.match(await p.textContent('#localState18'),/输入 407 .*输出 35/)
   assert.match(await p.evaluate(()=>tokenStats18({prompt_eval_count:935,eval_count:30})),/接近上下文上限/)
   assert.equal(await p.locator('#recall18 li').count(),5)
+  await p.evaluate(()=>updateUI())
+  assert.equal(await p.locator('#plans18 li').count(),5)
+  assert.match(await p.textContent('#plans18'),/又有了新打算/)
   assert.ok(await p.evaluate(()=>nextThought17-Date.now()>280000))
   await p.reload()
   await p.waitForFunction(()=>S?.turn18===3)
   assert.equal(await p.evaluate(()=>S.people[1].moments18.length),5)
   assert.equal(await p.evaluate(()=>parseReply18('{"reply":"今天去钓鱼。别的话。","task":"fish"}').reply),'今天去钓鱼。')
   assert.ok(await p.evaluate(()=>{try{parseReply18('明天一起去钓鱼吗？ fish','明天一起去钓鱼吗');return false}catch{return true}}))
+  const follow=await p.evaluate(()=>{
+   S.rate=0;open17(0)
+   const p=S.people[0]
+   p.energy=p.hunger=p.social=100
+   p.task='walk';p.trait=2;p.wish='farm'
+   S.time=700
+   plan(p)
+   const before=p.plans18[0].stage
+   complete(p)
+   updateUI()
+   const result=$('plans18').textContent
+   addPlan18(p,'fish',false)
+   p.energy=100;p.hunger=0;p.social=100
+   plan(p);updateUI()
+   checkWorld(S)
+   return [before,result,p.plans18[0].stage,$('plans18').textContent]
+  })
+  assert.equal(follow[0],'acting')
+  assert.match(follow[1],/收获了 .*份蔬菜/)
+  assert.equal(follow[2],'other')
+  assert.match(follow[3],/先去吃点东西/)
+  console.log('Resident action results, urgent needs and retained plan history passed')
   const recall=await p.evaluate(async()=>{
    S.rate=0;open17(0)
    const who=S.people[0],friend=S.people[4],old=names[4]
