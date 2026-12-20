@@ -814,3 +814,5 @@ background:linear-gradient(#254454,#142e3e);color:#ffedc5;border:2px solid #1727
 
 #content .filters{flex-wrap:wrap}
 #content .dream18{border-left:2px solid #aa8d66;padding-left:13px;margin-left:5px}
+
+#conflict18{position:fixed;z-index:1200;left:50%;top:16%;transform:translateX(-50%);width:max-content;max-width:90vw;white-space:normal;background:#642f20;color:#fff4dc;border:1px solid #ffca76;border-radius:12px;padding:10px 16px;pointer-events:auto}

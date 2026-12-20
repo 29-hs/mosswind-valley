@@ -54,6 +54,50 @@ function freeSlot18(){
 }
 const vaultFlag12='mosswind-v12-large',vaultRows12=new Map(),vaultLegacy13=new Map()
 let database18=null,vaultDB12,vaultMode12=false,vaultActive12=0,vaultBlocked12=false,writes12=0
+// Compare against the version this tab actually loaded, not its pending writes.
+const localBase18=new Map(),dbBase18=new Map(),conflicts18=new Set()
+const revisions18=new Map(),queued18=new Map()
+// Page teardown may stop IndexedDB callbacks. Commit a separate last frame,
+// then recover it only if the on-disk version belongs to this writer's chain.
+function closeSlot18(){
+ if(net14||genesis||!database18||vaultBlocked12||conflicts18.has(slot)||localChanged18(slot)||!S?.created)return
+ const versions=[revisions18.get(slot)||'empty',...(queued18.get(slot)||[]),crypto.randomUUID()]
+ const tx=database18.transaction('worlds','readwrite')
+ tx.objectStore('worlds').put({id:[140+slot,versions[0]],versions,raw:JSON.stringify({...S,last:Date.now(),rate:film?film.prev:S.rate})})
+ tx.commit?.()
+}
+function restoreFinal18(store,rows){
+ for(const last of rows.filter(t=>Array.isArray(t.id)&&t.id[0]>140&&t.id[0]<=149)){
+  const id=last.id[0]-10,prior=rows.find(t=>t.id===id)
+  store.delete(last.id)
+  const base=prior?(prior.rev||'legacy'):'empty'
+  if(!Array.isArray(last.versions)||!last.versions.includes(base)||prior?.raw===last.raw)continue
+  try{parseSlot18(last.raw)}catch{continue}
+  const row={id,raw:last.raw,rev:last.versions.at(-1)}
+  store.put(row)
+  if(prior)Object.assign(prior,row)
+  else rows.push(row)
+  if(!rows.some(t=>t.id===130)){
+   const active={id:130,active:id-130}
+   rows.push(active);store.put(active)
+  }
+ }
+}
+function captureSlot18(id){
+ try{localBase18.set(id,localStorage.getItem(storageKey(id)))}catch{}
+}
+function conflict18(id){
+ conflicts18.add(id)
+ if(slot!==id||net14)return
+ saved=false
+ $('conflict18').hidden=false
+ $('conflict18').textContent='槽位 '+id+' 在别处已更新，本页已停止保存。点击导出本页进度'
+}
+function localChanged18(id){
+ if(dbBase18.has(id)||!localBase18.has(id))return false
+ try{return localStorage.getItem(storageKey(id))!==localBase18.get(id)}
+ catch{return false}
+}
 function vaultOpen12(){
  return vaultDB12??=new Promise((ok,no)=>{
   let req=indexedDB.open('mosswind-saves-12',1)
@@ -70,7 +114,11 @@ function vaultBoot12(start){
  }catch{expected=true}
  // The browser may have refused the localStorage flag after a successful database write.
  vaultOpen12().then(db=>new Promise((ok,no)=>{
-  let tx=db.transaction('worlds'),req=tx.objectStore('worlds').getAll(IDBKeyRange.upperBound(130+slots18.length))
+  const tx=db.transaction('worlds','readwrite'),store=tx.objectStore('worlds'),req=store.getAll(IDBKeyRange.upperBound(139))
+  const closing=store.getAll(IDBKeyRange.bound([141],[150]))
+  closing.onsuccess=()=>{
+   if(closing.result.length){req.result.push(...closing.result);restoreFinal18(store,req.result)}
+  }
   tx.oncomplete=()=>{database18=db;ok(req.result)}
   tx.onabort=()=>no(tx.error)
  })).then(rows=>{
@@ -78,7 +126,7 @@ function vaultBoot12(start){
   vaultMode12=true
   // IDs 0–3 belong to 12.0. Preserve them as read-only fallbacks.
   for(let t of rows)if(t.id===0)vaultActive12=t.active;else if(t.id<=3)vaultLegacy13.set(t.id,t.raw)
-  for(let t of rows)if(t.id===130)vaultActive12=t.active;else if(t.id>130&&t.id<=130+slots18.length){vaultRows12.set(t.id-130,t.raw);committed18.add(t.id-130)}
+  for(let t of rows)if(t.id===130)vaultActive12=t.active;else if(typeof t.id==='number'&&t.id>130&&t.id<=130+slots18.length){vaultRows12.set(t.id-130,t.raw);dbBase18.set(t.id-130,t.raw);revisions18.set(t.id-130,t.rev||'legacy');committed18.add(t.id-130)}
  },()=>{vaultBlocked12=expected}).then(()=>{
   start()
   if(vaultBlocked12)toast('无法打开扩展存储，自动保存已暂停。请先导出当前存档。')
@@ -90,7 +138,10 @@ function failSave12(){
 }
 function localWrite18(id,raw){
  try{
-  localStorage.setItem(storageKey(id),packWorld(raw))
+  const packed=packWorld(raw)
+  if(localChanged18(id)){conflict18(id);return true}
+  localStorage.setItem(storageKey(id),packed)
+  localBase18.set(id,packed)
   localStorage.setItem(key+'-active',id)
   saved=true
   return true
@@ -99,9 +150,13 @@ function localWrite18(id,raw){
 const committed18=new Set()
 function writeVault12(db,id,raw){
  let tx
+ const rev=crypto.randomUUID()
+ if(!queued18.has(id))queued18.set(id,new Set())
+ const queue=queued18.get(id);queue.add(rev)
  const failed=()=>{
+  queue.delete(rev)
   writes12--
-  if(vaultRows12.get(id)!==raw)return
+  if(conflicts18.has(id)||vaultRows12.get(id)!==raw)return
   // A failed first migration can still use the synchronous slot. Never mask a
   // previously committed database row with an older browser-storage copy.
   if(!committed18.has(id)&&localWrite18(id,raw))return
@@ -109,10 +164,20 @@ function writeVault12(db,id,raw){
  }
  try{
   tx=db.transaction('worlds','readwrite')
-  tx.oncomplete=()=>{writes12--;committed18.add(id);saved=true}
+  tx.oncomplete=()=>{
+   queue.delete(rev);revisions18.set(id,rev)
+   writes12--;dbBase18.set(id,raw);committed18.add(id)
+   if(slot===id&&!conflicts18.has(id))saved=true
+  }
   tx.onabort=failed
   const store=tx.objectStore('worlds')
-  store.put({id:id+130,raw})
+  const prior=store.get(id+130)
+  prior.onsuccess=()=>{
+   if(conflicts18.has(id)||prior.result?.raw!==dbBase18.get(id)||localChanged18(id)){
+    tx.abort();conflict18(id);return
+   }
+  }
+  store.put({id:id+130,raw,rev})
   store.put({id:130,active:id})
  }catch{
   if(tx){try{tx.abort()}catch{}}
@@ -120,7 +185,12 @@ function writeVault12(db,id,raw){
  }
 }
 function writeGame12(id,raw){
+ if(conflicts18.has(id))return conflict18(id)
+ $('conflict18').hidden=true
  if(vaultBlocked12){saved=false;return}
+ if(localChanged18(id))return conflict18(id)
+ // Another tab may have promoted the slot since this page opened.
+ try{if(localStorage.getItem(vaultFlag12)==='1')vaultMode12=true}catch{}
  // Large saves avoid synchronous LZW compression on the animation thread.
  if(!vaultMode12&&(!database18||raw.length<900000)&&localWrite18(id,raw))return
  if(!database18){failSave12();return}

@@ -67,15 +67,23 @@ function line14(s){
  if(!$('room14').open){r.unread=true;tell14(s)}
  draw14()
 }
-function enter14(create){
+async function enter14(create){
  if(net14)return
  let name=$('nick14').value.trim(),code=create?code14():$('code14').value.trim().split('#join=').at(-1).replace(/[\s-]/g,'').toUpperCase()
  if(!/^[\p{L}\p{N}_·-]{1,12}$/u.test(name))return tell14('请填写 1 至 12 字昵称，限文字、数字或短横线。')
  if(!/^[A-HJ-NP-Z2-9]{20}$/.test(code))return tell14('请粘贴完整邀请码或邀请链接。')
+ const restore=create?resume17:null
  let title='苔风谷'
  cancel18();auto17=null
- if(!genesis)save()
- net14={tribe:$('hostEra15Tribe').checked,restore:create?resume17:null,startEra:+$("hostEra15").value,code,name,title,token:token14(),host:create,id:'',seq:0,serial:0,rev:0,received:0,peers:[],offers:[],chat:[],attempt:0,chain:Promise.resolve(),controlled:[],enter:null}
+ if(!genesis){
+  save()
+  const prior=S
+  for(let i=0;writes12&&i<100;i++)await new Promise(resolve=>setTimeout(resolve,20))
+  if(net14||prior!==S||!$('room14').open)return
+  if(conflicts18.has(slot))return tell14('另一个页面已更新此世界。请返回单机导出本页进度并刷新，再进入联机。')
+  if(writes12)return tell14('正在保存单机进度，请稍后重试。')
+ }
+ net14={tribe:$('hostEra15Tribe').checked,restore,startEra:+$("hostEra15").value,code,name,title,token:token14(),host:create,id:'',seq:0,serial:0,rev:0,received:0,peers:[],offers:[],chat:[],attempt:0,chain:Promise.resolve(),controlled:[],enter:null}
  draw14();connect14(create?'create':'join')
 }
 function connect14(mode){

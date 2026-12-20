@@ -13,6 +13,7 @@ function slotLabel(i){
  try{const s=parseSlot18(readSlot(i));return s?`${safeText(s.title||'苔风谷',10)} · 第 ${day(s.time)} 天`:'空白世界'}catch{return '无法读取'}
 }
 function beginWorld(i){
+ if(i!==slot||!localBase18.has(i))captureSlot18(i)
  creating=i;genesis=true;ritual={era:0,tone:0,title:'苔风谷',seed:Math.floor(Math.random()*90000000)+10000000,souls:talents.slice(0,8).map((wish,trait)=>({wish,trait}))}
  showRitual(false)
  if(!$('birth').open)$('birth').showModal()
@@ -99,8 +100,12 @@ function slotUI(){
 }
 function switchSlot(i){
  if(!slots18.includes(i)||net14)return
+ if(i===slot)return
+ if(conflicts18.has(i))return toast('此槽位已在别处更新，请导出本页进度后刷新。')
+ if(conflicts18.has(slot)&&!confirm('此页进度尚未保存。确定放弃本页进度并切换世界？'))return
  const previous=S,oldSlot=slot
  try{
+  captureSlot18(i)
   const data=parseSlot18(readSlot(i))
   save()
   if(!data)return beginWorld(i)
