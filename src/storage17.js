@@ -25,7 +25,9 @@ async function backup17(raw){
  }
 }
 function flushBackup18(){
- if(pending18)backup17(pending18)
+ const r=net14
+ if(r?.active&&r.host&&!r.leaving&&(r.unsent18||r.scheduled))return backup17(JSON.stringify({world:S,offers:r.offers}))
+ if(pending18)return backup17(pending18)
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushBackup18()})
 window.addEventListener('pagehide',flushBackup18)

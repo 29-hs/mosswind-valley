@@ -199,35 +199,47 @@ function refresh14(){
 }
 function publish14(){
  const r=net14
- if(!r?.host||!r.online)return
- if(r.scheduled){r.again=true;return}
+ if(!r?.host||r.leaving||r.scheduled)return
  r.scheduled=true
- setTimeout(async()=>{
-  if(net14!==r||r.leaving||!r.online)return void (r.scheduled=false)
-  r.again=false
-  try{
-   if(audience18(r)&&r.ws.bufferedAmount>65536){
-    r.again=true
-    r.transfer18='正在上传，等待发送最新进度'
-    syncLabel18(r)
-    return
-   }
-   const json=JSON.stringify({world:S,offers:r.offers})
-   clearTimeout(r.batchTimer18);r.batchTimer18=null
-   r.unsent18=0
-   scheduleBackup18(json)
-   if(!audience18(r))return
-   const sentDay=day()
-   const zip=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
-   let head=new DataView(new ArrayBuffer(5));head.setUint8(0,14);head.setUint32(1,++r.rev)
-   if(r.online&&net14===r&&r.ws.readyState===1&&audience18(r)){
-    r.ws.send(new Blob([head,zip]))
-    r.transfer18='已发送 · 第 '+sentDay+' 天 · '+Math.ceil(zip.byteLength/1024)+' KB'
-    syncLabel18(r)
-   }
-  }catch(e){console.error(e);tell14('同步暂时失败。')}
-  finally{r.scheduled=false;if(r.again&&net14===r){r.again=false;publish14()}}
+ setTimeout(()=>{
+  r.scheduled=false
+  if(net14!==r||r.leaving||!r.host)return
+  clearTimeout(r.batchTimer18);r.batchTimer18=null
+  r.unsent18=0
+  const json=JSON.stringify({world:S,offers:r.offers})
+  scheduleBackup18(json)
+  // Never let network congestion delay a checkpoint. Only the newest unsent
+  // snapshot is useful, because each frame contains the complete world.
+  r.frame18=r.online&&audience18(r)?{json,sentDay:day()}:null
+  flushFrame18(r)
  },160)
+}
+async function flushFrame18(r){
+ if(!r.frame18||r.sending18||r.drain18)return
+ if(net14!==r||r.leaving||!r.host||!r.online||!audience18(r)){
+  r.frame18=null
+  return
+ }
+ const ws=r.ws
+ if(ws.bufferedAmount>65536){
+  r.transfer18='正在上传，等待发送最新进度'
+  syncLabel18(r)
+  r.drain18=setTimeout(()=>{r.drain18=null;flushFrame18(r)},750)
+  return
+ }
+ const {json,sentDay}=r.frame18
+ r.frame18=null;r.sending18=true
+ try{
+  const zip=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
+  if(net14!==r||r.leaving||r.ws!==ws||!r.online||ws.readyState!==1||!r.host||!audience18(r))return
+  const head=new DataView(new ArrayBuffer(5))
+  head.setUint8(0,14);head.setUint32(1,++r.rev)
+  ws.send(new Blob([head,zip]))
+  r.transfer18='已发送 · 第 '+sentDay+' 天 · '+Math.ceil(zip.byteLength/1024)+' KB'
+  syncLabel18(r)
+ }catch(e){
+  if(net14===r&&!r.leaving){console.error(e);tell14('同步暂时失败。')}
+ }finally{r.sending18=false;flushFrame18(r)}
 }
 async function unpackSnapshot18(bytes,limit){
  let stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),reader=stream.getReader(),parts=[],size=0
@@ -311,6 +323,7 @@ function advance14(days){
 async function leave14(message){
  let r=net14;if(!r||r.leaving)return
  r.leaving=true
+ clearTimeout(r.drain18);clearTimeout(r.batchTimer18);r.frame18=null
  clearInterval(r.timer);clearInterval(r.beat)
  const finalSave=r.active&&r.host?backup17(JSON.stringify({world:S,offers:r.offers})):null
  if(!message)send14({type:r.host?'close':'bye'})
