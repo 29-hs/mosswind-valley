@@ -34,6 +34,11 @@ function renderDesk13(reset=false){
  h.wasEarly=early15(n)
  dlg.classList.toggle('choosing13',h.menu)
  if(h.menu){
+  // Keep the active search input in place so incoming frames do not interrupt IME composition.
+  if(!reset&&net14&&$('filter13')===document.activeElement){
+   countries13();$('countryList13').scrollTop=y
+   return
+  }
   dlg.innerHTML=picker13()
   let field=$('filter13')
   field.value=h.query

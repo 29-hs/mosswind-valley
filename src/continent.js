@@ -20,9 +20,38 @@ const ctNames=['北境','剑湾','松原','青崖','银谷','风丘','白塔','�
 const countryName=i=>dynasties[i][0],nation=i=>S.continent.states[i],province=i=>S.continent.cities[i]
 const fullNumber=v=>round(v).toLocaleString('zh-CN')
 const ppl=c=>c.urban+c.hamlets.reduce((s,v)=>s+v.n,0)
-const landsOf=t=>S.continent.cities.filter(c=>c.owner===t)
+// Keep source order and return copies: callers sort and filter their own selections.
+// A received multiplayer frame replaces the arrays even when the revision is unchanged.
+const byOwner18=new WeakMap(),byNation18=new WeakMap()
+function landsOf(t){
+ const {cities,revision}=S.continent
+ let index=byOwner18.get(cities)
+ if(!index||index.revision!==revision||index.count!==cities.length){
+  index={revision,count:cities.length,groups:new Map()}
+  for(const city of cities){
+   if(!index.groups.has(city.owner))index.groups.set(city.owner,[])
+   index.groups.get(city.owner).push(city)
+  }
+  byOwner18.set(cities,index)
+ }
+ return index.groups.get(t)?.slice()||[]
+}
 const inhabitants=t=>landsOf(t).reduce((s,c)=>s+ppl(c),0)
-const relationsFor=t=>S.continent.edges.filter(e=>e.a===t||e.b===t)
+function relationsFor(t){
+ const {edges}=S.continent
+ let index=byNation18.get(edges)
+ if(!index||index.count!==edges.length){
+  index={count:edges.length,groups:new Map()}
+  for(const edge of edges){
+   for(const id of [edge.a,edge.b]){
+    if(!index.groups.has(id))index.groups.set(id,[])
+    index.groups.get(id).push(edge)
+   }
+  }
+  byNation18.set(edges,index)
+ }
+ return index.groups.get(t)?.slice()||[]
+}
 const pairOf=(a,b)=>S.continent.edges.find(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a))
 const seat=i=>province(nation(i).capital<0?nation(i).birthright:nation(i).capital)
 function worldRandom(){

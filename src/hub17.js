@@ -6,6 +6,10 @@ const value17=id=>Number($(id).value)
 function open17(page,keep=false){
  if(request18?.ans)cancel18()
  const dlg=$('hub17')
+ const preserve=keep&&dlg.open&&page===page17
+ const trading=preserve&&page===1
+ const selections=trading?[...$('paper17').querySelectorAll('select')].map(el=>[el.id,el.value,el===document.activeElement]):[]
+ const sideways=trading?$('paper17').querySelector('.wrap17')?.scrollLeft:0
  const top=keep?$('paper17').scrollTop:0
  if(!dlg.open)dlg.showModal()
  page17=page
@@ -15,8 +19,19 @@ function open17(page,keep=false){
  $('tabs17').innerHTML=tabs17.map((v,i)=>button17('page/'+i,v,!on&&i!==7)).join('')
  $('tabs17').children[page17].classList.add('at17')
  $('label17').textContent=n?countryName(n.id)+' · '+stages[n.culture]+' · '+fullNumber(n.gold)+' 金':on?'第 '+day()+' 天 · '+S.title:'苔风谷 · 档案'
- $('note17').textContent=''
+ if(!preserve)$('note17').textContent=''
  $('paper17').innerHTML=page17===7?storagePage17():page17===0?residents17(w):page17===4?galaxy17(w,n):page17===5?awards17(w):page17===6?mods17(w):!n?'<h2>先选择一个国家</h2><p>执政后可管理生产线、制定军备计划、发起公投。</p>'+button17('go','选择国家'):page17===1?industry17(n):page17===2?politics17(n):army17(n)
+ for(const [id,value,focused] of selections){
+  const el=$(id)
+  if(!el||![...el.options].some(o=>o.value===value)){
+   note17('可选城市或贸易伙伴已变化，请重新核对。')
+   continue
+  }
+  el.value=value
+  if(focused)el.focus({preventScroll:true})
+ }
+ const table=$('paper17').querySelector('.wrap17')
+ if(table&&sideways)table.scrollLeft=sideways
  $('paper17').scrollTop=top
 }
 function table17(cols,rows){

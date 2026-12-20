@@ -48,39 +48,54 @@ function status(p){
 }
 function home(p){return townHome(p)}
 // Pathfinding on a sparse grid. Banks are only connected at bridges.
-const nav=new Map(),step=5
-function passable(x,y){
- const key=x*1000+y
- if(nav.has(key))return nav.get(key)
- if(Math.abs(x)>480)return outerPassable(x,y)
- const ok=Math.abs(x)<=295&&Math.abs(y)<=211&&
+const step=5,paths18=new Map()
+// A five-unit grid covers the three villages, including the lake margins.
+const nav18=new Int8Array(481*101),visited18=new Uint32Array(nav18.length)
+let search18=0
+function cell18(x,y){
+ return Math.abs(x)<=1200&&Math.abs(y)<=250?(x/step+240)*101+y/step+50:-1
+}
+function passable(x,y,id=cell18(x,y)){
+ if(id<0)return false
+ if(nav18[id])return nav18[id]===1
+ const ok=Math.abs(x)>480?outerPassable(x,y):Math.abs(x)<=295&&Math.abs(y)<=211&&
  (Math.abs(x-river(y))>widthAt(y)+3||bridges.some(b=>Math.abs(b-y)<=6))&&
  !houses.some(([a,b])=>Math.abs(x-a)<26&&y>b-37&&y<b+4)&&
  !scenery.some(o=>Math.abs(x-o.x)<8&&y>o.y-15&&y<o.y+2)
- nav.set(key,ok);return ok
+ nav18[id]=ok?1:-1;return ok
 }
 function route(p,x,y){
  const X=round(x/step)*step,Y=round(y/step)*step
- let start={x:round(p.x/step)*step,y:round(p.y/step)*step,d:0,f:0},queue=[start],seen=new Set(),best=start,dist=Infinity
- while(queue.length&&seen.size<1600){
+ let start={x:round(p.x/step)*step,y:round(p.y/step)*step,d:0,f:0},queue=[start],seen=0,best=start,dist=Infinity
+ // Village obstacles are static. Each traveller consumes their own stack with pop().
+ const cacheKey=[start.x,start.y,X,Y].join(',')
+ const cached=paths18.get(cacheKey)
+ if(cached)return cached.slice()
+ if(++search18>0xffffffff){visited18.fill(0);search18=1}
+ while(queue.length&&seen<1600){
   let i=0
   for(let j=1;j<queue.length;j++)if(queue[j].f<queue[i].f)i=j
   let q=queue[i];queue[i]=queue[queue.length-1];queue.pop()
-  let key=q.x*1000+q.y
-  if(seen.has(key))continue
-  seen.add(key)
+  let key=cell18(q.x,q.y)
+  if(visited18[key]===search18)continue
+  visited18[key]=search18;seen++
   let h=Math.hypot(q.x-X,q.y-Y)
   if(h<dist){best=q;dist=h}
   if(h===0||h<=5&&!passable(X,Y))break
   for(let a of [-5,0,5])for(let b of [-5,0,5]){
    let u=q.x+a,v=q.y+b
-   if(seen.has(u*1000+v)||!passable(u,v))continue
+   const id=cell18(u,v)
+   if(visited18[id]===search18||!passable(u,v,id))continue
    let d=q.d+(a*b?7:5)
    queue.push({x:u,y:v,d,f:d+1.25*Math.hypot(u-X,v-Y),prev:q})
   }
  }
  let path=[]
  while(best.prev){path.push([best.x,best.y]);best=best.prev}
+ if(path.length<=100){
+  if(paths18.size>=1536)paths18.delete(paths18.keys().next().value)
+  paths18.set(cacheKey,path.slice())
+ }
  return path
 }
 function plan(p){
@@ -142,7 +157,7 @@ function plan(p){
   if(task==='learn'&&village.level>=3&&random()<.65)places=[[-200,-73]]
   if(task==='market'&&village.level>=5&&random()<.5)places=[[226,74]]
   if(p.town)places=villageSpots[task].map(([x,y])=>[x+centers[p.town],y])
-  const free=places.filter(([x,y])=>!S.people.some(o=>Math.hypot(o.x-x,o.y-y)<14))
+  const free=places.filter(([x,y])=>!S.people.some(o=>(o.x-x)**2+(o.y-y)**2<196))
   dest=choose(free.length?free:places)
  }
  p.task=task;p.path=route(p,...dest);p.left=30+Math.floor(random()*38)

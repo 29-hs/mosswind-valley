@@ -1306,7 +1306,7 @@ background:linear-gradient(#254454,#142e3e);color:#ffedc5;border:2px solid #1727
 npm test
 npm run build
 node scripts/local.mjs
-</pre><p>打开 <a href="http://127.0.0.1:8787/" rel="noopener noreferrer" target="_blank">本机游戏</a>，用两个独立窗口联调。重新构建后重启本机服务。修改 README.md 后重新构建，说明会一起嵌入游戏。</p><p>GitHub Pages 发布 docs 目录。Cloudflare Worker 通过 WebSocket 转发指令、聊天和压缩世界快照。Durable Object 暂存房间和席位信息，普通房间不持久保存世界或聊天。只有用户主动上传的云存档及可选经济托管数据另行保存。</p><p>自行部署时在 wrangler.jsonc 中配置 PAGE_ORIGIN，运行 npm run deploy:worker。在 src/config14.js 中设置自己的房间服务和游戏地址，然后重新构建并发布。默认允许公开创建房间，请留意服务用量，不要提交令牌和个人存档。</p></article></dialog>
+</pre><p>打开 <a href="http://127.0.0.1:8787/" rel="noopener noreferrer" target="_blank">本机游戏</a>，用两个独立窗口联调。重新构建后重启本机服务。修改 README.md 后重新构建，说明会一起嵌入游戏。</p><p>测试时运行 node tests/browser.cjs 检查桌面和移动端玩法，运行 node tests/mind.cjs 和 node tests/recovery.cjs 验证本机对话和房间备份。本机 8787 服务启动后，运行 node tests/rooms.cjs 验证双人联机、房主交接和续玩。</p><p>运行 node tests/longrun.cjs 90 25578125 14 模拟 90 天。参数依次为天数、种子、起始时代编号。可追加旧版 HTML 文件路径以逐字节比较两次模拟的世界存档。</p><p>GitHub Pages 发布 docs 目录。Cloudflare Worker 通过 WebSocket 转发指令、聊天和压缩世界快照。Durable Object 暂存房间和席位信息，普通房间不持久保存世界或聊天。只有用户主动上传的云存档及可选经济托管数据另行保存。</p><p>自行部署时在 wrangler.jsonc 中配置 PAGE_ORIGIN，运行 npm run deploy:worker。在 src/config14.js 中设置自己的房间服务和游戏地址，然后重新构建并发布。默认允许公开创建房间，请留意服务用量，不要提交令牌和个人存档。</p></article></dialog>
 <dialog id="room14" aria-labelledby="roomTitle14">
 <header><strong id="roomTitle14">七洲联机大厅</strong><button data-manual="open">说明</button><button data-net="hide" aria-label="收起">×</button></header>
 <div><button data-hub="open/7">联机续玩 · 云存档</button></div><section id="entry14">
@@ -1899,39 +1899,54 @@ function status(p){
 }
 function home(p){return townHome(p)}
 // Pathfinding on a sparse grid. Banks are only connected at bridges.
-const nav=new Map(),step=5
-function passable(x,y){
- const key=x*1000+y
- if(nav.has(key))return nav.get(key)
- if(Math.abs(x)>480)return outerPassable(x,y)
- const ok=Math.abs(x)<=295&&Math.abs(y)<=211&&
+const step=5,paths18=new Map()
+// A five-unit grid covers the three villages, including the lake margins.
+const nav18=new Int8Array(481*101),visited18=new Uint32Array(nav18.length)
+let search18=0
+function cell18(x,y){
+ return Math.abs(x)<=1200&&Math.abs(y)<=250?(x/step+240)*101+y/step+50:-1
+}
+function passable(x,y,id=cell18(x,y)){
+ if(id<0)return false
+ if(nav18[id])return nav18[id]===1
+ const ok=Math.abs(x)>480?outerPassable(x,y):Math.abs(x)<=295&&Math.abs(y)<=211&&
  (Math.abs(x-river(y))>widthAt(y)+3||bridges.some(b=>Math.abs(b-y)<=6))&&
  !houses.some(([a,b])=>Math.abs(x-a)<26&&y>b-37&&y<b+4)&&
  !scenery.some(o=>Math.abs(x-o.x)<8&&y>o.y-15&&y<o.y+2)
- nav.set(key,ok);return ok
+ nav18[id]=ok?1:-1;return ok
 }
 function route(p,x,y){
  const X=round(x/step)*step,Y=round(y/step)*step
- let start={x:round(p.x/step)*step,y:round(p.y/step)*step,d:0,f:0},queue=[start],seen=new Set(),best=start,dist=Infinity
- while(queue.length&&seen.size<1600){
+ let start={x:round(p.x/step)*step,y:round(p.y/step)*step,d:0,f:0},queue=[start],seen=0,best=start,dist=Infinity
+ // Village obstacles are static. Each traveller consumes their own stack with pop().
+ const cacheKey=[start.x,start.y,X,Y].join(',')
+ const cached=paths18.get(cacheKey)
+ if(cached)return cached.slice()
+ if(++search18>0xffffffff){visited18.fill(0);search18=1}
+ while(queue.length&&seen<1600){
   let i=0
   for(let j=1;j<queue.length;j++)if(queue[j].f<queue[i].f)i=j
   let q=queue[i];queue[i]=queue[queue.length-1];queue.pop()
-  let key=q.x*1000+q.y
-  if(seen.has(key))continue
-  seen.add(key)
+  let key=cell18(q.x,q.y)
+  if(visited18[key]===search18)continue
+  visited18[key]=search18;seen++
   let h=Math.hypot(q.x-X,q.y-Y)
   if(h<dist){best=q;dist=h}
   if(h===0||h<=5&&!passable(X,Y))break
   for(let a of [-5,0,5])for(let b of [-5,0,5]){
    let u=q.x+a,v=q.y+b
-   if(seen.has(u*1000+v)||!passable(u,v))continue
+   const id=cell18(u,v)
+   if(visited18[id]===search18||!passable(u,v,id))continue
    let d=q.d+(a*b?7:5)
    queue.push({x:u,y:v,d,f:d+1.25*Math.hypot(u-X,v-Y),prev:q})
   }
  }
  let path=[]
  while(best.prev){path.push([best.x,best.y]);best=best.prev}
+ if(path.length<=100){
+  if(paths18.size>=1536)paths18.delete(paths18.keys().next().value)
+  paths18.set(cacheKey,path.slice())
+ }
  return path
 }
 function plan(p){
@@ -1993,7 +2008,7 @@ function plan(p){
   if(task==='learn'&&village.level>=3&&random()<.65)places=[[-200,-73]]
   if(task==='market'&&village.level>=5&&random()<.5)places=[[226,74]]
   if(p.town)places=villageSpots[task].map(([x,y])=>[x+centers[p.town],y])
-  const free=places.filter(([x,y])=>!S.people.some(o=>Math.hypot(o.x-x,o.y-y)<14))
+  const free=places.filter(([x,y])=>!S.people.some(o=>(o.x-x)**2+(o.y-y)**2<196))
   dest=choose(free.length?free:places)
  }
  p.task=task;p.path=route(p,...dest);p.left=30+Math.floor(random()*38)
@@ -3651,9 +3666,38 @@ const ctNames=['北境','剑湾','松原','青崖','银谷','风丘','白塔','�
 const countryName=i=>dynasties[i][0],nation=i=>S.continent.states[i],province=i=>S.continent.cities[i]
 const fullNumber=v=>round(v).toLocaleString('zh-CN')
 const ppl=c=>c.urban+c.hamlets.reduce((s,v)=>s+v.n,0)
-const landsOf=t=>S.continent.cities.filter(c=>c.owner===t)
+// Keep source order and return copies: callers sort and filter their own selections.
+// A received multiplayer frame replaces the arrays even when the revision is unchanged.
+const byOwner18=new WeakMap(),byNation18=new WeakMap()
+function landsOf(t){
+ const {cities,revision}=S.continent
+ let index=byOwner18.get(cities)
+ if(!index||index.revision!==revision||index.count!==cities.length){
+  index={revision,count:cities.length,groups:new Map()}
+  for(const city of cities){
+   if(!index.groups.has(city.owner))index.groups.set(city.owner,[])
+   index.groups.get(city.owner).push(city)
+  }
+  byOwner18.set(cities,index)
+ }
+ return index.groups.get(t)?.slice()||[]
+}
 const inhabitants=t=>landsOf(t).reduce((s,c)=>s+ppl(c),0)
-const relationsFor=t=>S.continent.edges.filter(e=>e.a===t||e.b===t)
+function relationsFor(t){
+ const {edges}=S.continent
+ let index=byNation18.get(edges)
+ if(!index||index.count!==edges.length){
+  index={count:edges.length,groups:new Map()}
+  for(const edge of edges){
+   for(const id of [edge.a,edge.b]){
+    if(!index.groups.has(id))index.groups.set(id,[])
+    index.groups.get(id).push(edge)
+   }
+  }
+  byNation18.set(edges,index)
+ }
+ return index.groups.get(t)?.slice()||[]
+}
 const pairOf=(a,b)=>S.continent.edges.find(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a))
 const seat=i=>province(nation(i).capital<0?nation(i).birthright:nation(i).capital)
 function worldRandom(){
@@ -11697,6 +11741,11 @@ function renderDesk13(reset=false){
  h.wasEarly=early15(n)
  dlg.classList.toggle('choosing13',h.menu)
  if(h.menu){
+  // Keep the active search input in place so incoming frames do not interrupt IME composition.
+  if(!reset&&net14&&$('filter13')===document.activeElement){
+   countries13();$('countryList13').scrollTop=y
+   return
+  }
   dlg.innerHTML=picker13()
   let field=$('filter13')
   field.value=h.query
@@ -13037,6 +13086,10 @@ const value17=id=>Number($(id).value)
 function open17(page,keep=false){
  if(request18?.ans)cancel18()
  const dlg=$('hub17')
+ const preserve=keep&&dlg.open&&page===page17
+ const trading=preserve&&page===1
+ const selections=trading?[...$('paper17').querySelectorAll('select')].map(el=>[el.id,el.value,el===document.activeElement]):[]
+ const sideways=trading?$('paper17').querySelector('.wrap17')?.scrollLeft:0
  const top=keep?$('paper17').scrollTop:0
  if(!dlg.open)dlg.showModal()
  page17=page
@@ -13046,8 +13099,19 @@ function open17(page,keep=false){
  $('tabs17').innerHTML=tabs17.map((v,i)=>button17('page/'+i,v,!on&&i!==7)).join('')
  $('tabs17').children[page17].classList.add('at17')
  $('label17').textContent=n?countryName(n.id)+' · '+stages[n.culture]+' · '+fullNumber(n.gold)+' 金':on?'第 '+day()+' 天 · '+S.title:'苔风谷 · 档案'
- $('note17').textContent=''
+ if(!preserve)$('note17').textContent=''
  $('paper17').innerHTML=page17===7?storagePage17():page17===0?residents17(w):page17===4?galaxy17(w,n):page17===5?awards17(w):page17===6?mods17(w):!n?'<h2>先选择一个国家</h2><p>执政后可管理生产线、制定军备计划、发起公投。</p>'+button17('go','选择国家'):page17===1?industry17(n):page17===2?politics17(n):army17(n)
+ for(const [id,value,focused] of selections){
+  const el=$(id)
+  if(!el||![...el.options].some(o=>o.value===value)){
+   note17('可选城市或贸易伙伴已变化，请重新核对。')
+   continue
+  }
+  el.value=value
+  if(focused)el.focus({preventScroll:true})
+ }
+ const table=$('paper17').querySelector('.wrap17')
+ if(table&&sideways)table.scrollLeft=sideways
  $('paper17').scrollTop=top
 }
 function table17(cols,rows){

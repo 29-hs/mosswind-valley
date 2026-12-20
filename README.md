@@ -95,6 +95,10 @@ node scripts/local.mjs
 
 打开 [本机游戏](http://127.0.0.1:8787/)，用两个独立窗口联调。重新构建后重启本机服务。修改 README.md 后重新构建，说明会一起嵌入游戏。
 
+测试时运行 node tests/browser.cjs 检查桌面和移动端玩法，运行 node tests/mind.cjs 和 node tests/recovery.cjs 验证本机对话和房间备份。本机 8787 服务启动后，运行 node tests/rooms.cjs 验证双人联机、房主交接和续玩。
+
+运行 node tests/longrun.cjs 90 25578125 14 模拟 90 天。参数依次为天数、种子、起始时代编号。可追加旧版 HTML 文件路径以逐字节比较两次模拟的世界存档。
+
 GitHub Pages 发布 docs 目录。Cloudflare Worker 通过 WebSocket 转发指令、聊天和压缩世界快照。Durable Object 暂存房间和席位信息，普通房间不持久保存世界或聊天。只有用户主动上传的云存档及可选经济托管数据另行保存。
 
 自行部署时在 wrangler.jsonc 中配置 PAGE_ORIGIN，运行 npm run deploy:worker。在 src/config14.js 中设置自己的房间服务和游戏地址，然后重新构建并发布。默认允许公开创建房间，请留意服务用量，不要提交令牌和个人存档。

@@ -1,0 +1,82 @@
+const {chromium}=require('playwright-core')
+;(async()=>{
+const assert=require('node:assert/strict')
+let b=await chromium.launch({channel:'chrome',headless:true}),p=await b.newPage(),q=await b.newPage(),url=process.argv[2]||'http://127.0.0.1:8787/'
+for(let a of [p,q]){
+a.setDefaultTimeout(18000)
+a.on('pageerror',e=>{console.error(e.stack.slice(0,350));process.exitCode=1})
+let err=0
+a.on('console',m=>{if(m.type()==='error'&&err++<2)console.log(m.text().slice(0,310))})
+}
+try{
+await p.goto(url)
+await p.click('#birth [data-net=open]')
+await p.selectOption('#hostEra15','19');await p.click('[data-net=create]')
+await p.waitForFunction(()=>net14?.active)
+console.log('host')
+await q.goto(url+'#join='+await p.evaluate(()=>net14.code))
+await q.click('[data-net=join]')
+await q.waitForFunction(()=>net14?.active)
+console.log('joined')
+await q.fill('#say14','Hello')
+await q.click('[data-net=chat]')
+await p.waitForFunction(()=>net14.chat.some(x=>x.includes('Hello')))
+for(let [i,a] of [p,q].entries()){
+await a.click('[data-net=desk]')
+if(i===1){
+ await q.fill('#filter13','松')
+ const rev=await q.evaluate(()=>net14.received)
+ await p.evaluate(()=>publish14())
+ await q.waitForFunction(rev=>net14.received>rev,rev)
+ assert.ok(await q.evaluate(()=>document.activeElement===$('filter13')&&$('filter13').value==='松'))
+ await q.fill('#filter13','')
+}
+await a.click('[data-m13="pick/'+i+'"]')
+await a.click('[data-m13=take]')
+await a.waitForFunction(()=>desk13&&!desk13.menu)
+console.log('seat',await a.evaluate(()=>[mySeat14().country,nation(0).culture,S.time]))
+}
+await q.click('.nav13 [data-m13="tab/6"]')
+await q.click('[data-m13="civil/4"]')
+await q.click('[data-m13="civil/5"]')
+await p.waitForFunction(()=>nation(1).culture===19&&nation(1).civ.branch===4&&nation(1).civ.mission===1)
+let t=await p.evaluate(()=>S.time)
+await p.click('[data-m13="step/7"]')
+await q.waitForFunction(t=>S.time>=t+10080&&S.continent.nine.stars.length>0&&!nation(1).civ.mission,t)
+console.log('sync',await q.evaluate(()=>[S.time,S.continent.nine.stars.map(s=>s.name),nation(1).civ.branch,stages[nation(1).culture]]))
+
+await q.evaluate(()=>open17(1))
+const selected=await q.evaluate(()=>{
+ const a=$('from17'),b=$('to17')
+ a.selectedIndex=1;b.selectedIndex=0
+ return [a.value,b.value]
+})
+await q.click('[data-hub="act/0/0"]')
+await p.waitForFunction(()=>nation(1).dev.mills[0]===1)
+await q.waitForFunction(()=>nation(1).dev.mills[0]===1)
+assert.deepEqual(await q.evaluate(()=>[$('from17').value,$('to17').value]),selected)
+console.log('industry and rail selection')
+await p.evaluate(()=>{S.continent.plus.edit=true;publish14()})
+await q.waitForFunction(()=>S.continent.plus.edit)
+await q.evaluate(()=>order14('set',[settings13.length+2,10,0,0,4]))
+await p.waitForFunction(()=>cells9(S.continent.nine.stars[0]).land[0]===6)
+await q.waitForFunction(()=>cells9(S.continent.nine.stars[0]).land[0]===6)
+console.log('edit')
+await p.close()
+await q.waitForFunction(()=>net14.host)
+await q.evaluate(()=>advance14(1))
+await q.waitForFunction(()=>!!localCopy17)
+console.log('promoted',await q.evaluate(()=>[mySeat14().country,JSON.parse(localCopy17).world.time]))
+const endTime=await q.evaluate(()=>S.time)
+await q.evaluate(()=>{void leave14()})
+await q.waitForFunction(()=>!net14)
+q.on('dialog',d=>d.accept())
+await q.evaluate(()=>open17(7))
+await q.click('[data-hub="store/resume"]')
+await q.waitForFunction(()=>net14?.active)
+assert.deepEqual(await q.evaluate(()=>[S.time,net14.host,nation(1).dev.mills[0]]),[endTime,true,1])
+console.log('rehost passed')
+await q.evaluate(()=>send14({type:'close'}))
+}catch(e){console.log(e.stack.slice(0,450));process.exitCode=1}
+finally{await b.close()}
+})()
