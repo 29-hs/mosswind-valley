@@ -38,7 +38,7 @@ function open17(page,keep=false){
  $('paper17').scrollTop=top
 }
 function table17(cols,rows){
- return '<div class="wrap17"><table><thead><tr>'+cols.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+ return '<div class="wrap17'+(cols.length>6?' production18':'')+'"><table><thead><tr>'+cols.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((s,j)=>'<td data-label="'+esc14(cols[j])+'">'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 function person17(c,id){
  let seed=(Math.imul(c.id+1,1103515245)+Math.imul(id+1,2654435761)+S.origin)>>>0

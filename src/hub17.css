@@ -36,3 +36,85 @@
 
 #hub17 .short18{border-left:4px solid #edb675;color:#ffdbaf;margin-bottom:14px}
 #hub17 .wrap17 :is(td,th):first-child{position:sticky;left:0;background:#17373d}
+
+@media(max-width:600px){
+ #hub17 #tabs17{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 12px}
+ #hub17 #tabs17 button{padding:6px 0;margin:0;min-height:35px}
+ #hub17 header button{flex-shrink:0;white-space:nowrap}
+ #hub17 header strong{font-size:14px;line-height:1.4}
+ #hub17 header{padding:9px 12px}
+ #hub17 #note17:empty{display:none}
+ #hub17 .production18 :is(table,tbody){display:block;white-space:normal}
+ #hub17 .production18 thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ #hub17 .production18 tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;background:#17373d;border:1px solid #42605d;border-radius:12px;margin-bottom:12px;padding:10px 12px}
+ #hub17 .production18 td{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0;border:0;font-size:13px}
+ #hub17 .production18 td:not(:first-child,:last-child)::before{content:attr(data-label);font-size:12px;color:#9cc7bb;white-space:nowrap}
+ #hub17 .production18 td:first-child{position:static;font-weight:bold;color:#ffdb95;font-size:17px}
+ #hub17 .production18 td:last-child{grid-area:1/2;justify-content:flex-end}
+ #hub17 .production18 td:last-child button{margin:0;padding:5px 10px;min-height:36px}
+ #hub17 .production18 td:nth-last-child(2){grid-column:span 2;border-top:1px solid #395b60;padding-top:7px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #stage.global:not(.review):not(.movie) #eraTools{max-width:calc(100vw - 22px);flex-wrap:nowrap;overflow-x:auto}
+ #stage.global #eraTools button{flex-shrink:0;white-space:nowrap;font-size:12px;min-height:32px;padding:4px 7px}
+ #stage.global:not(.reading) #toast{top:auto;bottom:85px;max-width:88vw}
+ #stage.global.unfold:not(.reading) #toast{bottom:29%;font-size:13px}
+}
+@media(max-width:760px) and (orientation:portrait) and (min-height:720px){
+ #stage.global:not(.review):not(.movie) #eraTools:has(:nth-child(11)){display:grid;width:calc(100vw - 22px);grid-template-columns:repeat(6,minmax(0,1fr));padding:4px}
+ #stage.global #eraTools:has(:nth-child(11)) button{padding-inline:0;font-size:13px}
+ #stage.global #eraTools .entry17{grid-column:span 2;font-weight:700;border-radius:6px}
+ #stage.global.unfold:not(.reading) #pocketHead{top:max(260px,26%)}
+ #stage.global:not(.review) #seaCrumb:not(:empty){top:258px}
+ #stage.global.streets #seaCrumb:not(:empty){top:213px}
+}
+
+/* Keep the time controls between the world name and room controls. */
+@media(min-width:761px){
+ #stage #top #speed{position:static;transform:none;margin-top:3px}
+ #stage #top{column-gap:8px}
+ #stage:not(.reading) #toast{top:208px}
+}
+@media(min-width:761px) and (max-width:840px){
+ #stage #brand h1{max-width:78px}
+ #stage #top #speed button{padding-inline:5px;min-width:28px}
+}
+@media(min-width:721px) and (max-width:760px){
+ #stage #brand h1{max-width:108px}
+}
+@media(max-width:440px){
+ #stage #top #brand h1{max-width:clamp(65px,calc(100vw - 296px),110px)}
+ #stage #tools{gap:5px}
+ #stage #roomHud14{font-size:12px;padding-inline:5px}
+ #stage #top #brand{gap:3px}
+}
+@media(max-width:355px){
+ #stage #top #crest{display:none}
+ #stage #top #brand h1{max-width:84px}
+ #stage.global.unfold:not(.reading) #toast{bottom:87px;max-width:74vw;left:42%}
+ #hub17 h2{font-size:18px}
+}
+
+@media(min-width:590px) and (max-width:760px) and (max-height:540px){
+ #stage #top #speed{position:static;transform:none}
+ #stage #top #speed button{padding-inline:4px;min-width:26px;font-size:13px}
+ #stage #top #brand h1{max-width:80px}
+ #stage #top #brand{gap:3px}
+ #stage #top #crest{display:none}
+ #stage #top #tools{gap:5px}
+}
+
+@media(min-width:590px) and (max-height:540px){
+ #stage.global:not(.streets):not(.review) #mapStyle{top:69px;left:10px;padding:4px;gap:2px}
+ #stage.global #mapStyle button{height:28px;font-size:12px;padding:0 3px}
+ #stage.global:not(.review):not(.movie) #eraTools{top:171px;left:10px;display:grid;width:133px;grid-template-columns:repeat(3,minmax(0,1fr));max-height:calc(100dvh - 246px);overflow:auto;gap:2px;padding:3px}
+ #stage.global:not(.review):not(.movie) #eraTools button{font-size:11px;padding:0;min-height:27px;white-space:nowrap}
+ #stage.global #eraTools .entry17{grid-column:span 2}
+ #stage.global #eraTools:not(:has(:nth-child(6))) .entry17{grid-column:auto}
+ #stage.global #mapStyle:has([data-lens]) button:first-child{grid-column:auto}
+ #stage.global #top #brand{height:50px}
+ #stage.global #top #brand h1{font-size:16px}
+ #stage.global #top #brand img{max-height:34px;width:auto}
+ #stage.global #eraTools:not(:has(:nth-child(6))){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #stage.global:not(.reading) #toast{top:auto;bottom:81px;max-width:calc(100vw - 325px);left:52%}
+}
