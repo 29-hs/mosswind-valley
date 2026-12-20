@@ -44,4 +44,15 @@ http.on('upgrade',(req,socket,head)=>{
   }))
  })
 })
-http.listen(port,address,()=>console.log('Local room test server on http://'+address+':'+port))
+await new Promise((resolve,reject)=>{
+ http.once('error',reject)
+ http.listen(port,address,resolve)
+})
+export const url='http://'+address+':'+http.address().port+'/'
+export function closeLocal(){
+ for(const socket of sockets)socket.close()
+ for(const room of rooms.values())clearTimeout(room.timer)
+ wss.close()
+ http.close()
+}
+console.log('Local room test server on '+url)

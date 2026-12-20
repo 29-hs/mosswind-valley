@@ -1,7 +1,10 @@
 const {chromium}=require('playwright-core')
 ;(async()=>{
 const assert=require('node:assert/strict')
-let b=await chromium.launch({channel:'chrome',headless:true}),p=await b.newPage(),q=await b.newPage(),url=process.argv[2]||'http://127.0.0.1:8787/'
+const selfTest=process.argv[2]==='--local'
+if(selfTest)process.env.PORT='0'
+const local=selfTest?await import('../scripts/local.mjs'):null
+let b=await chromium.launch({channel:'chrome',headless:true}),p=await b.newPage(),q=await b.newPage(),url=local?.url||process.argv[2]||'http://127.0.0.1:8787/'
 for(let a of [p,q]){
 a.setDefaultTimeout(18000)
 a.on('pageerror',e=>{console.error(e.stack.slice(0,350));process.exitCode=1})
@@ -10,11 +13,13 @@ a.on('console',m=>{if(m.type()==='error'&&err++<2)console.log(m.text().slice(0,3
 }
 try{
 await p.goto(url)
+if(local)await p.evaluate(()=>relay14.socket='ws://'+location.host)
 await p.click('#birth [data-net=open]')
 await p.selectOption('#hostEra15','19');await p.click('[data-net=create]')
 await p.waitForFunction(()=>net14?.active)
 console.log('host')
 await q.goto(url+'#join='+await p.evaluate(()=>net14.code))
+if(local)await q.evaluate(()=>relay14.socket='ws://'+location.host)
 await q.click('[data-net=join]')
 await q.waitForFunction(()=>net14?.active)
 console.log('joined')
@@ -71,6 +76,7 @@ const endTime=await q.evaluate(()=>S.time)
 await q.evaluate(()=>{void leave14()})
 await q.waitForFunction(()=>!net14)
 q.on('dialog',d=>d.accept())
+if(local)await q.evaluate(()=>relay14.socket='ws://'+location.host)
 await q.evaluate(()=>open17(7))
 await q.click('[data-hub="store/resume"]')
 await q.waitForFunction(()=>net14?.active)
@@ -78,5 +84,5 @@ assert.deepEqual(await q.evaluate(()=>[S.time,net14.host,nation(1).dev.mills[0]]
 console.log('rehost passed')
 await q.evaluate(()=>send14({type:'close'}))
 }catch(e){console.log(e.stack.slice(0,450));process.exitCode=1}
-finally{await b.close()}
+finally{await b.close();local?.closeLocal()}
 })()
