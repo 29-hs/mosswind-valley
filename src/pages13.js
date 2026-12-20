@@ -39,7 +39,7 @@ function header13(n){
   ['生活水平',fmt13(m.sol),2,'#82d4c5',4],['不满度',m.anger+'%',4,m.anger>=50?'#ff9981':'#f1ba83',4],
   ['政治力',m.power+' / 100',0,'#b7c5fa',5]]
  return `<div class="top13">
- ${btn13('choose',flag13(n.id,42)+'<span><small>汽笛与议会　⌄</small><b>'+countryName(n.id)+'</b></span>','brand13',false,'选择其他国家或交还内阁')}
+ ${btn13('choose',flag13(n.id,42)+'<span><small>'+stages[n.culture]+'　⌄</small><b>'+countryName(n.id)+'</b></span>','brand13',false,'选择其他国家或交还内阁')}
  <div class="stats13">${cells.map(([label,value,col,ink,tab])=>btn13('tab/'+tab,'<small>'+label+'</small><strong style="color:'+ink+'">'+value+'</strong>'+(col?spark13(m.record.slice(-14).map(row=>row[col]),ink):''),'kpi13')).join('')}</div>
  ${btn13('close','<span>返回世界</span> ×','exit13',false,'返回世界')}</div>`
 }
@@ -59,7 +59,7 @@ function footer13(n){
 function picker13(){
  const w=S.continent,h=desk13,n=nation(h.pick),m=n.cab,live=w.market?.player??-1,c=seat(n.id),towns=landsOf(n.id)
  let pop=inhabitants(n.id),principle=charters13[n.nature]
- return `<div class="chooseTop13"><div>${glyph13(3,31)}<div><small>苔风谷　/　15.0</small><h2>${early15(n)?stages[n.culture]:'汽笛与议会'}</h2></div></div>
+ return `<div class="chooseTop13"><div>${glyph13(3,31)}<div><small>苔风谷　/　16.0</small><h2>${stages[n.culture]}</h2></div></div>
  <div class="row13">${live>=0?btn13('resume','继续执政','gold13'):''}${btn13('close','返回世界 ×','exit13')}</div></div>
  <div class="picker13">
  <div class="county13"><div class="heading13"><h3>选择执政国</h3><small>${territoryCount()} 个主权国家</small></div>

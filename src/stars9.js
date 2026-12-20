@@ -71,7 +71,7 @@ function found9(p,i,origin=-1){
  let k=p.mode===0?8:p.initial
  let name=origin>=0?countryName(origin)+'殖民地':('星月寒苍北青雪焰墨金海南岚玉赤银'[j%16]+'云风松岛竹羽沙川鹿光陇丘霜'[Math.floor(j/16)]+'国')
  if(p.tribes.some(t=>t.pop&&t.name===name))name=name.slice(0,10)+(j+1)
- p.tribes[j]={name,pop:origin>=0?120:k,capital:i,color:'#'+[0,2,4].map(a=>Math.floor(152+86*cos(j*2.4+a+p.seed)).toString(16)).join(''),race:origin>=0?0:rng9(p,4),tech:origin>=0?7:p.mode===0?0:p.tech,age:0,origin,area:1,stock:0,wins:0}
+ p.tribes[j]={name,pop:origin>=0?120:k,capital:i,color:'#'+[0,2,4].map(a=>Math.floor(152+86*cos(j*2.4+a+p.seed)).toString(16)).join(''),race:origin>=0?0:rng9(p,4),tech:origin>=0?15:p.mode===0?0:p.tech,age:0,origin,area:1,stock:0,wins:0}
  m.own[i]=j+1
  return true
 }
@@ -95,7 +95,7 @@ function advanceStar9(p,w){
   let growth=(p.winter>0?-.075:.017+(p.climate===2?-.006:0))+(t.race===1?.005:0)
   t.pop=Math.max(0,Math.min(t.pop+Math.ceil(t.pop*growth),Math.max(500,p.initial)+arr.length*620))
   t.stock=Math.min(100,t.stock+p.rich+(t.race===2?1:0))
-  if(t.stock>=30&&t.tech<8){t.tech++;t.stock=0}
+  if(t.stock>=30&&t.tech<19){t.tech++;t.stock=0}
   if(t.origin>=0){
    let n=nation(t.origin)
    if(n.capital<0||t.age>=40&&n.stability<55||t.age>120){
@@ -108,7 +108,7 @@ function advanceStar9(p,w){
    if(own[i]!==j+1)continue
    let dx=[1,-1,W,-W][rng9(p,4)],v=i+dx
    if(v<0||v>=own.length||Math.abs(v%W-i%W)>1)continue
-   if(land[v]<2&&t.tech>=4&&rng9(p,7)===0)v=randomSite9(p)
+   if(land[v]<2&&t.tech>=6&&rng9(p,7)===0)v=randomSite9(p)
    if(v<0||land[v]<2||own[v]===j+1)continue
    if(own[v]){
     let enemy=p.tribes[own[v]-1]
@@ -116,7 +116,7 @@ function advanceStar9(p,w){
     if(enemy.capital===v){event9(p,t.name+'攻陷了'+enemy.name+'的都城。');t.wins++}
     enemy.pop=Math.max(1,Math.floor(enemy.pop*.96))
    }
-   if(land[v]===7){t.tech=Math.min(8,t.tech+1);land[v]=3;event9(p,t.name+'发掘旧文明遗址，重获失落技术。')}
+   if(land[v]===7){t.tech=Math.min(19,t.tech+1);land[v]=3;event9(p,t.name+'发掘旧文明遗址，重获失落技术。')}
    own[v]=j+1;budget--
   }
  }
@@ -134,7 +134,7 @@ function advanceStar9(p,w){
   if(site>=0&&found9(p,site)){p.cycle++;event9(p,'寒冬过去，幸存者建立第 '+p.cycle+' 纪文明。')}
  }
  if(day()%8===0&&p.tribes.length<200){
-  let n=w.states.find(t=>t.capital>=0&&t.orbit>=4&&t.gold>=2500&&seat(t.id).urban>1300&&!p.visitors.includes(t.id))
+  let n=w.states.find(t=>t.capital>=0&&t.culture>=16&&t.orbit>=4&&t.gold>=2500&&seat(t.id).urban>1300&&!p.visitors.includes(t.id))
   if(n&&p.rebirth===0&&found9(p,randomSite9(p),n.id)){
    if(w.clans)trace12(seat(n.id),19,120,p.name)
    seat(n.id).urban-=120;n.gold-=1700;p.visitors.push(n.id)

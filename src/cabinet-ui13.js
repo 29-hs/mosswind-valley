@@ -13,7 +13,7 @@ function sciencePanel13(n){
  }).join('')
  let focus=active?`<div class="line13"><h2>${active[0]}</h2><b>${fmt13(m.science)} / ${active[1]} 点</b></div>${bar13(m.science/active[1]*100,'#77c3e1')}<p>${active[3]}</p>
  <small>预计还需 ${Math.max(1,Math.ceil((active[1]-m.science)/m.rate))} 天，更换项目会留下原有进度，随时可以回来继续。</small>`:tip13(m.tech.length===8?'全部技术已完成。可在工业页切换生产方式。':'选择下一个研究目标。')
- return `<div class="two13"><div class="stack13">${section13('研究路线','<div class="tree13">'+tree+'</div>',m.tech.length+' / 8')}</div><div class="stack13">${section13('学社',focus,'每日 '+fmt13(m.rate)+' 点')+section13('教育与发明',pair13('识字率',fmt13(m.literacy)+'%')+pair13('运转中的学堂',fmt13(m.active[11])+' 级')+pair13('本国文明',stages[n.culture||0])+tip13('蒸汽生产可以提高产量，同时会多消耗煤和机械。改用机器会减少岗位。')+btn13('goPlant/11','兴建工艺学堂 ›','full13')+btn13('tab/3','调整教育预算 ›','full13'))}</div></div>`
+ return panel16(n)+`<div class="two13"><div class="stack13">${section13('研究路线','<div class="tree13">'+tree+'</div>',m.tech.length+' / 8')}</div><div class="stack13">${section13('学社',focus,'每日 '+fmt13(m.rate)+' 点')+section13('教育与发明',pair13('识字率',fmt13(m.literacy)+'%')+pair13('运转中的学堂',fmt13(m.active[11])+' 级')+pair13('本国文明',stages[n.culture||0])+tip13('蒸汽生产可以提高产量，同时会多消耗煤和机械。改用机器会减少岗位。')+btn13('goPlant/11','兴建工艺学堂 ›','full13')+btn13('tab/3','调整教育预算 ›','full13'))}</div></div>`
 }
 function playView13(n){
  let q=playFor13(n.id)

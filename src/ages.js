@@ -1,4 +1,4 @@
-const techCost=[0,32,84,159,265,418,636,914,1270]
+
 const cultures=['军国','海商','神权','学府','游牧','孤立']
 const ambitions=['扩张领土，优先征兵','远洋贸易，争夺港口','传播信仰，组织圣战','设立学院，加速发明','逐水草迁徙，骑兵突袭','封闭边境，加固长城']
 const gods=['生命','雷霆','烈火','潮汐','梦境','幽冥','时光']
@@ -19,7 +19,7 @@ function awakenAges(w){
    n.route=[0,1,2][n.id%3];n.research=0;n.orbit=0
    let old=n.culture||0
    n.culture=old?[0,2,4,5,6][old]:0
-   n.insight=Math.max(n.insight||0,techCost[n.culture])
+   n.insight=Math.max(n.insight||0,[0,32,84,159,265,418,636,914,1270][n.culture])
   }
   for(let m of w.milestones)m.level=[0,2,4,5,6][m.level]
   for(let c of w.cities){
@@ -73,7 +73,7 @@ function combatRatio(q){
  let n=nation(q.attacker),d=nation(q.defender),c=province(q.to)
  let [,bow,horse,siege,ship]=q.army
  let terrain=c.zone==='草原'?horse/q.count*.55:['山地','雨林','竹海'].includes(c.zone)?bow/q.count*.4-.16:c.zone==='湿地'?-.09:0
- let force=(n.culture-d.culture)*.069+Math.min(.17,n.commander.wins*.024)+(n.route===0?.09:0)-(d.nature===5?.12:0)
+ let force=(n.culture-d.culture)*.037+Math.min(.17,n.commander.wins*.024)+(n.route===0?.09:0)-(d.nature===5?.12:0)
  return clamp(.87+((q.spirit??70)-70)/230+terrain+force+siege/q.count*.8+ship/q.count*.7+(q.supply-65)/250+(q.weather==='晴朗'?0:-.108)+(n.flame>S.time?.28:0)+(q.holy?.05:0),.38,1.85)
 }
 function warAftermath(q,won){
@@ -123,24 +123,24 @@ function ageTick(w){
    if(cut&&q.supply<30&&q.count>70){q.count-=5;let j=q.army.indexOf(Math.max(...q.army));q.army[j]-=5}
   }
   n.grain=Math.max(0,n.grain-need)
-  q.supply=clamp(q.supply+(cut?-13:n.culture>=5?5:2),0,100)
+  q.supply=clamp(q.supply+(cut?-13:n.culture>=7?5:2),0,100)
  }
 }
 function civicTurn(w,n,owned){
  let c=seat(n.id),a=w.ages
  if(n.id>=3&&day()%5===0)n.focus=preferredFocus(n)
  
- if(n.culture>=6&&day()%4===0&&!n.prophet)n.zeal=Math.max(5,n.zeal-1)
+ if(n.culture>=8&&day()%4===0&&!n.prophet)n.zeal=Math.max(5,n.zeal-1)
  if(n.nature===5&&n.gold>800&&c.walls<8&&day()%6===0){c.walls++;n.gold-=240}
  if(n.nature===4&&day()%4===0){
   let poor=owned.find(t=>t.supply<35&&t.urban>900)
   if(poor&&poor!==c){poor.urban-=75;c.urban+=75}
  }
- if(n.nature===3&&n.gold>3500&&!n.college){n.gold-=900;n.college=c.id+1}
+ if(n.culture>=5&&n.nature===3&&n.gold>3500&&!n.college){n.gold-=900;n.college=c.id+1}
  if(n.college)n.insight+=.8
- if(n.culture>=5)n.gold+=45*owned.length
- if(n.culture>=7)n.insight+=2
- if(n.culture>=8&&day()%12===n.id%12&&n.gold>5000){
+ if(n.culture>=7)n.gold+=45*owned.length
+ if(n.culture>=11)n.insight+=2
+ if(n.culture>=15&&day()%12===n.id%12&&n.gold>5000){
   n.gold-=2700;n.orbit++
   if([1,4,10].includes(n.orbit))news7(n.orbit===4?'登月':'远星',countryName(n.id)+['','发射首艘载人飞船。','','','首次登月。','','','','','','向群星发射了探测器。'][n.orbit],c)
  }
@@ -158,7 +158,7 @@ function civicTurn(w,n,owned){
   let e=relationsFor(n.id).find(e=>e.pact||e.border&&e.trust>25)
   if(e){let other=nation(warSide(e,n.id));if(other.zeal<n.zeal-15){other.sect=n.sect;other.zeal+=8}}
  }
- if(n.culture>=7&&n.zeal<35&&!n.rebel){n.rebel=true;news7('弑神',countryName(n.id)+'的学者结成弑神议会，开始抵制神迹。',c)}
+ if(n.culture>=11&&n.zeal<35&&!n.rebel){n.rebel=true;news7('弑神',countryName(n.id)+'的学者结成弑神议会，开始抵制神迹。',c)}
  if(n.rebel&&n.zeal>=55)n.rebel=false
  if(n.zeal>=75&&!n.prophet){
   n.prophet=by12(c,c.soul.gen);c.temple=n.sect
@@ -230,7 +230,7 @@ function ageDay(w){
 }
 function enactGod(q){
  let w=S.continent,a=w.ages,c=province(q.id),n=nation(c.owner),k=q.k
- if(n.rebel&&wr(2)===0){news7('弑神',c.name+'的弑神议会截断了祭仪。',c);return}
+ if(n.rebel&&(n.culture===19||wr(2)===0)){news7('弑神',c.name+'的弑神议会截断了祭仪。',c);return}
  if(k===0){c.supply=100;c.loyalty=Math.min(100,c.loyalty+16);c.urban+=round(c.urban*.025);c.ruin=0}
  if(k===1){c.walls=Math.max(1,c.walls-2);c.guard=round(c.guard*.67)}
  if(k===2)n.flame=S.time+4320

@@ -30,6 +30,8 @@ function renderDesk13(reset=false){
  }
  let list=$('countryList13'),y=list?.scrollTop||0,scroll=reset?0:$('sheet13')?.scrollTop||0,bar=dlg.querySelector('nav')?.scrollLeft||0
  h.art=null
+ if(h.wasEarly&&!early15(n))h.tab=0
+ h.wasEarly=early15(n)
  dlg.classList.toggle('choosing13',h.menu)
  if(h.menu){
   dlg.innerHTML=picker13()
@@ -113,6 +115,11 @@ function pressDesk13(action){
  let [a,u,v]=action.split('/'),i=+u,j=+v
  if(a!=='shut')h.shut=-1
  if(a==='close')return closeGov13()
+ if(a==='stars16'&&!net14){closeGov13();starIndex9(-1);return}
+ if(a==='civil'&&!h.menu){
+  if(net14?.active)return order14('set',[settings13.length+1,i])
+  h.hint=command16(nation(h.pick),i)[1];save();renderDesk13();return
+ }
  if(a==='path'&&!h.menu&&early15(nation(h.pick))){
   if(net14?.active)return order14('set',[settings13.length,i])
   path15(nation(h.pick),i);save();renderDesk13();return
@@ -213,7 +220,7 @@ function printReport13(n){
   ctx.fillStyle=color;ctx.font=(strong?'bold ':'')+sz+'px Microsoft YaHei';ctx.fillText(s,x,y,w)
  }
  ctx.fillStyle='#102833';ctx.fillRect(0,0,1120,1460);ctx.strokeStyle='#be945e';ctx.lineWidth=2;ctx.strokeRect(22,22,1076,1416)
- text(S.title+'　/　汽笛与议会',60,81,25,'#8cd2bc')
+ text(S.title+'　/　从篝火到群星',60,81,25,'#8cd2bc')
  text(countryName(n.id)+'　·　内阁国报',58,150,46,'#ffdc94',true);text(today13(),808,145,25)
  ctx.imageSmoothingEnabled=false;ctx.drawImage(panorama,60,192,1000,284)
  let fields=[['生产总值',fullNumber(m.gdp)],['国库',fullNumber(n.gold)+' 金'],['产业岗位',fullNumber(m.jobs)],['生活水平',fmt13(m.sol)],['识字率',fmt13(m.literacy)+'%'],['不满度',m.anger+'%']]

@@ -326,7 +326,7 @@ function imperialDay(){
    if(w.market&&!early15(a)&&!early15(b)){
     if(compact13(a.id,b.id))e.trust=Math.max(0,e.trust)
     if(e.trust< -47&&e.until<S.time&&ongoing<14)contest13(a.reserve>b.reserve?a:b,a.reserve>b.reserve?b:a,0)
-   }else if(e.trust< -41&&e.until<S.time&&ongoing<20&&mobilize(e,a.reserve>b.reserve?a.id:b.id))ongoing++
+   }else if(e.trust< -41&&(Math.max(a.culture,b.culture)<10||wr(4)===0)&&e.until<S.time&&ongoing<20&&mobilize(e,a.reserve>b.reserve?a.id:b.id))ongoing++
   }
   if(!(e.embargo>S.time)&&!e.war&&e.trust>-22&&(e.border||e.b<3)&&a.nature!==5&&b.nature!==5){
    let trade=(e.pact?110:47)+(a.focus===1||b.focus===1?45:0)

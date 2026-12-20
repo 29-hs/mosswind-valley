@@ -187,7 +187,7 @@ function newContinent(){
  if(upgrade){
   for(let c of w.cities)for(let k of geo.neighbors[c.id])if(c.owner!==province(k).owner)ensureEdge(c.owner,province(k).owner)
  }
- buildShipping(w,upgrade);activeFrontiers();awakenWitnesses(w);awakenAges(w);if(typeof awaken8==="function")awaken8(w);if(typeof init9==="function")init9(w);if(typeof init10==="function")init10(w)
+ buildShipping(w,upgrade);activeFrontiers();awakenWitnesses(w);awakenAges(w);upgrade16(w);if(typeof awaken8==="function")awaken8(w);if(typeof init9==="function")init9(w);if(typeof init10==="function")init10(w)
  if(typeof daily11==="function"&&!w.annals){w.annals={frames:[]};daily11(w)}
  if(typeof setup12==="function")setup12(w)
  if(upgrade){
@@ -223,6 +223,7 @@ function checkSeas(c){
  if(!large)return
  if(c.market)check13(c,fail,valid,city,state)
  if(c.clans)check12(c,fail,valid,city,state)
+ validate16(c,fail,valid)
  if(c.annals)check11(c,fail)
  if(c.archive)check10(c,fail)
  if(c.nine)check9(c,fail)
@@ -232,7 +233,7 @@ function checkSeas(c){
   for(let k of ['creeds','rites','trees','heroes','relics','crises','records','missions'])if(!Array.isArray(a[k]))fail()
   if(!valid(a.patron,7)||a.creeds.length!==regions.length||a.creeds.some((r,i)=>r.zone!==i||r.story&&!city(r.city)))fail()
   if(z&&(z.sides.length!==2||z.sides.some(ids=>!Array.isArray(ids)||ids.some(i=>!state(i)))||!city(z.cap)||z.prizes.some(i=>!city(i))))fail()
-  if(c.states.some(n=>!valid(n.culture,9)||!valid(n.sect,7)||!n.commander))fail()
+  if(c.states.some(n=>!valid(n.culture,c.v16?20:9)||!valid(n.sect,7)||!n.commander))fail()
  }
  for(let k of ['changes','lanes','watch','portLog','highlights','fables','chapters','milestones'])if(!Array.isArray(c[k]))fail()
  if(!c.ocean||!Number.isFinite(c.ocean.arrivals+c.ocean.raids)||c.lanes.length>fleetTitles.length||c.watch.some(i=>!state(i)))fail()

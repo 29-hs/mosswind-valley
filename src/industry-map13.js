@@ -70,7 +70,7 @@ function mapIndustry13(ctx){
  }
  if(mag<.64)return
  for(let c of w.cities){
-  if(!mapPoint(c.x,c.y,120))continue
+  if(early15(nation(c.owner))||!mapPoint(c.x,c.y,120))continue
   let x=mapX(c.x),y=mapY(c.y),m=nation(c.owner).cab,level=c.works[5]+c.works[6]+c.works[7]+c.works[8]+c.works[9]
   if(lens8>=8){
    let show=c.id===hoverProvince||(c.capital?mag>1.6:mag>2.65)

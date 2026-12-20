@@ -157,7 +157,7 @@ function battleFrame(q){
    }
   }
  }
- if(nation(a).culture>=5)industry8(ctx,q,left)
+ if(nation(a).culture>=9)industry8(ctx,q,left)
  else for(let j=0;j<3;j++){
   let x=left-122,y=236+j*83
   for(let d of [-10,10]){oval(x+d,y,6,6,brown);oval(x+d,y,4,4,oak)}
@@ -174,7 +174,7 @@ function battleFrame(q){
  mapText(ctx,innerWidth/2,innerHeight*.74,q.general+' · '+(siege?'攻城中':naval?'渡海登陆':'进军中')+' · '+target.name,16)
 }
 function cityGrowth(c){
- let n=nation(c.owner),k=n.culture,port=geo.ports.has(c.id)
+ let n=nation(c.owner),k=[0,1,2,2,3,3,4,5,6,6,6,7,7,7,7,8,8,8,8,8][n.culture],port=geo.ports.has(c.id)
  if(!port&&c.river)for(let y=0;y<700;y++){
   let x=90+sin(y/90+c.river)*42;rect(x,y,16,1,'#50aec1')
  }

@@ -11,7 +11,8 @@ function peak(x,y,h,snow){
 }
 const tokenCache={}
 function stronghold(kind,t){
- let key=kind+'-'+t
+ let era=nation(t)?.culture??0
+ let key=kind+'-'+t+'-'+era
  if(tokenCache[key])return tokenCache[key]
  let old=g,c=layer(72,76);g=c.getContext('2d')
  let col=dynasties[t][4],dark='#423134'
@@ -22,7 +23,8 @@ function stronghold(kind,t){
    for(let j=0;j<=w+2;j++){rect(x-j,y-h-(w+2-j)*2,2*j+1,3,dark);rect(x-j+1,y-h-(w+2-j)*2,Math.max(1,j*2-1),2,col);dot(x-j,y-h-(w+2-j)*2,cream)}
   }else for(let i=-w;i<w;i+=4)rect(x+i,y-h-2,3,4,dark)
  }
- if(kind===2){
+ if(kind&&(era<4||era>=7))landmark16(era,kind===2,col)
+ else if(kind===2){
   shadow(36,64,32,8)
   spire(36,60,9,29,true);spire(23,58,5,18,true);spire(49,58,5,18,true)
   rect(13,53,47,12,dark);rect(14,54,45,9,'#e6bc83')
@@ -31,6 +33,8 @@ function stronghold(kind,t){
   spire(36,66,7,13,true);oval(36,62,3,4,dark);rect(33,62,7,5,dark)
   rect(36,3,1,12,dark);rect(37,3,12,7,dark);rect(37,4,11,5,col);rect(38,5,3,3,'#fff3ac')
   detailToken(t)
+  if(era===5){oval(36,26,10,9,dark);oval(36,26,8,7,'#59a099');rect(35,15,3,12,cream)}
+  if(era===6){rect(4,65,62,4,'#529cac');rect(4,59,23,6,brown);rect(13,35,2,26,dark);for(let j=0;j<17;j++)rect(15,37+j,2+Math.floor(j*.72),1,cream)}
  }else if(kind===1){
   shadow(36,64,14,4);spire(32,64,5,11,true);spire(42,65,4,8,false)
  }else{
@@ -123,7 +127,9 @@ function urbanFrame(){
  for(let j=0;j<(night?14:Math.min(100,round(c.urban/350)+28));j++){
   metropolitanWalker(j,anim,c)
  }
- cityGrowth(c);urbanWorks13(c);drawWitness(c)
+ cityGrowth(c);urbanWorks13(c)
+ if(nation(c.owner).culture>=11)g.drawImage(stronghold(2,c.owner),875,105,180,190)
+ drawWitness(c)
  for(let x of [370,717])rotor(x,621,anim)
  if(night){
   rect(0,0,1100,700,'#17235094')

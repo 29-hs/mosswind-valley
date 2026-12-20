@@ -2,7 +2,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm')
 const root=path.resolve(__dirname,'..')
 const get=file=>fs.readFileSync(path.join(root,'src',file),'utf8').replace(/^\uFEFF/,'').replaceAll('\r\n','\n')
 let js=[]
-let body=get('index.html')
+let body=get('index.html').replace('<!--manual16-->',()=>require('./manual.cjs'))
  .replace(/<link rel="stylesheet" href="([\w.-]+)">/g,(_,name)=>'<style>\n'+get(name)+'\n</style>')
  .replace(/<script src="([\w.-]+)"><\/script>/g,(_,name)=>{
   let source=get(name)

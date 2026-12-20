@@ -68,7 +68,7 @@ function council9(w,n,initial=false){
 }
 function rival9(w){
  let a=w.nine,k=wr(7),sample=Array.from({length:10},()=>wp(w.cities))
- let priority=c=>[100-c.supply,c.walls,c.guard,geo.ports.has(c.id)?1:0,100-c.loyalty,c.ruin||0,8-nation(c.owner).culture][k]
+ let priority=c=>[100-c.supply,c.walls,c.guard,geo.ports.has(c.id)?1:0,100-c.loyalty,c.ruin||0,19-nation(c.owner).culture][k]
  let c=sample.sort((x,y)=>priority(y)-priority(x))[0],n=nation(c.owner)
  if(n.rebel){story9(w,'拒神',c.name+'拒绝了'+beasts[k]+'的使者。',c);return}
  let old=n.sect
@@ -125,7 +125,7 @@ function bio9(c){
 }
 function overview9(w){
  let a=w.nine
- return `<div class="stateHero" style="--hue:#ffd478"><strong>众生与帝国 · 13.0</strong><br>${territoryCount()} 国 · ${w.edges.filter(e=>e.war).length} 条战线 · ${a.stars.length} 颗远星</div>
+ return `<div class="stateHero" style="--hue:#ffd478"><strong>众生与帝国 · 16.0</strong><br>${territoryCount()} 国 · ${w.edges.filter(e=>e.war).length} 条战线 · ${a.stars.length} 颗远星</div>
  ${cta('cosmos',-1,'✧ 自由创世与星际探索',true)}
  ${a.stars.map((p,i)=>cta('cosmos',i,p.name+' · '+p.tribes.filter(t=>t.pop).length+' 个文明')).join('')}
  <div class="split">${cta('world','wars','军团战报')+cta('world','great','家族命运')}</div>
@@ -148,7 +148,7 @@ function roads9(ctx){
    if(id<c.id)continue
    let b=province(id)
    if(c.owner!==b.owner||!landPass(c,b))continue
-   let rail=n.culture>=5
+   let rail=n.culture>=7
    if(!rail&&n.culture<2)continue
    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(mapX(b.x),mapY(b.y))
    ctx.setLineDash([]);ctx.strokeStyle=rail?'#473b36aa':'#6939167a';ctx.lineWidth=rail?4:3;ctx.stroke()
@@ -167,7 +167,7 @@ function roads9(ctx){
     ctx.fillStyle='#76553a';ctx.fillRect(x-42,y-2+j*4,23,4)
     ctx.fillStyle=phase()===2?'#ffe57e':'#abc35d';ctx.fillRect(x-41,y-1+j*4,21,2)
    }
-  }else if(n.culture>=5){
+  }else if(n.culture>=7){
    ctx.fillStyle='#392f38';ctx.fillRect(x+23,y-8,18,13);ctx.fillRect(x+34,y-20,5,15)
    ctx.fillStyle='#d2a86f';ctx.fillRect(x+25,y-6,11,4)
   }
@@ -216,8 +216,8 @@ function skies9(ctx){
 function passage9(a){
  if(a.stars.length<2)return
  for(let [i,p] of a.stars.entries()){
-  if((day()+i)%10||p.winter||!p.tribes.some(t=>t.tech===8&&t.pop>220))continue
-  let t=p.tribes.filter(t=>t.tech===8&&t.pop>220).sort((u,v)=>v.pop-u.pop)[0]
+  if((day()+i)%10||p.winter||!p.tribes.some(t=>t.tech>=15&&t.pop>220))continue
+  let t=p.tribes.filter(t=>t.tech>=15&&t.pop>220).sort((u,v)=>v.pop-u.pop)[0]
   let b=a.stars[(i+1+rng9(p,a.stars.length-1))%a.stars.length]
   if(b.winter)continue
   let other=b.tribes.filter(v=>v.pop>0).sort((u,v)=>v.pop-u.pop)[0]

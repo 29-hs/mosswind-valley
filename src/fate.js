@@ -2,7 +2,7 @@
 let lens8=0,brush8=-1,clean8=false,world8=null
 const layers8=['政治','自然','军事','宗教','经济','人口','生态','海贸','工业','民生','物价']
 const faith8=['#70cd89','#8d94ff','#fb684a','#49c9ef','#c672cf','#957f89','#ffd062']
-const arms8=['石矛','青铜战斧','铁甲','重骑','火枪','野战炮','装甲车','战机','轨道支援']
+
 const spells8=[
  ['隆起山脉',5,'减慢穿越该省的军队，增加矿藏'],
  ['开辟河流',4,'灌溉农田，增加森林和粮食'],
@@ -89,10 +89,10 @@ function politics8(w,n){
  }
 }
 function ecology8(w,c){
- let e=c.eco,n=nation(c.owner),s=c.soul,k=n.culture,industrial=k>=5&&k<8,frost=e.ice>S.time||phase()===3
+ let e=c.eco,n=nation(c.owner),s=c.soul,k=n.culture,industrial=k>=7&&k<14,frost=e.ice>S.time||phase()===3
  let mine=e.ore>0&&k>=2&&day()%3===c.id%3
  if(mine){e.ore--;n.gold+=industrial?7:3}
- e.smog=clamp(e.smog+(industrial?2:k>=8?-2:-1)-(e.wood>75?1:0),0,100)
+ e.smog=clamp(e.smog+(industrial?2:k>=14?-2:-1)-(e.wood>75?1:0),0,100)
  e.wood=clamp(e.wood+(c.ruin?2:frost?0:c.river?2:1)-(industrial?2:mine?1:0)-(e.smog>67?1:0),0,100)
  e.deer=clamp(e.deer+(e.wood>e.deer?2:-1)-Math.ceil(e.wolf/6),0,90)
  if(day()%4===c.id%4)e.wolf=clamp(e.wolf+(e.deer>e.wolf*5?1:-1),0,14)
@@ -209,7 +209,7 @@ function house8(n,c){
 }
 function earthPanel8(w){
  let f=w.fate,d=S.divine
- return `<div class="stateHero" style="--hue:#8ddfbe"><strong>命运之书　·　13.0</strong><br>${territoryCount()} 国　${w.cities.length} 城　全球污染 ${f.heat}%</div>
+ return `<div class="stateHero" style="--hue:#8ddfbe"><strong>命运之书　·　16.0</strong><br>${territoryCount()} 国　${w.cities.length} 城　全球污染 ${f.heat}%</div>
  <div class="split">${cta('world','fork','时间线与分岔',true)}${cta('eight','quiet','纯净画面 · H')}</div>
  ${cta("world","sky8","远星航路 · "+w.states.filter(n=>n.outposts?.some(Boolean)).length+" 国已建立基地")}${cta("cosmos",-1,"✧ 自由创世与星际探索")}<h3>地图图层</h3><div class="grid8">${layers8.slice(0,w.market?11:8).map((v,i)=>cta('lens',i,(lens8===i?'◆ ':'')+v)).join('')}</div>
  <p>军事显示军粮运输与前线。宗教按信仰着色。经济、人口及生态由深到浅表示从低到高。放大查看城市、商队与难民。</p>
@@ -454,7 +454,7 @@ function landMarks8(ctx){
 }
 function industry8(ctx,q,left){
  let n=nation(q.attacker)
- if(n.culture<4)return
+ if(n.culture<9)return
  ctx.save()
  for(let j=0;j<3;j++){
   let x=left-103+(j%2)*35,y=242+j*82
@@ -463,7 +463,7 @@ function industry8(ctx,q,left){
   for(let d=0;d<4;d++){ctx.fillStyle='#adaba0';ctx.fillRect(x-16+d*9,y-3,6,6)}
   if((anim+j*.3)%1<.22){ctx.fillStyle='#ffb532';ctx.fillRect(x+41,y-22,16,10)}
  }
- if(n.culture>=7){
+ if(n.culture>=9){
   for(let j=0;j<3;j++){
    let x=(anim*94+j*62)%1250-120,y=132+j*24
    ctx.fillStyle='#fff6c975';ctx.fillRect(x-83,y,74,2)

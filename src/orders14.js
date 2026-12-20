@@ -77,6 +77,7 @@ function enact14(n,op,args,agreed=false){
  let r=net14,m=n.cab,[i,j,k,z]=args,ok=message=>[true,message],valid=(v,l)=>Number.isInteger(v)&&v>=0&&v<l,updated=m.news[0]
  let other=valid(i,64)?nation(i):null,partner=other&&other!==n&&other.capital>=0&&peers13(n).includes(i)
  if(!here13(n))return fail
+ if(op==='set'&&i===settings13.length+1)return command16(n,j)
  if(early15(n))return op==='set'&&i===settings13.length&&path15(n,j)?ok('发展重心已调整。'):fail
  switch(op){
   case 'build':

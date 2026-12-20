@@ -34,7 +34,7 @@ function paintSky(){
 }
 function showRitual(edit){
  let r=ritual
- $('birth').innerHTML=`<div class="sky"><canvas width="276" height="66" id="sky"></canvas><h2>${edit?'初生的灵魂':'苔风谷 · 文明之初'}</h2><span>${edit?'故乡的八位居民　·　赋予心愿':'七洲与群岛　·　64 国　·　640 城'}</span></div><div class="scroll">`+
+ $('birth').innerHTML=`<div class="sky"><canvas width="276" height="66" id="sky"></canvas><h2>${edit?'初生的灵魂':'苔风谷 · 从篝火到群星'}</h2><span>${edit?'故乡的八位居民　·　赋予心愿':'七洲与群岛　·　64 国　·　640 城'}</span></div><div class="scroll">`+
  (edit?`<div class="split"><b>八位居民的性格与心愿</b><button data-ritual="shuffle">↻ 重新抽取</button></div>
  <div class="souls">${r.souls.map((p,i)=>`<div>${pic(i,42)}<b>${firstNames[i]}</b><select aria-label="${firstNames[i]}性格" data-trait="${i}">${options(traits.map((t,j)=>[j,t]),p.trait)}</select><select aria-label="${firstNames[i]}心愿" data-wish="${i}">${options(Object.keys(ideas).map(k=>[k,wishes[k]]),p.wish)}</select></div>`).join('')}</div>
  <button data-ritual="finish" class="action ink">唤醒他们　✦　降下第一场雨</button>
@@ -45,7 +45,7 @@ function showRitual(edit){
  <label><input type="checkbox" id="rivals9" ${r.rivals?"checked":""}> 允许其他神明降临七洲</label><label><input type="checkbox" id="create9" ${r.stars?"checked":""}> 创世后直接进入自由星球编辑器</label>
  <p id="toneDesc">${toneText[r.tone]}</p>
  <button data-ritual="next" class="action ink">下一步　·　塑造八位居民　→</button>
- <button data-net="open" class="action">联机大厅 · 创建 / 加入</button><div class="split"><button data-ritual="import">导入存档</button>${S.created?'<button data-ritual="cancel">返回原世界</button>':'<button data-ritual="quick">直接进入世界</button>'}</div>`)+'</div>'
+ <button data-net="open" class="action">联机大厅 · 创建 / 加入</button><div class="split"><button data-ritual="import">导入存档</button>${S.created?'<button data-ritual="cancel">返回原世界</button>':'<button data-ritual="quick">直接进入世界</button>'}</div><button data-manual="open">游戏说明 · README</button>`)+'</div>'
  bindEra15('era15');paintSky()
 }
 function ritualClick(d){

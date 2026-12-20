@@ -70,7 +70,7 @@ function open11(i){
  index11=frames11.length-1
  if(!dlg.open)dlg.showModal()
  const nations=w.states.map(n=>[n.id,countryName(n.id)])
- dlg.innerHTML=`<header><div><small>七洲档案馆　/　13.0　·　世界暂停</small><h2>列国兴衰</h2></div><div><button data-a11="download">保存年鉴 ↓</button> <button data-a11="close">返回 ×</button></div></header>
+ dlg.innerHTML=`<header><div><small>七洲档案馆　/　16.0　·　世界暂停</small><h2>列国兴衰</h2></div><div><button data-a11="download">保存年鉴 ↓</button> <button data-a11="close">返回 ×</button></div></header>
  <main><section><div class="pick11"><select aria-label="主国家" id="first11">${options(nations,id11)}</select><span>对比</span><select aria-label="对比国家" id="second11">${options([[-1,'不对比'],...nations],peer11)}</select><button data-a11="pin" id="pin11"></button></div>
  <div class="atlas11"><canvas id="map11" width="960" height="540"></canvas><button id="zoom11" data-a11="zoom"></button></div>
  <div class="time11"><button data-a11="play" id="play11">▶ 回放</button><input id="range11" aria-label="历史记录" type="range" min="0" max="${index11}" value="${index11}"><b id="date11"></b></div>

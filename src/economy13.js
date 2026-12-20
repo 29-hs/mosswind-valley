@@ -128,9 +128,9 @@ function input13(m,k){
  return need
 }
 function output13(m,k){
- return plants13[k][4]*[1,1.45,1.95][autoMethod13(m,k)]*([0,2].includes(k)&&m.tech.includes(1)?1.24:1)*([3,4,6].includes(k)&&m.tech.includes(3)?1.22:1)
+ return plants13[k][4]*(m.era16>=12?1.30:m.era16>=8?1.12:1)*[1,1.45,1.95][autoMethod13(m,k)]*([0,2].includes(k)&&m.tech.includes(1)?1.24:1)*([3,4,6].includes(k)&&m.tech.includes(3)?1.22:1)
 }
-function jobs13(m,k){return round(plants13[k][3]*[1,.88,.75][autoMethod13(m,k)])}
+function jobs13(m,k){return round(plants13[k][3]*(m.era16>=12?.9:1)*[1,.88,.75][autoMethod13(m,k)])}
 function workerCap13(c){return Math.floor(ppl(c)*.47)}
 function access13(c){
  let count=works13(c),cap=3+(c.capital?5:0)+(geo.ports.has(c.id)?2:0)+Math.floor(c.urban/10200)+(c.trains||0)*5
@@ -223,6 +223,7 @@ function popDemand13(u,n,m){
  return demand
 }
 function produce13(n,towns,initial){
+ n.cab.era16=n.culture
  let m=n.cab
  m.levels=empty13(12);m.active=empty13(12);m.use=empty13();m.buy=empty13();m.sell=empty13()
  m.pop=0;m.troops=n.reserve;m.war=false
@@ -319,7 +320,7 @@ function transfer13(w,c,old,now,revived){
  }
 }
 function check13(w,fail,valid,city,state){
- if(w.dawn!=null&&(!valid(w.dawn,6)||w.states.some(n=>!valid(n.path15,3)||!valid(n.culture,9))))fail()
+ if(w.dawn!=null&&(!valid(w.dawn,w.v16?20:6)||w.states.some(n=>!valid(n.path15,3)||!valid(n.culture,w.v16?20:9))))fail()
  let a=w.market
  const list=(v,n)=>Array.isArray(v)&&v.length<=n
  const numbers=(v,n,lo=-Infinity,hi=Infinity)=>list(v,n)&&v.length===n&&v.every(x=>Number.isFinite(x)&&x>=lo&&x<=hi)

@@ -1,12 +1,12 @@
 let searchTerm='',filterZone=-1,rankBy='人口',logMode='大事',laneFilter='全部',epochIndex=-1,pastOwners=[]
-const worldTitles={nine:"众生与帝国",sky8:"远星航路",fork:"时间线与分岔",fate:"命运之书",ages:"文明与王朝",pantheon:"诸神与教派",great:"英雄与家族",guide:'汽笛与议会 · 游玩指南',time:'时光与历史',voice:'城中人',globes:'七洲与群岛',states:'列国志',country:'王廷与疆域',edict:'国家神迹',town:'城市档案',wars:'前线战报',routes:'远洋商路',route:'航海日志',history:'世界史册',creator:'造物主',charter:'世界法则'}
+const worldTitles={nine:"众生与帝国",sky8:"远星航路",fork:"时间线与分岔",fate:"命运之书",ages:"文明与王朝",pantheon:"诸神与教派",great:"英雄与家族",guide:'七洲地图 · 游玩指南',time:'时光与历史',voice:'城中人',globes:'七洲与群岛',states:'列国志',country:'王廷与疆域',edict:'国家神迹',town:'城市档案',wars:'前线战报',routes:'远洋商路',route:'航海日志',history:'世界史册',creator:'造物主',charter:'世界法则'}
 const anchorIcon=svg('M12 8v13M6 12h12M3 15c1 8 17 8 18 0M3 18v-3h3m12 0h3v3M15 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0',20)
 const globeIcon=svg('M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20',20)
 const metrics=arr=>`<div class="metrics">${arr.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>`
 const cta=(k,v,text,prime=false)=>`<button class="action ${prime?'primary':''}" data-${k}="${v}">${text}</button>`
 const backs=(k,v,t)=>`<button class="back" data-${k}="${v}">‹ ${t}</button>`
 const picks=(items,key,active)=>`<div class="seaChips">${items.map(t=>`<button data-${key}="${t}" class="${t===active?'sel':''}">${t}</button>`).join('')}</div>`
-const ageTitle=()=>stages[Math.max(0,...S.continent.milestones.map(m=>m.level))]
+const ageTitle=()=>stages[Math.max(S.continent.dawn||0,...S.continent.milestones.map(m=>m.level))]
 const territoryCount=()=>S.continent.states.filter(n=>n.capital>=0).length
 const peopleOf=arr=>arr.reduce((s,c)=>s+ppl(c),0)
 const flagsOf=arr=>new Set(arr.map(c=>c.owner)).size

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<link rel="icon" href="data:,"><title>苔风谷 · 自生长的像素世界</title>
+<link rel="icon" href="data:,"><title>苔风谷 · 从篝火到群星</title>
 <style>
 *{box-sizing:border-box}
 :root{color:#503323;--ink:#513626;--edge:#513629;--paper:#fff1ce;--rim:#dfa658;--p:22px;font:15px "Microsoft YaHei","PingFang SC",sans-serif}
@@ -1216,6 +1216,31 @@ background:linear-gradient(#254454,#142e3e);color:#ffedc5;border:2px solid #1727
 #cabinet13 .ways15 small{color:inherit}
 @media(max-width:640px){.trail15{grid-template-columns:repeat(3,1fr);font-size:13px}.ways15{grid-template-columns:1fr}.camp15{padding-top:0}}
 
+</style><style>
+#cabinet13 .tech16{display:grid;gap:14px;margin:14px 0}
+#cabinet13 .eraLink16{width:100%;padding:10px;color:#fee1a0;margin-bottom:12px;background:linear-gradient(95deg,#225451,#283952)}
+.branch16{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+#cabinet13 .branch16 button{display:grid;gap:8px;white-space:normal;height:auto;padding:12px 6px}
+#cabinet13 .branch16 .picked13{background:#224e4e;border-color:#96dec5;color:#ffdd92}
+.exp16{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+#cabinet13 .trail15{grid-template-columns:repeat(4,1fr)}
+#manual16{width:min(740px,94vw);max-height:89dvh;background:#fff4d9;color:#493627;border:2px solid #967555;border-radius:16px;overflow:auto;padding:0;font:16px/1.85 system-ui;user-select:text;scrollbar-width:thin}
+#manual16::backdrop{background:#071523a8}
+#manual16 header{position:sticky;top:0;background:#173d3c;color:#fff0c6;display:flex;justify-content:space-between;align-items:center;padding:12px 5%;z-index:1}
+#manual16 header button{background:#34615b;color:white;padding:5px 14px;border:1px solid #93b8a8;border-radius:9px;cursor:pointer}
+#manual16 article{padding:12px 6% 36px}
+#manual16 h1,#manual16 h2{font:700 22px/1.45 system-ui;color:#255851;margin:20px 0 10px}
+#manual16 h2{border-top:1px solid #d5bc98;padding-top:18px;font-size:19px}
+#manual16 a{color:#21645a;text-decoration:underline}
+#manual16 pre{background:#1d3538;color:#f5e4ba;padding:16px;border-radius:10px;overflow:auto}
+#manual16 ul,#manual16 ol{padding-left:22px}
+#manual16 li{margin-bottom:9px}
+#manual16 p{margin:12px 0}
+#manual16 nav{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:14px}
+#manual16 h2{scroll-margin:80px}
+#birth [data-manual]{width:100%;margin-top:8px}
+@media(max-width:690px){.branch16{grid-template-columns:repeat(2,1fr)}#cabinet13 .trail15{font-size:12px}#manual16{font-size:15px}}
+
 </style>
 </head>
 <body>
@@ -1238,9 +1263,14 @@ background:linear-gradient(#254454,#142e3e);color:#ffedc5;border:2px solid #1727
 <div id="zoom"><button class="panel square" data-do="resetCam" id="center" title="回到村庄中心"></button><div class="panel"><button data-do="in" title="放大">+</button><button data-do="out" title="缩小">−</button></div></div>
 <aside class="panel" id="drawer" hidden><header><span id="heading"></span><button id="close" title="关闭（Esc）" data-do="close">×</button></header><div class="tabbar" id="tabs" hidden></div><div id="worldSearch" hidden><input id="finder" type="search" aria-label="搜索地图"><button data-world="clearsearch">清空</button></div><div id="content"></div></aside>
 <aside id="timeveil" hidden><div class="panel"><h2>七海时光</h2><div id="flightHint"></div><progress id="flightBar" max="1"></progress><p id="flashStory"></p><button data-world="stopjump">在这里停下</button></div></aside>
-<dialog id="cabinet13" aria-label="汽笛与议会 · 国家执政"></dialog><dialog id="family12" aria-label="万家灯火 · 家族档案"></dialog><dialog id="annals11" aria-label="列国兴衰"></dialog><dialog id="war10" aria-label="七洲战史"></dialog><dialog id="system9"></dialog><div id="toast" hidden></div><dialog id="birth" class="panel"></dialog>
+<dialog id="cabinet13" aria-label="从篝火到群星 · 国家执政"></dialog><dialog id="family12" aria-label="万家灯火 · 家族档案"></dialog><dialog id="annals11" aria-label="列国兴衰"></dialog><dialog id="war10" aria-label="七洲战史"></dialog><dialog id="system9"></dialog><div id="toast" hidden></div><dialog id="birth" class="panel"></dialog>
+<dialog id="manual16" aria-label="游戏说明"><header><b>苔风谷　/　README</b><button data-manual="close">返回 ×</button></header><article><h1>苔风谷 · 从篝火到群星</h1><nav><a href="#manualPart0">第一次进入山谷</a><a href="#manualPart1">从石器到超维的 20 个时代</a><a href="#manualPart2">科技路线与文明倒退</a><a href="#manualPart3">远征和创世</a><a href="#manualPart4">和朋友开一局</a><a href="#manualPart5">存档与连接</a><a href="#manualPart6">本地运行和部署</a></nav><p><a href="https://29-hs.github.io/mosswind-valley/" rel="noopener noreferrer" target="_blank">打开游戏</a> · <a href="https://github.com/29-hs/mosswind-valley" rel="noopener noreferrer" target="_blank">查看源码</a></p><p>在七洲的 640 座城市里，64 个国家各自发展。你可以跟随一个家族，见证几代人的命运，也可以执掌一国，决定它要把资源花在粮仓、学校还是远征船上。</p><h2 id="manualPart0">第一次进入山谷</h2><ol><li>在创世页给世界起名，选开场时代和世界底色。想看完整演化就从石器时代开始，想直接办工厂就选蒸汽时代，想探索星球就选星际探索时代或之后的时代。</li><li>点「下一步」设定八位居民的性格和心愿，或点「直接进入世界」。开场时代决定各国的知识起点，七洲的国家和城市从开局就存在。</li><li>拖动地图移动视角，用滚轮或缩放键拉近。点城市查看当地居民与产业。单机可用空格暂停，打开「显迹」可以消耗神力改变世界。</li><li>点「执政」，选择一个国家并开始执政。用「一天」观察结算，想快进可选「七天」或「连续」。交还内阁后，国家继续自主发展。</li></ol><h2 id="manualPart1">从石器到超维的 20 个时代</h2><p>各国独立积累知识，稳定、粮食、盟友和研究路线都会影响速度。下面四段可以作为一局游戏的四个目标。</p><ul><li><strong>建立聚落</strong>　石器 → 农业 → 青铜 → 铁器 → 封建 → 文艺复兴 → 大航海。选择发展重心，缺粮就增加收获，缺钱就增加国库收入，局势稳定时传授技艺。</li><li><strong>建设工业强国</strong>　蒸汽 → 电气 → 世界大战 → 原子 → 信息。蒸汽时代开放工业内阁。先检查市场缺货和原料，再投建工厂。电网提高产量，原子时代的威慑降低争端概率。</li><li><strong>迎接自动化</strong>　人工智能 → 生物科技 → 聚变。自动化提高产量，也减少岗位。留意就业与民生。之后城市人口加快增长，聚变能源帮助降低烟霾。</li><li><strong>走向群星</strong>　星际探索 → 行星文明 → 恒星文明 → 银河文明 → 超维文明。探索新星、派遣移民、收集恒星能源，再通过星门缩短航程。超维文明能创造新世界，也可能拒绝神迹。</li></ul><h2 id="manualPart2">科技路线与文明倒退</h2><p>蒸汽时代前在执政页下方选路线，之后进入内阁「科技」。军事补充预备兵，生态增加粮食并修复环境，科研加快发现，经济增加收入，信仰恢复宗教热忱。</p><p>每国同时钻研一条路线。每日积累 1 点，达到 5、14、30 点时分别升级。中途切换保留积累。科技路线与工业内阁里的具体工业技术可以同时研究。</p><p>民心低于 28 且处于战争、断粮或国库少于 150 金，或者至少一半城市受灾时，研究暂停，危机每天增加一点。安定一天消退一点。累积到 5 点会倒退一个时代。失落的技术会留下遗迹，重建期间基础研究速度翻倍。退回大航海时代时工业生产暂停，重返蒸汽时代后恢复。</p><h2 id="manualPart3">远征和创世</h2><p>进入内阁「科技」查看星际远征。一次只能进行一项任务，银河文明起工期减半。</p><ul><li><strong>深空勘探</strong>需要 1200 金和 4 天。发现一颗星球，星系已满时带回知识。</li><li><strong>建立殖民地</strong>需要行星文明、2200 金和 6 天。首都至少要有 1300 人，其中 120 人迁往新家园。存续的据点会带来收入。</li><li><strong>孕育新世界</strong>需要超维文明、5000 金和 10 天。新世界拥有自己的地貌和文明，星系最多容纳 6 颗星球。</li></ul><p>单机可以打开星系地图查看或编辑星球。联机可以发起远征并查看同步的文明与移民统计，地图编辑仅在单机开放。</p><h2 id="manualPart4">和朋友开一局</h2><ol><li>从创世页或顶部「联机」进入大厅。房主填写昵称，选择时代，点击「创建新世界」。</li><li>房主点「复制邀请」，把链接私发给朋友。朋友打开链接，使用不同昵称并点「加入房间」。也可在大厅粘贴邀请码。请只加入可信房主的房间。</li><li>各自选择空闲国家，也可以旁观。最多 8 人执政，含旁观者共 12 人。房间内可以聊天、准备、回应外交提议。准备状态供房主参考。</li><li>时间由房主统一推进。房主请保持页面在前台。短暂断线会尝试重连，请勿刷新。更新版本后双方都请先刷新游戏，再开新房间。</li></ol><h2 id="manualPart5">存档与连接</h2><p>单机存档留在当前浏览器的当前站点。在设置里可以切换世界、导出或导入存档。网页版和本地文件的存档互相独立。旧版世界首次载入时会转换时代进度，建议提前导出备份。</p><p>联机会另开临时世界，不覆盖单机存档。房主浏览器负责模拟，结束房间后联机进度不保留。邀请链接等同入场凭证，请勿公开。连接失败时请确认双方都能访问游戏和<a href="https://mosswind-rooms.mosswind-valley.workers.dev/health" rel="noopener noreferrer" target="_blank">房间服务</a>。</p><h2 id="manualPart6">本地运行和部署</h2><p>下载 <a href="https://github.com/29-hs/mosswind-valley/blob/main/docs/index.html" rel="noopener noreferrer" target="_blank">单文件游戏</a> 即可离线单机，联机仍需网络。开发时使用近期版本的 Node.js 和 Chrome，在项目目录运行以下命令。</p><pre>npm ci
+npm test
+npm run build
+node scripts/local.mjs
+</pre><p>打开 <a href="http://127.0.0.1:8787/" rel="noopener noreferrer" target="_blank">本机游戏</a>，用两个独立窗口联调。重新构建后重启本机服务。修改 README.md 后重新构建，说明会一起嵌入游戏。</p><p>GitHub Pages 发布 docs 目录。Cloudflare Worker 通过 WebSocket 转发指令、聊天和压缩世界快照。Durable Object 暂存房间和席位信息，服务端不保存游戏快照或聊天记录。</p><p>自行部署时在 wrangler.jsonc 中配置 PAGE_ORIGIN，运行 npm run deploy:worker。在 src/config14.js 中设置自己的房间服务和游戏地址，然后重新构建并发布。默认允许公开创建房间，请留意服务用量，不要提交令牌和个人存档。</p></article></dialog>
 <dialog id="room14" aria-labelledby="roomTitle14">
-<header><strong id="roomTitle14">七洲联机大厅</strong><button data-net="hide" aria-label="收起">×</button></header>
+<header><strong id="roomTitle14">七洲联机大厅</strong><button data-manual="open">说明</button><button data-net="hide" aria-label="收起">×</button></header>
 <section id="entry14">
 <p>与朋友执掌不同国家，在同一张地图上建设、贸易与谈判。</p>
 <label>你的昵称<input id="nick14" maxlength="12"></label>
@@ -3329,7 +3359,7 @@ function paintSky(){
 }
 function showRitual(edit){
  let r=ritual
- $('birth').innerHTML=`<div class="sky"><canvas width="276" height="66" id="sky"></canvas><h2>${edit?'初生的灵魂':'苔风谷 · 文明之初'}</h2><span>${edit?'故乡的八位居民　·　赋予心愿':'七洲与群岛　·　64 国　·　640 城'}</span></div><div class="scroll">`+
+ $('birth').innerHTML=`<div class="sky"><canvas width="276" height="66" id="sky"></canvas><h2>${edit?'初生的灵魂':'苔风谷 · 从篝火到群星'}</h2><span>${edit?'故乡的八位居民　·　赋予心愿':'七洲与群岛　·　64 国　·　640 城'}</span></div><div class="scroll">`+
  (edit?`<div class="split"><b>八位居民的性格与心愿</b><button data-ritual="shuffle">↻ 重新抽取</button></div>
  <div class="souls">${r.souls.map((p,i)=>`<div>${pic(i,42)}<b>${firstNames[i]}</b><select aria-label="${firstNames[i]}性格" data-trait="${i}">${options(traits.map((t,j)=>[j,t]),p.trait)}</select><select aria-label="${firstNames[i]}心愿" data-wish="${i}">${options(Object.keys(ideas).map(k=>[k,wishes[k]]),p.wish)}</select></div>`).join('')}</div>
  <button data-ritual="finish" class="action ink">唤醒他们　✦　降下第一场雨</button>
@@ -3340,7 +3370,7 @@ function showRitual(edit){
  <label><input type="checkbox" id="rivals9" ${r.rivals?"checked":""}> 允许其他神明降临七洲</label><label><input type="checkbox" id="create9" ${r.stars?"checked":""}> 创世后直接进入自由星球编辑器</label>
  <p id="toneDesc">${toneText[r.tone]}</p>
  <button data-ritual="next" class="action ink">下一步　·　塑造八位居民　→</button>
- <button data-net="open" class="action">联机大厅 · 创建 / 加入</button><div class="split"><button data-ritual="import">导入存档</button>${S.created?'<button data-ritual="cancel">返回原世界</button>':'<button data-ritual="quick">直接进入世界</button>'}</div>`)+'</div>'
+ <button data-net="open" class="action">联机大厅 · 创建 / 加入</button><div class="split"><button data-ritual="import">导入存档</button>${S.created?'<button data-ritual="cancel">返回原世界</button>':'<button data-ritual="quick">直接进入世界</button>'}</div><button data-manual="open">游戏说明 · README</button>`)+'</div>'
  bindEra15('era15');paintSky()
 }
 function ritualClick(d){
@@ -3885,7 +3915,7 @@ function imperialDay(){
    if(w.market&&!early15(a)&&!early15(b)){
     if(compact13(a.id,b.id))e.trust=Math.max(0,e.trust)
     if(e.trust< -47&&e.until<S.time&&ongoing<14)contest13(a.reserve>b.reserve?a:b,a.reserve>b.reserve?b:a,0)
-   }else if(e.trust< -41&&e.until<S.time&&ongoing<20&&mobilize(e,a.reserve>b.reserve?a.id:b.id))ongoing++
+   }else if(e.trust< -41&&(Math.max(a.culture,b.culture)<10||wr(4)===0)&&e.until<S.time&&ongoing<20&&mobilize(e,a.reserve>b.reserve?a.id:b.id))ongoing++
   }
   if(!(e.embargo>S.time)&&!e.war&&e.trust>-22&&(e.border||e.b<3)&&a.nature!==5&&b.nature!==5){
    let trade=(e.pact?110:47)+(a.focus===1||b.focus===1?45:0)
@@ -4215,7 +4245,7 @@ function newContinent(){
  if(upgrade){
   for(let c of w.cities)for(let k of geo.neighbors[c.id])if(c.owner!==province(k).owner)ensureEdge(c.owner,province(k).owner)
  }
- buildShipping(w,upgrade);activeFrontiers();awakenWitnesses(w);awakenAges(w);if(typeof awaken8==="function")awaken8(w);if(typeof init9==="function")init9(w);if(typeof init10==="function")init10(w)
+ buildShipping(w,upgrade);activeFrontiers();awakenWitnesses(w);awakenAges(w);upgrade16(w);if(typeof awaken8==="function")awaken8(w);if(typeof init9==="function")init9(w);if(typeof init10==="function")init10(w)
  if(typeof daily11==="function"&&!w.annals){w.annals={frames:[]};daily11(w)}
  if(typeof setup12==="function")setup12(w)
  if(upgrade){
@@ -4251,6 +4281,7 @@ function checkSeas(c){
  if(!large)return
  if(c.market)check13(c,fail,valid,city,state)
  if(c.clans)check12(c,fail,valid,city,state)
+ validate16(c,fail,valid)
  if(c.annals)check11(c,fail)
  if(c.archive)check10(c,fail)
  if(c.nine)check9(c,fail)
@@ -4260,7 +4291,7 @@ function checkSeas(c){
   for(let k of ['creeds','rites','trees','heroes','relics','crises','records','missions'])if(!Array.isArray(a[k]))fail()
   if(!valid(a.patron,7)||a.creeds.length!==regions.length||a.creeds.some((r,i)=>r.zone!==i||r.story&&!city(r.city)))fail()
   if(z&&(z.sides.length!==2||z.sides.some(ids=>!Array.isArray(ids)||ids.some(i=>!state(i)))||!city(z.cap)||z.prizes.some(i=>!city(i))))fail()
-  if(c.states.some(n=>!valid(n.culture,9)||!valid(n.sect,7)||!n.commander))fail()
+  if(c.states.some(n=>!valid(n.culture,c.v16?20:9)||!valid(n.sect,7)||!n.commander))fail()
  }
  for(let k of ['changes','lanes','watch','portLog','highlights','fables','chapters','milestones'])if(!Array.isArray(c[k]))fail()
  if(!c.ocean||!Number.isFinite(c.ocean.arrivals+c.ocean.raids)||c.lanes.length>fleetTitles.length||c.watch.some(i=>!state(i)))fail()
@@ -4479,9 +4510,221 @@ function shippingTick(){
 
 </script>
 <script>
+// Name, landmark, equipment, knowledge threshold, daily benefit, food and income policies.
+const eras16=[
+ ['石器时代','篝火营地','石矛',0,'围猎与采集维持聚落。','采集与狩猎','磨制石斧'],
+ ['农业时代','灌溉农场','猎弓',32,'灌溉让各地每日多收 80 粮。','开垦农田','烧制陶器'],
+ ['青铜时代','青铜工坊','青铜战斧',84,'工坊向国库每日缴纳 40 金。','兴修水渠','铸造铜器'],
+ ['铁器时代','冶铁炉','铁甲军团',142,'军团每日补充 24 名预备兵。','铁犁深耕','锻造铁器'],
+ ['封建时代','封建城堡','重骑兵',211,'各地庄园每日再贡献 110 粮。','经营庄园','建造水磨'],
+ ['文艺复兴','印刷学社','火绳枪',296,'印刷术每天增加 2 点知识。','改良农具','印刷书籍'],
+ ['大航海时代','远洋船坞','风帆战舰',398,'每座海港每天带来 32 金。','扩建渔港','开辟商路'],
+ ['蒸汽时代','蒸汽铁路','野战炮',518,'执政后开放工厂、商品市场和议会。'],
+ ['电气时代','城市电网','装甲车',655,'电网令工业品产量提高 12%。'],
+ ['世界大战时代','航空基地','战机编队',810,'战时额外动员 65 名预备兵。'],
+ ['原子时代','核电站','核威慑',985,'威慑让邻国更少主动挑起争端。'],
+ ['信息时代','数据中心','卫星侦察',1180,'借助网络，每个领先的友邦每天额外传播 1 点知识。'],
+ ['人工智能时代','智能工厂','无人机群',1395,'自动化再增产 18%，岗位需求下降 10%。'],
+ ['生物科技时代','生命研究院','医疗无人机',1630,'每座城市每天多接纳 12 名新居民。'],
+ ['聚变时代','聚变能源塔','等离子护盾',1885,'清洁能源使每城每日额外消散 4 点烟霾。'],
+ ['星际探索时代','轨道发射场','轨道支援',2160,'国库充裕时发射飞船，开启星外远征。'],
+ ['行星文明','轨道电梯','行星卫队',2460,'可以派遣殖民船，每座存续的殖民地每天送回 180 金。'],
+ ['恒星文明','戴森环','恒星舰队',2785,'恒星能源每日为国库带来 420 金。'],
+ ['银河文明','虫洞星门','跃迁舰队',3135,'星门将远征工期减半，殖民收益翻倍。'],
+ ['超维文明','创世中枢','维度屏障',3510,'文明可以孕育自主演化的新世界，也可能拒绝神迹。']
+]
+const stages=eras16.map(a=>a[0]),discoveries=eras16.map(a=>a[1]),arms8=eras16.map(a=>a[2]),techCost=eras16.map(a=>a[3])
+const paths16=[['军事','后备兵','军团训练','防线协同'],['生态','粮仓','林地恢复','净化空气'],['科研','学堂','实验室','开放学术'],['经济','集市','银行','商业网络'],['信仰','祭坛','神殿','朝圣之路']]
+function newCivil16(n){
+ return {branch:[0,3,4,2,1,1][n.nature]??2,depth:[0,0,0,0,0],peak:n.culture,strain:0,ruins:0,mission:0,end:0,worlds:0}
+}
+function upgrade16(w){
+ if(w.v16)return
+ const map=[0,1,2,4,6,7,8,11,15],cost=[0,32,84,159,265,418,636,914,1270]
+ for(let n of w.states){
+  const old=n.culture,k=map[old],ratio=old===8?0:clamp((n.insight-cost[old])/(cost[old+1]-cost[old]),0,1)
+  n.culture=k;n.insight=techCost[k]+ratio*(techCost[k+1]-techCost[k])
+  n.civ=newCivil16(n)
+ }
+ if(w.dawn!=null)w.dawn=map[w.dawn]
+ for(let m of w.milestones)m.level=map[m.level]??0
+ for(let f of w.annals?.frames||[])for(let row of f.data)row[7]=map[row[7]]??0
+ for(let p of w.nine?.stars||[]){
+  p.tech=map[p.tech]??0
+  for(let t of p.tribes)t.tech=map[t.tech]??0
+ }
+ w.v16=true
+}
+function validate16(w,fail,valid){
+ if(!w.v16)return
+ for(const n of w.states){
+  const x=n.civ
+  if(!x||!valid(x.branch,5)||!valid(x.peak,20)||x.peak<n.culture||!Array.isArray(x.depth)||x.depth.length!==5||!x.depth.every(v=>valid(v,31))||!valid(x.mission,4)||!valid(x.strain,6)||!Number.isFinite(x.end+x.ruins+x.worlds+n.insight))fail()
+ }
+}
+function rank16(x,i){return x.depth[i]>=30?3:x.depth[i]>=14?2:x.depth[i]>=5?1:0}
+function progress16(n){
+ let k=n.culture
+ return k===19?100:clamp(Math.floor(100*(n.insight-techCost[k])/(techCost[k+1]-techCost[k])),0,99)
+}
+function story16(n,line){
+ worldLine('纪元',countryName(n.id)+line,n.capital)
+ if(n.cab)post13(n,'文明',line)
+ if(here13(n)&&desk13)desk13.alert=true
+}
+function cycle16(n,owned){
+ let x=n.civ,k=n.culture,i=x.branch
+ if(x.depth[i]<30)x.depth[i]++
+ if(!here13(n)&&x.depth[i]===30&&x.depth.some(v=>v<30))x.branch=(i+1)%5
+ let [mil,eco,sci,cash,faith]=paths16.map((_,j)=>rank16(x,j))
+ let war=relationsFor(n.id).some(e=>e.war)
+ let crisis=(n.stability<28&&(!n.grain||war||n.gold<150))||owned.filter(c=>c.ruin>0).length*2>=owned.length
+ x.strain=crisis&&k>0?x.strain+1:Math.max(0,x.strain-1)
+ if(x.strain>=5){
+  x.strain=0;x.ruins++;x.peak=Math.max(x.peak,k)
+  n.culture=--k;n.insight=techCost[k]
+  seat(n.id).eco.ruins=true
+  if(k===6&&n.cab&&S.continent.dawn!=null){
+   let a=S.continent.market
+   a.deals=a.deals.filter(q=>q.from!==n.id&&q.to!==n.id)
+   a.plays=a.plays.filter(q=>q.from!==n.id&&q.to!==n.id)
+   n.cab.pending=null
+  }
+  story16(n,'在长期危机中退回'+stages[k]+'，遗迹保存了失落的技艺。')
+  return false
+ }
+ n.reserve=Math.min(16000,n.reserve+mil*15+(k>=3?24:0)+(k>=9&&war?65:0))
+ n.gold+=cash*48+(k>=2?40:0)+(k>=6?owned.filter(c=>geo.ports.has(c.id)).length*32:0)+(k>=17?420:0)
+ n.grain=Math.min(60000,n.grain+eco*65+(k>=1?80:0)+(k>=4?110:0))
+ if(faith&&day()%(5-faith)===0)n.zeal=Math.min(100,n.zeal+1)
+ if(eco>=2||k>=13)for(let c of owned){
+  if(eco>=2)c.eco.wood=Math.min(100,c.eco.wood+1)
+  if(k>=13)c.urban+=12
+  c.eco.smog=Math.max(0,c.eco.smog-(eco===3?2:0)-(k>=14?4:0))
+ }
+ if(k>=16)for(let p of S.continent.nine.stars)if(p.tribes.some(t=>t.origin===n.id&&t.pop))n.gold+=k>=18?360:180
+ if(x.mission&&day()>=x.end)finish16(n)
+ if(k>=15&&S.continent.nine.stars.length<4&&!x.mission&&!here13(n)&&day()%31===n.id%31&&n.gold>9500)command16(n,k===19&&!x.worlds?7:k>=16?6:5)
+ if(k===19&&n.zeal<50&&!n.rebel){n.rebel=true;story16(n,'的创世中枢宣布独立，拒绝神迹。')}
+ if(crisis)return false
+ n.insight+=sci*1.4+(k>=5?2:0)+(k>=11?relationsFor(n.id).filter(e=>e.pact&&nation(warSide(e,n.id)).culture>k).length:0)
+ return true
+}
+const trips16=[['深空勘探',15,1200,4],['建立殖民地',16,2200,6],['孕育新世界',19,5000,10]]
+function command16(n,i){
+ const x=n.civ
+ if(!Number.isInteger(i)||i<0||i>7||n.capital<0)return [false,'无效的文明决策。']
+ if(i<5){
+  x.branch=i
+  return [true,'转向'+paths16[i][0]+'路线。已有积累保留。']
+ }
+ const [name,era,cost,time]=trips16[i-5]
+ if(x.mission||n.culture<era||n.gold<cost||i===7&&S.continent.nine.stars.length>=6)return [false,'时代、资金或星球空位不足，或已有远征在途。']
+ if(i===6&&seat(n.id).urban<1300)return [false,'首都人口不足。']
+ n.gold-=cost;x.mission=i-4;x.end=day()+Math.ceil(time/(n.culture>=18?2:1))
+ return [true,name+'已经开始，第 '+x.end+' 天完成。']
+}
+function seedPlanet16(n,create){
+ let stars=S.continent.nine.stars,seed=(S.origin+1753*(1+stars.length)+day()*11+n.id)>>>0
+ let p={name:(create?'镜界':'远星')+'·'+(stars.length+1),seed,rng:seed,count:4,width:96,water:48,initial:60,tech:2,mode:0,climate:0,rich:2,conflict:10,tribes:[],visitors:[],animals:[],log:[],winter:0,rebirth:0,cycle:1}
+ let grid=kernel9(p)
+ p.land=encode9(grid);p.own=encode9(new Uint8Array(grid.length))
+ for(let i=0;i<(create?6:2);i++)found9(p,randomSite9(p))
+ flush9(p);stars.push(p)
+ event9(p,countryName(n.id)+(create?'孕育了这个世界。':'的探测船进入轨道。'))
+ return p
+}
+function finish16(n){
+ let x=n.civ,i=x.mission,stars=S.continent.nine.stars
+ x.mission=0
+ let fail=()=>{n.gold+=trips16[i-1][2];story16(n,'的远征未能完成，资金已退回。')}
+ if(n.culture<trips16[i-1][1]||i===3&&stars.length>=6)return fail()
+ if(i===2){
+  if(seat(n.id).urban<1300)return fail()
+  let p=stars.find(p=>!p.visitors.includes(n.id)&&!p.winter&&randomSite9(p)>=0)
+  if(!p&&stars.length<6)p=seedPlanet16(n,false)
+  if(!p||!found9(p,randomSite9(p),n.id))return fail()
+  seat(n.id).urban-=120;p.visitors.push(n.id);flush9(p)
+  story16(n,'的 120 名移民在'+p.name+'建立据点。')
+ }else if(stars.length<6){
+  let p=seedPlanet16(n,i===3)
+  if(i===3)x.worlds++
+  story16(n,(i===3?'创造了':'发现了')+p.name+'。')
+ }else{n.insight+=45;story16(n,'完成深空巡航，带回 45 点知识。')}
+ n.orbit++
+}
+function panel16(n){
+ let k=n.culture,x=n.civ,pc=progress16(n)
+ let summary=k===19?'文明已抵达超维时代':discoveries[k+1]+' · '+pc+'%'
+ let status=x.strain?'危机持续度 '+x.strain+' / 5，研究可能停滞。':k<x.peak?'正在重建，遗迹使研究翻倍。':'研究进度由各国独立积累。'
+ let tree=paths16.map(([name,...nodes],j)=>{
+  let rank=rank16(x,j)
+  return btn13('civil/'+j,'<b>'+name+' · '+rank+'/3</b>'+bar13(x.depth[j]/30*100)+'<small>'+(rank===3?'已掌握':nodes[rank]+'　'+x.depth[j]+'/'+[5,14,30][rank])+'</small>',j===x.branch?'picked13':'')
+ }).join('')
+ let stars=S.continent.nine.stars
+ let space=k<15?'':section13('星际远征',tip13(x.mission?trips16[x.mission-1][0]+' · 第 '+x.end+' 天完成':'发现新星、派遣移民，或创造独立演化的文明。星系最多容纳 6 颗星球。')+
+ '<div class="exp16">'+trips16.map(([name,era,cost,t],i)=>btn13('civil/'+(i+5),name+' · '+(era>k?stages[era]:cost+' 金 / '+Math.ceil(t/(k>=18?2:1))+' 天'),era<=k?'gold13':'',!!x.mission||era>k||n.gold<cost||i===2&&stars.length>=6)).join('')+'</div>'+
+ stars.map((p,i)=>pair13(p.name,p.tribes.filter(t=>t.pop).length+' 支文明 · '+fullNumber(p.tribes.filter(t=>t.pop&&t.origin===n.id).reduce((s,t)=>s+t.pop,0))+' 本国移民')).join('')+(!net14&&stars.length?btn13('stars16','打开星系地图 →'):'') ,n.orbit+' 次任务')
+ return '<div class="tech16">'+section13(stages[k]+' · '+discoveries[k],tip13(eras16[k][4])+pair13(k<19?'下一站 · '+stages[k+1]:'文明顶点',summary)+bar13(pc)+tip13(status+' 历史巅峰 · '+stages[x.peak]+'　衰退 '+x.ruins+' 次')+
+ '<div class="branch16">'+tree+'</div>'+tip13('选择一条路线，每日积累 1 点，达到 5、14、30 点时升级。每级分别增加每日兵源 15、粮食 65、知识 1.4、收入 48 金，或加快信仰恢复。切换保留进度。')+
+ tip13('民心低于 28 且处于战争、断粮或国库不足 150 金，或半数领地受灾时，危机累积。达到 5 点倒退一个时代，安定一天消退一点。'),paths16[x.branch][0]+'路线')+space+'</div>'
+}
+// All landmarks use the same 72 x 76 pixel grid and ground baseline as the atlas.
+function landmark16(k,large,col){
+ const ink='#202e3e',stone='#edce9d',shine='#a1f8ef',gold='#ffd16e'
+ g.save()
+ if(!large){g.translate(16,29);g.scale(.55,.55)}
+ shadow(36,64,31,7)
+ const block=(x,y,w,h,c)=>{rect(x,y,w,h,ink);rect(x+2,y+2,w-4,h-4,c)}
+ if(k<4){
+  for(let i of [19,51]){
+   block(i-11,47,22,16,k===3?'#ac8471':stone)
+   for(let j=0;j<15;j++)rect(i-j,34+j,1+j*2,2,j%4===0?'#995830':'#dc9448')
+   rect(i-3,53,6,10,ink)
+  }
+  if(k===0){rect(28,64,16,3,brown);oval(36,59,5,7,'#ed6c2b');oval(36,61,3,5,gold)}
+  if(k===1)for(let x=11;x<62;x+=5){rect(x,60,2,7,'#787933');rect(x-1,58,4,4,gold)}
+  if(k>=2){block(28,35,16,31,k===2?'#c77548':'#7c8492');rect(32,54,8,10,'#ff933b');rect(35,57,3,7,gold)}
+ }else if(k<11){
+  for(let x of [17,40]){
+   block(x,19,10,33,'#ae593b')
+   for(let y of [22,29])rect(x+2,y,6,3,stone)
+  }
+  block(9,42,54,23,k===7?'#b76140':'#608597')
+  for(let j=0;j<3;j++){
+   for(let i=0;i<16;i++)rect(10+17*j+i,42-Math.floor(i/2),1,2+Math.floor(i/2),ink)
+   rect(14+j*17,47,11,6,gold);rect(17+j*17,56,5,9,ink)
+  }
+  if(k===8){rect(34,22,2,44,ink);rect(25,27,20,3,ink);rect(28,22,3,6,shine)}
+  if(k===9){rect(24,15,34,4,ink);rect(39,8,5,19,ink);rect(30,16,18,2,col)}
+  if(k===10){for(let y=0;y<31;y++){let h=9+Math.floor((y-9)**2/48);rect(51-h,36+y,h*2,1,ink);rect(53-h,36+y,h*2-4,1,'#c6d7cb')}}
+ }else{
+  const glass=k<14?'#40798d':k<18?'#446a9e':'#66529b'
+  for(let j of [0,2,1]){
+   let x=9+17*j,y=j===1?18:34+j*3
+   block(x,y,20,66-y,glass)
+   rect(x+3,y+3,3,60-y,'#79b7be')
+   for(let a=y+6;a<62;a+=6)rect(x+9,a,8,2,a%4?shine:gold)
+  }
+  if(k===12){for(let a of [17,51]){block(a-6,26,13,10,col);rect(a-2,29,6,3,shine);rect(a,18,2,8,ink);rect(a-2,17,6,3,gold)}}
+  if(k===13){oval(25,50,16,14,ink);oval(25,50,14,12,'#68a988');oval(21,45,5,3,shine)}
+  if(k===14||k>=17){
+   oval(36,31,14,14,ink);oval(36,31,11,11,k>=18?'#bda4ff':gold)
+   oval(36,31,7,7,k>=18?'#271f51':'#f78647')
+   oval(36,31,3,3,cream)
+   rect(12,29,48,2,shine)
+  }
+  if(k===15){block(46,26,12,33,cream);rect(49,19,6,9,col);rect(50,33,4,6,navy);rect(49,59,6,8,'#ffa641')}
+  if(k===16){rect(50,5,3,56,shine);block(43,13,17,9,stone);rect(42,5,19,3,ink)}
+  if(k===19)for(let x of [9,59]){rect(x,10,2,14,gold);rect(x-5,16,12,2,gold)}
+ }
+ if(large){rect(34,6,2,28,ink);block(34,3,18,12,col);rect(37,6,4,4,cream)}
+ g.restore()
+}
+
+</script><script>
 // Long-lived records sit above the short rolling world log.
-const stages=['石器时代','农业时代','青铜时代','封建时代','大航海时代','工业时代','电气时代','信息时代','太空时代']
-const discoveries=['篝火营地','灌溉农场','青铜工坊','封建城堡','经纬海图','蒸汽铁路','城市电网','信息网络','轨道空间站']
+
 const monuments=['千穗水渠','永昼星塔','万木书廊','太阳之门','明月长桥','云上天坛','黑石巨像','七彩灯塔']
 function rememberWorld(type,msg,city){
  const w=S.continent
@@ -4496,11 +4739,13 @@ function rememberWorld(type,msg,city){
 }
 function advanceCulture(n,owned){
  const w=S.continent
- n.insight=(n.insight||0)+discoveryRate(n,owned)*(early15(n)&&n.path15===2?1.6:1)
+ if(!cycle16(n,owned))return
+ n.insight=(n.insight||0)+discoveryRate(n,owned)*(n.civ.peak>n.culture?2:1)*(early15(n)&&n.path15===2?1.6:1)
  let thresholds=techCost,k=n.culture||0
- if(k<8&&n.insight>=thresholds[k+1]){
+ if(k<19&&n.insight>=thresholds[k+1]){
   n.culture=k+1
   nextEra15(n,owned)
+  n.civ.peak=Math.max(n.culture,n.civ.peak)
   if(!w.milestones.some(m=>m.level===k+1)){
    w.milestones.push({level:k+1,id:n.id,time:S.time})
    worldLine('纪元',countryName(n.id)+'率先建成'+discoveries[k+1]+'，世界步入'+stages[k+1]+'。',n.capital)
@@ -5321,7 +5566,8 @@ function peak(x,y,h,snow){
 }
 const tokenCache={}
 function stronghold(kind,t){
- let key=kind+'-'+t
+ let era=nation(t)?.culture??0
+ let key=kind+'-'+t+'-'+era
  if(tokenCache[key])return tokenCache[key]
  let old=g,c=layer(72,76);g=c.getContext('2d')
  let col=dynasties[t][4],dark='#423134'
@@ -5332,7 +5578,8 @@ function stronghold(kind,t){
    for(let j=0;j<=w+2;j++){rect(x-j,y-h-(w+2-j)*2,2*j+1,3,dark);rect(x-j+1,y-h-(w+2-j)*2,Math.max(1,j*2-1),2,col);dot(x-j,y-h-(w+2-j)*2,cream)}
   }else for(let i=-w;i<w;i+=4)rect(x+i,y-h-2,3,4,dark)
  }
- if(kind===2){
+ if(kind&&(era<4||era>=7))landmark16(era,kind===2,col)
+ else if(kind===2){
   shadow(36,64,32,8)
   spire(36,60,9,29,true);spire(23,58,5,18,true);spire(49,58,5,18,true)
   rect(13,53,47,12,dark);rect(14,54,45,9,'#e6bc83')
@@ -5341,6 +5588,8 @@ function stronghold(kind,t){
   spire(36,66,7,13,true);oval(36,62,3,4,dark);rect(33,62,7,5,dark)
   rect(36,3,1,12,dark);rect(37,3,12,7,dark);rect(37,4,11,5,col);rect(38,5,3,3,'#fff3ac')
   detailToken(t)
+  if(era===5){oval(36,26,10,9,dark);oval(36,26,8,7,'#59a099');rect(35,15,3,12,cream)}
+  if(era===6){rect(4,65,62,4,'#529cac');rect(4,59,23,6,brown);rect(13,35,2,26,dark);for(let j=0;j<17;j++)rect(15,37+j,2+Math.floor(j*.72),1,cream)}
  }else if(kind===1){
   shadow(36,64,14,4);spire(32,64,5,11,true);spire(42,65,4,8,false)
  }else{
@@ -5433,7 +5682,9 @@ function urbanFrame(){
  for(let j=0;j<(night?14:Math.min(100,round(c.urban/350)+28));j++){
   metropolitanWalker(j,anim,c)
  }
- cityGrowth(c);urbanWorks13(c);drawWitness(c)
+ cityGrowth(c);urbanWorks13(c)
+ if(nation(c.owner).culture>=11)g.drawImage(stronghold(2,c.owner),875,105,180,190)
+ drawWitness(c)
  for(let x of [370,717])rotor(x,621,anim)
  if(night){
   rect(0,0,1100,700,'#17235094')
@@ -5881,14 +6132,14 @@ function surveyEmpire(i){
 </script>
 <script>
 let searchTerm='',filterZone=-1,rankBy='人口',logMode='大事',laneFilter='全部',epochIndex=-1,pastOwners=[]
-const worldTitles={nine:"众生与帝国",sky8:"远星航路",fork:"时间线与分岔",fate:"命运之书",ages:"文明与王朝",pantheon:"诸神与教派",great:"英雄与家族",guide:'汽笛与议会 · 游玩指南',time:'时光与历史',voice:'城中人',globes:'七洲与群岛',states:'列国志',country:'王廷与疆域',edict:'国家神迹',town:'城市档案',wars:'前线战报',routes:'远洋商路',route:'航海日志',history:'世界史册',creator:'造物主',charter:'世界法则'}
+const worldTitles={nine:"众生与帝国",sky8:"远星航路",fork:"时间线与分岔",fate:"命运之书",ages:"文明与王朝",pantheon:"诸神与教派",great:"英雄与家族",guide:'七洲地图 · 游玩指南',time:'时光与历史',voice:'城中人',globes:'七洲与群岛',states:'列国志',country:'王廷与疆域',edict:'国家神迹',town:'城市档案',wars:'前线战报',routes:'远洋商路',route:'航海日志',history:'世界史册',creator:'造物主',charter:'世界法则'}
 const anchorIcon=svg('M12 8v13M6 12h12M3 15c1 8 17 8 18 0M3 18v-3h3m12 0h3v3M15 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0',20)
 const globeIcon=svg('M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20',20)
 const metrics=arr=>`<div class="metrics">${arr.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>`
 const cta=(k,v,text,prime=false)=>`<button class="action ${prime?'primary':''}" data-${k}="${v}">${text}</button>`
 const backs=(k,v,t)=>`<button class="back" data-${k}="${v}">‹ ${t}</button>`
 const picks=(items,key,active)=>`<div class="seaChips">${items.map(t=>`<button data-${key}="${t}" class="${t===active?'sel':''}">${t}</button>`).join('')}</div>`
-const ageTitle=()=>stages[Math.max(0,...S.continent.milestones.map(m=>m.level))]
+const ageTitle=()=>stages[Math.max(S.continent.dawn||0,...S.continent.milestones.map(m=>m.level))]
 const territoryCount=()=>S.continent.states.filter(n=>n.capital>=0).length
 const peopleOf=arr=>arr.reduce((s,c)=>s+ppl(c),0)
 const flagsOf=arr=>new Set(arr.map(c=>c.owner)).size
@@ -6326,9 +6577,9 @@ function exportWorld(){
 }
 
 function atlasGuide(w){
- return `<div class="stateHero" style="--hue:#f8c879"><strong>汽笛与议会 · 13.0</strong><br>七洲与星环群岛　${w.cities.length} 座城　${geo.ports.size} 座港</div>
+ return `<div class="stateHero" style="--hue:#f8c879"><strong>从篝火到群星 · 16.0</strong><br>七洲与星环群岛　${w.cities.length} 座城　${geo.ports.size} 座港</div>
  <h3>执政与工业</h3>
- <p>点「执政」选择国家。首次执政后，七洲同步启用产业、物价、贸易与议会。打开内阁会暂停世界，可按天推演。回到地图后仍保留执政权，点国名可换国或交还内阁。</p>
+ <p>点「执政」选择国家。蒸汽时代前可选发展重心和科技路线，之后开放产业、市场与议会。单机打开内阁会暂停世界，联机由房主按天推进。回到地图后仍保留执政权，点国名可换国或交还内阁。</p>
  <p>总览会根据本地供需推荐工程。也可以先在市场找短缺商品，到工业页选城市并投资。工厂需要劳工、原料和运力。缺货可以进口，研究蒸汽动力后可改用机器。</p>
  <p>在地图点「产业」可比较各城的工场密度、全国生活水平和十种商品的价格。点开一座城即可查看当地产业、就业和运力。</p>
  <p>议会共 100 席，51 票才可通过法案。增税、失业和高物价会激起不满，注意民间请愿与边境争端。每 28 天结算一次施政成绩。</p>
@@ -6425,7 +6676,7 @@ function streamHistory(now){
 
 </script>
 <script>
-const techCost=[0,32,84,159,265,418,636,914,1270]
+
 const cultures=['军国','海商','神权','学府','游牧','孤立']
 const ambitions=['扩张领土，优先征兵','远洋贸易，争夺港口','传播信仰，组织圣战','设立学院，加速发明','逐水草迁徙，骑兵突袭','封闭边境，加固长城']
 const gods=['生命','雷霆','烈火','潮汐','梦境','幽冥','时光']
@@ -6446,7 +6697,7 @@ function awakenAges(w){
    n.route=[0,1,2][n.id%3];n.research=0;n.orbit=0
    let old=n.culture||0
    n.culture=old?[0,2,4,5,6][old]:0
-   n.insight=Math.max(n.insight||0,techCost[n.culture])
+   n.insight=Math.max(n.insight||0,[0,32,84,159,265,418,636,914,1270][n.culture])
   }
   for(let m of w.milestones)m.level=[0,2,4,5,6][m.level]
   for(let c of w.cities){
@@ -6500,7 +6751,7 @@ function combatRatio(q){
  let n=nation(q.attacker),d=nation(q.defender),c=province(q.to)
  let [,bow,horse,siege,ship]=q.army
  let terrain=c.zone==='草原'?horse/q.count*.55:['山地','雨林','竹海'].includes(c.zone)?bow/q.count*.4-.16:c.zone==='湿地'?-.09:0
- let force=(n.culture-d.culture)*.069+Math.min(.17,n.commander.wins*.024)+(n.route===0?.09:0)-(d.nature===5?.12:0)
+ let force=(n.culture-d.culture)*.037+Math.min(.17,n.commander.wins*.024)+(n.route===0?.09:0)-(d.nature===5?.12:0)
  return clamp(.87+((q.spirit??70)-70)/230+terrain+force+siege/q.count*.8+ship/q.count*.7+(q.supply-65)/250+(q.weather==='晴朗'?0:-.108)+(n.flame>S.time?.28:0)+(q.holy?.05:0),.38,1.85)
 }
 function warAftermath(q,won){
@@ -6550,24 +6801,24 @@ function ageTick(w){
    if(cut&&q.supply<30&&q.count>70){q.count-=5;let j=q.army.indexOf(Math.max(...q.army));q.army[j]-=5}
   }
   n.grain=Math.max(0,n.grain-need)
-  q.supply=clamp(q.supply+(cut?-13:n.culture>=5?5:2),0,100)
+  q.supply=clamp(q.supply+(cut?-13:n.culture>=7?5:2),0,100)
  }
 }
 function civicTurn(w,n,owned){
  let c=seat(n.id),a=w.ages
  if(n.id>=3&&day()%5===0)n.focus=preferredFocus(n)
  
- if(n.culture>=6&&day()%4===0&&!n.prophet)n.zeal=Math.max(5,n.zeal-1)
+ if(n.culture>=8&&day()%4===0&&!n.prophet)n.zeal=Math.max(5,n.zeal-1)
  if(n.nature===5&&n.gold>800&&c.walls<8&&day()%6===0){c.walls++;n.gold-=240}
  if(n.nature===4&&day()%4===0){
   let poor=owned.find(t=>t.supply<35&&t.urban>900)
   if(poor&&poor!==c){poor.urban-=75;c.urban+=75}
  }
- if(n.nature===3&&n.gold>3500&&!n.college){n.gold-=900;n.college=c.id+1}
+ if(n.culture>=5&&n.nature===3&&n.gold>3500&&!n.college){n.gold-=900;n.college=c.id+1}
  if(n.college)n.insight+=.8
- if(n.culture>=5)n.gold+=45*owned.length
- if(n.culture>=7)n.insight+=2
- if(n.culture>=8&&day()%12===n.id%12&&n.gold>5000){
+ if(n.culture>=7)n.gold+=45*owned.length
+ if(n.culture>=11)n.insight+=2
+ if(n.culture>=15&&day()%12===n.id%12&&n.gold>5000){
   n.gold-=2700;n.orbit++
   if([1,4,10].includes(n.orbit))news7(n.orbit===4?'登月':'远星',countryName(n.id)+['','发射首艘载人飞船。','','','首次登月。','','','','','','向群星发射了探测器。'][n.orbit],c)
  }
@@ -6585,7 +6836,7 @@ function civicTurn(w,n,owned){
   let e=relationsFor(n.id).find(e=>e.pact||e.border&&e.trust>25)
   if(e){let other=nation(warSide(e,n.id));if(other.zeal<n.zeal-15){other.sect=n.sect;other.zeal+=8}}
  }
- if(n.culture>=7&&n.zeal<35&&!n.rebel){n.rebel=true;news7('弑神',countryName(n.id)+'的学者结成弑神议会，开始抵制神迹。',c)}
+ if(n.culture>=11&&n.zeal<35&&!n.rebel){n.rebel=true;news7('弑神',countryName(n.id)+'的学者结成弑神议会，开始抵制神迹。',c)}
  if(n.rebel&&n.zeal>=55)n.rebel=false
  if(n.zeal>=75&&!n.prophet){
   n.prophet=by12(c,c.soul.gen);c.temple=n.sect
@@ -6657,7 +6908,7 @@ function ageDay(w){
 }
 function enactGod(q){
  let w=S.continent,a=w.ages,c=province(q.id),n=nation(c.owner),k=q.k
- if(n.rebel&&wr(2)===0){news7('弑神',c.name+'的弑神议会截断了祭仪。',c);return}
+ if(n.rebel&&(n.culture===19||wr(2)===0)){news7('弑神',c.name+'的弑神议会截断了祭仪。',c);return}
  if(k===0){c.supply=100;c.loyalty=Math.min(100,c.loyalty+16);c.urban+=round(c.urban*.025);c.ruin=0}
  if(k===1){c.walls=Math.max(1,c.walls-2);c.guard=round(c.guard*.67)}
  if(k===2)n.flame=S.time+4320
@@ -6930,7 +7181,7 @@ function battleFrame(q){
    }
   }
  }
- if(nation(a).culture>=5)industry8(ctx,q,left)
+ if(nation(a).culture>=9)industry8(ctx,q,left)
  else for(let j=0;j<3;j++){
   let x=left-122,y=236+j*83
   for(let d of [-10,10]){oval(x+d,y,6,6,brown);oval(x+d,y,4,4,oak)}
@@ -6947,7 +7198,7 @@ function battleFrame(q){
  mapText(ctx,innerWidth/2,innerHeight*.74,q.general+' · '+(siege?'攻城中':naval?'渡海登陆':'进军中')+' · '+target.name,16)
 }
 function cityGrowth(c){
- let n=nation(c.owner),k=n.culture,port=geo.ports.has(c.id)
+ let n=nation(c.owner),k=[0,1,2,2,3,3,4,5,6,6,6,7,7,7,7,8,8,8,8,8][n.culture],port=geo.ports.has(c.id)
  if(!port&&c.river)for(let y=0;y<700;y++){
   let x=90+sin(y/90+c.river)*42;rect(x,y,16,1,'#50aec1')
  }
@@ -7038,8 +7289,8 @@ function agesPanel(w){
  let i=chosenCountry,n=nation(i),c=seat(i),k=n.culture,a=w.ages
  return `<div class="stateHero" style="--hue:${dynasties[i][4]}"><strong>${countryName(i)}</strong> · ${cultures[n.nature]}<br>${ambitions[n.nature]}<br>${n.regime||dynasties[i][5]} · ${crownName(i)} · 第 ${n.era} 任</div>
  <div class="split">${cta('world','states','选择国家')+cta('nation',i,'查看王廷',true)}</div>
- <h3>${stages[k]} · ${['军事','商贸','学术'][n.route]}路线</h3>
- ${k<8?stat('研究',clamp(100*(n.insight-techCost[k])/(techCost[k+1]-techCost[k]),0,100)):'<p>已发射 '+n.orbit+' 次太空任务。</p>'}
+ <h3>${stages[k]} · ${paths16[n.civ.branch][0]}路线</h3>
+ ${k<19?stat('研究',clamp(100*(n.insight-techCost[k])/(techCost[k+1]-techCost[k]),0,100)):'<p>已发射 '+n.orbit+' 次太空任务。</p>'}
  <p>将领 ${n.commander.name} · 胜利 ${n.commander.wins} 次<br>革命 ${n.revolts} 次 · 新村落（全球） ${a.branches}</p>
  <div class="split">${cta('world','great','英雄与家族',true)}${cta('worship',c.id,'宗教与神格')}</div>
  ${coalitionPanel(w)}<h3>文明进程 · 各国独立发展</h3>`+
@@ -7144,7 +7395,7 @@ function creedPanel(w){
 let lens8=0,brush8=-1,clean8=false,world8=null
 const layers8=['政治','自然','军事','宗教','经济','人口','生态','海贸','工业','民生','物价']
 const faith8=['#70cd89','#8d94ff','#fb684a','#49c9ef','#c672cf','#957f89','#ffd062']
-const arms8=['石矛','青铜战斧','铁甲','重骑','火枪','野战炮','装甲车','战机','轨道支援']
+
 const spells8=[
  ['隆起山脉',5,'减慢穿越该省的军队，增加矿藏'],
  ['开辟河流',4,'灌溉农田，增加森林和粮食'],
@@ -7231,10 +7482,10 @@ function politics8(w,n){
  }
 }
 function ecology8(w,c){
- let e=c.eco,n=nation(c.owner),s=c.soul,k=n.culture,industrial=k>=5&&k<8,frost=e.ice>S.time||phase()===3
+ let e=c.eco,n=nation(c.owner),s=c.soul,k=n.culture,industrial=k>=7&&k<14,frost=e.ice>S.time||phase()===3
  let mine=e.ore>0&&k>=2&&day()%3===c.id%3
  if(mine){e.ore--;n.gold+=industrial?7:3}
- e.smog=clamp(e.smog+(industrial?2:k>=8?-2:-1)-(e.wood>75?1:0),0,100)
+ e.smog=clamp(e.smog+(industrial?2:k>=14?-2:-1)-(e.wood>75?1:0),0,100)
  e.wood=clamp(e.wood+(c.ruin?2:frost?0:c.river?2:1)-(industrial?2:mine?1:0)-(e.smog>67?1:0),0,100)
  e.deer=clamp(e.deer+(e.wood>e.deer?2:-1)-Math.ceil(e.wolf/6),0,90)
  if(day()%4===c.id%4)e.wolf=clamp(e.wolf+(e.deer>e.wolf*5?1:-1),0,14)
@@ -7351,7 +7602,7 @@ function house8(n,c){
 }
 function earthPanel8(w){
  let f=w.fate,d=S.divine
- return `<div class="stateHero" style="--hue:#8ddfbe"><strong>命运之书　·　13.0</strong><br>${territoryCount()} 国　${w.cities.length} 城　全球污染 ${f.heat}%</div>
+ return `<div class="stateHero" style="--hue:#8ddfbe"><strong>命运之书　·　16.0</strong><br>${territoryCount()} 国　${w.cities.length} 城　全球污染 ${f.heat}%</div>
  <div class="split">${cta('world','fork','时间线与分岔',true)}${cta('eight','quiet','纯净画面 · H')}</div>
  ${cta("world","sky8","远星航路 · "+w.states.filter(n=>n.outposts?.some(Boolean)).length+" 国已建立基地")}${cta("cosmos",-1,"✧ 自由创世与星际探索")}<h3>地图图层</h3><div class="grid8">${layers8.slice(0,w.market?11:8).map((v,i)=>cta('lens',i,(lens8===i?'◆ ':'')+v)).join('')}</div>
  <p>军事显示军粮运输与前线。宗教按信仰着色。经济、人口及生态由深到浅表示从低到高。放大查看城市、商队与难民。</p>
@@ -7596,7 +7847,7 @@ function landMarks8(ctx){
 }
 function industry8(ctx,q,left){
  let n=nation(q.attacker)
- if(n.culture<4)return
+ if(n.culture<9)return
  ctx.save()
  for(let j=0;j<3;j++){
   let x=left-103+(j%2)*35,y=242+j*82
@@ -7605,7 +7856,7 @@ function industry8(ctx,q,left){
   for(let d=0;d<4;d++){ctx.fillStyle='#adaba0';ctx.fillRect(x-16+d*9,y-3,6,6)}
   if((anim+j*.3)%1<.22){ctx.fillStyle='#ffb532';ctx.fillRect(x+41,y-22,16,10)}
  }
- if(n.culture>=7){
+ if(n.culture>=9){
   for(let j=0;j<3;j++){
    let x=(anim*94+j*62)%1250-120,y=132+j*24
    ctx.fillStyle='#fff6c975';ctx.fillRect(x-83,y,74,2)
@@ -7688,7 +7939,7 @@ function council9(w,n,initial=false){
 }
 function rival9(w){
  let a=w.nine,k=wr(7),sample=Array.from({length:10},()=>wp(w.cities))
- let priority=c=>[100-c.supply,c.walls,c.guard,geo.ports.has(c.id)?1:0,100-c.loyalty,c.ruin||0,8-nation(c.owner).culture][k]
+ let priority=c=>[100-c.supply,c.walls,c.guard,geo.ports.has(c.id)?1:0,100-c.loyalty,c.ruin||0,19-nation(c.owner).culture][k]
  let c=sample.sort((x,y)=>priority(y)-priority(x))[0],n=nation(c.owner)
  if(n.rebel){story9(w,'拒神',c.name+'拒绝了'+beasts[k]+'的使者。',c);return}
  let old=n.sect
@@ -7745,7 +7996,7 @@ function bio9(c){
 }
 function overview9(w){
  let a=w.nine
- return `<div class="stateHero" style="--hue:#ffd478"><strong>众生与帝国 · 13.0</strong><br>${territoryCount()} 国 · ${w.edges.filter(e=>e.war).length} 条战线 · ${a.stars.length} 颗远星</div>
+ return `<div class="stateHero" style="--hue:#ffd478"><strong>众生与帝国 · 16.0</strong><br>${territoryCount()} 国 · ${w.edges.filter(e=>e.war).length} 条战线 · ${a.stars.length} 颗远星</div>
  ${cta('cosmos',-1,'✧ 自由创世与星际探索',true)}
  ${a.stars.map((p,i)=>cta('cosmos',i,p.name+' · '+p.tribes.filter(t=>t.pop).length+' 个文明')).join('')}
  <div class="split">${cta('world','wars','军团战报')+cta('world','great','家族命运')}</div>
@@ -7768,7 +8019,7 @@ function roads9(ctx){
    if(id<c.id)continue
    let b=province(id)
    if(c.owner!==b.owner||!landPass(c,b))continue
-   let rail=n.culture>=5
+   let rail=n.culture>=7
    if(!rail&&n.culture<2)continue
    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(mapX(b.x),mapY(b.y))
    ctx.setLineDash([]);ctx.strokeStyle=rail?'#473b36aa':'#6939167a';ctx.lineWidth=rail?4:3;ctx.stroke()
@@ -7787,7 +8038,7 @@ function roads9(ctx){
     ctx.fillStyle='#76553a';ctx.fillRect(x-42,y-2+j*4,23,4)
     ctx.fillStyle=phase()===2?'#ffe57e':'#abc35d';ctx.fillRect(x-41,y-1+j*4,21,2)
    }
-  }else if(n.culture>=5){
+  }else if(n.culture>=7){
    ctx.fillStyle='#392f38';ctx.fillRect(x+23,y-8,18,13);ctx.fillRect(x+34,y-20,5,15)
    ctx.fillStyle='#d2a86f';ctx.fillRect(x+25,y-6,11,4)
   }
@@ -7836,8 +8087,8 @@ function skies9(ctx){
 function passage9(a){
  if(a.stars.length<2)return
  for(let [i,p] of a.stars.entries()){
-  if((day()+i)%10||p.winter||!p.tribes.some(t=>t.tech===8&&t.pop>220))continue
-  let t=p.tribes.filter(t=>t.tech===8&&t.pop>220).sort((u,v)=>v.pop-u.pop)[0]
+  if((day()+i)%10||p.winter||!p.tribes.some(t=>t.tech>=15&&t.pop>220))continue
+  let t=p.tribes.filter(t=>t.tech>=15&&t.pop>220).sort((u,v)=>v.pop-u.pop)[0]
   let b=a.stars[(i+1+rng9(p,a.stars.length-1))%a.stars.length]
   if(b.winter)continue
   let other=b.tribes.filter(v=>v.pop>0).sort((u,v)=>v.pop-u.pop)[0]
@@ -7935,7 +8186,7 @@ function found9(p,i,origin=-1){
  let k=p.mode===0?8:p.initial
  let name=origin>=0?countryName(origin)+'殖民地':('星月寒苍北青雪焰墨金海南岚玉赤银'[j%16]+'云风松岛竹羽沙川鹿光陇丘霜'[Math.floor(j/16)]+'国')
  if(p.tribes.some(t=>t.pop&&t.name===name))name=name.slice(0,10)+(j+1)
- p.tribes[j]={name,pop:origin>=0?120:k,capital:i,color:'#'+[0,2,4].map(a=>Math.floor(152+86*cos(j*2.4+a+p.seed)).toString(16)).join(''),race:origin>=0?0:rng9(p,4),tech:origin>=0?7:p.mode===0?0:p.tech,age:0,origin,area:1,stock:0,wins:0}
+ p.tribes[j]={name,pop:origin>=0?120:k,capital:i,color:'#'+[0,2,4].map(a=>Math.floor(152+86*cos(j*2.4+a+p.seed)).toString(16)).join(''),race:origin>=0?0:rng9(p,4),tech:origin>=0?15:p.mode===0?0:p.tech,age:0,origin,area:1,stock:0,wins:0}
  m.own[i]=j+1
  return true
 }
@@ -7959,7 +8210,7 @@ function advanceStar9(p,w){
   let growth=(p.winter>0?-.075:.017+(p.climate===2?-.006:0))+(t.race===1?.005:0)
   t.pop=Math.max(0,Math.min(t.pop+Math.ceil(t.pop*growth),Math.max(500,p.initial)+arr.length*620))
   t.stock=Math.min(100,t.stock+p.rich+(t.race===2?1:0))
-  if(t.stock>=30&&t.tech<8){t.tech++;t.stock=0}
+  if(t.stock>=30&&t.tech<19){t.tech++;t.stock=0}
   if(t.origin>=0){
    let n=nation(t.origin)
    if(n.capital<0||t.age>=40&&n.stability<55||t.age>120){
@@ -7972,7 +8223,7 @@ function advanceStar9(p,w){
    if(own[i]!==j+1)continue
    let dx=[1,-1,W,-W][rng9(p,4)],v=i+dx
    if(v<0||v>=own.length||Math.abs(v%W-i%W)>1)continue
-   if(land[v]<2&&t.tech>=4&&rng9(p,7)===0)v=randomSite9(p)
+   if(land[v]<2&&t.tech>=6&&rng9(p,7)===0)v=randomSite9(p)
    if(v<0||land[v]<2||own[v]===j+1)continue
    if(own[v]){
     let enemy=p.tribes[own[v]-1]
@@ -7980,7 +8231,7 @@ function advanceStar9(p,w){
     if(enemy.capital===v){event9(p,t.name+'攻陷了'+enemy.name+'的都城。');t.wins++}
     enemy.pop=Math.max(1,Math.floor(enemy.pop*.96))
    }
-   if(land[v]===7){t.tech=Math.min(8,t.tech+1);land[v]=3;event9(p,t.name+'发掘旧文明遗址，重获失落技术。')}
+   if(land[v]===7){t.tech=Math.min(19,t.tech+1);land[v]=3;event9(p,t.name+'发掘旧文明遗址，重获失落技术。')}
    own[v]=j+1;budget--
   }
  }
@@ -7998,7 +8249,7 @@ function advanceStar9(p,w){
   if(site>=0&&found9(p,site)){p.cycle++;event9(p,'寒冬过去，幸存者建立第 '+p.cycle+' 纪文明。')}
  }
  if(day()%8===0&&p.tribes.length<200){
-  let n=w.states.find(t=>t.capital>=0&&t.orbit>=4&&t.gold>=2500&&seat(t.id).urban>1300&&!p.visitors.includes(t.id))
+  let n=w.states.find(t=>t.capital>=0&&t.culture>=16&&t.orbit>=4&&t.gold>=2500&&seat(t.id).urban>1300&&!p.visitors.includes(t.id))
   if(n&&p.rebirth===0&&found9(p,randomSite9(p),n.id)){
    if(w.clans)trace12(seat(n.id),19,120,p.name)
    seat(n.id).urban-=120;n.gold-=1700;p.visitors.push(n.id)
@@ -8479,7 +8730,7 @@ function open11(i){
  index11=frames11.length-1
  if(!dlg.open)dlg.showModal()
  const nations=w.states.map(n=>[n.id,countryName(n.id)])
- dlg.innerHTML=`<header><div><small>七洲档案馆　/　13.0　·　世界暂停</small><h2>列国兴衰</h2></div><div><button data-a11="download">保存年鉴 ↓</button> <button data-a11="close">返回 ×</button></div></header>
+ dlg.innerHTML=`<header><div><small>七洲档案馆　/　16.0　·　世界暂停</small><h2>列国兴衰</h2></div><div><button data-a11="download">保存年鉴 ↓</button> <button data-a11="close">返回 ×</button></div></header>
  <main><section><div class="pick11"><select aria-label="主国家" id="first11">${options(nations,id11)}</select><span>对比</span><select aria-label="对比国家" id="second11">${options([[-1,'不对比'],...nations],peer11)}</select><button data-a11="pin" id="pin11"></button></div>
  <div class="atlas11"><canvas id="map11" width="960" height="540"></canvas><button id="zoom11" data-a11="zoom"></button></div>
  <div class="time11"><button data-a11="play" id="play11">▶ 回放</button><input id="range11" aria-label="历史记录" type="range" min="0" max="${index11}" value="${index11}"><b id="date11"></b></div>
@@ -9817,9 +10068,9 @@ function input13(m,k){
  return need
 }
 function output13(m,k){
- return plants13[k][4]*[1,1.45,1.95][autoMethod13(m,k)]*([0,2].includes(k)&&m.tech.includes(1)?1.24:1)*([3,4,6].includes(k)&&m.tech.includes(3)?1.22:1)
+ return plants13[k][4]*(m.era16>=12?1.30:m.era16>=8?1.12:1)*[1,1.45,1.95][autoMethod13(m,k)]*([0,2].includes(k)&&m.tech.includes(1)?1.24:1)*([3,4,6].includes(k)&&m.tech.includes(3)?1.22:1)
 }
-function jobs13(m,k){return round(plants13[k][3]*[1,.88,.75][autoMethod13(m,k)])}
+function jobs13(m,k){return round(plants13[k][3]*(m.era16>=12?.9:1)*[1,.88,.75][autoMethod13(m,k)])}
 function workerCap13(c){return Math.floor(ppl(c)*.47)}
 function access13(c){
  let count=works13(c),cap=3+(c.capital?5:0)+(geo.ports.has(c.id)?2:0)+Math.floor(c.urban/10200)+(c.trains||0)*5
@@ -9912,6 +10163,7 @@ function popDemand13(u,n,m){
  return demand
 }
 function produce13(n,towns,initial){
+ n.cab.era16=n.culture
  let m=n.cab
  m.levels=empty13(12);m.active=empty13(12);m.use=empty13();m.buy=empty13();m.sell=empty13()
  m.pop=0;m.troops=n.reserve;m.war=false
@@ -10008,7 +10260,7 @@ function transfer13(w,c,old,now,revived){
  }
 }
 function check13(w,fail,valid,city,state){
- if(w.dawn!=null&&(!valid(w.dawn,6)||w.states.some(n=>!valid(n.path15,3)||!valid(n.culture,9))))fail()
+ if(w.dawn!=null&&(!valid(w.dawn,w.v16?20:6)||w.states.some(n=>!valid(n.path15,3)||!valid(n.culture,w.v16?20:9))))fail()
  let a=w.market
  const list=(v,n)=>Array.isArray(v)&&v.length<=n
  const numbers=(v,n,lo=-Infinity,hi=Infinity)=>list(v,n)&&v.length===n&&v.every(x=>Number.isFinite(x)&&x>=lo&&x<=hi)
@@ -10336,6 +10588,7 @@ function strength13(n){
  return round((armySize(n.id)+allies.length*850+Math.min(n.gold/4,3800))*(.7+(n.cab.cover?.[9]??65)*.002+n.cab.arms*.105))
 }
 function contest13(from,to,type){
+ if(!type&&to.culture>=10&&wr(4)!==0)return false
  let w=S.continent,a=w.market,e=pairOf(from.id,to.id)
  if(!e||e.war||e.treaty>S.time||e.until>S.time||from.capital<0||to.capital<0||playFor13(from.id)||playFor13(to.id)||compact13(from.id,to.id))return false
  if(!type&&(a.plays.length>=7||here13(from)||from.reserve<750||from.fatigue>=77))return false
@@ -10394,7 +10647,8 @@ function catchReport13(w,start){
  if(id==null||id<0)return ''
  let n=nation(id),m=n.cab,from=day(start),old=m.record.findLast(v=>v[0]<=from)
  let change=old?'生产总值 '+sign13(round((m.gdp/old[1]-1)*100))+'%，生活水平 '+sign13(m.sol-old[2])+'。':'生活水平 '+fmt13(m.sol)+'。'
- let item=m.news.find(r=>r[0]>from&&['表决','施政报告','竣工','发明','罢工','外交','财政'].includes(r[1]))
+ if(early15(n))return countryName(id)+' · '+stages[n.culture]+'，迈向'+stages[n.culture+1]+'的进度为 '+progress16(n)+'%。'
+ let item=m.news.find(r=>r[0]>from&&['文明','纪元','表决','施政报告','竣工','发明','罢工','外交','财政'].includes(r[1]))
  let play=playFor13(id)
  return countryName(id)+' 内阁　'+change+(item?item[2]:'')+(play?'边境交涉还有 '+Math.max(0,play.end-day())+' 天。':m.petition?'有一封民间请愿等待答复。':'')
 }
@@ -10885,7 +11139,7 @@ function header13(n){
   ['生活水平',fmt13(m.sol),2,'#82d4c5',4],['不满度',m.anger+'%',4,m.anger>=50?'#ff9981':'#f1ba83',4],
   ['政治力',m.power+' / 100',0,'#b7c5fa',5]]
  return `<div class="top13">
- ${btn13('choose',flag13(n.id,42)+'<span><small>汽笛与议会　⌄</small><b>'+countryName(n.id)+'</b></span>','brand13',false,'选择其他国家或交还内阁')}
+ ${btn13('choose',flag13(n.id,42)+'<span><small>'+stages[n.culture]+'　⌄</small><b>'+countryName(n.id)+'</b></span>','brand13',false,'选择其他国家或交还内阁')}
  <div class="stats13">${cells.map(([label,value,col,ink,tab])=>btn13('tab/'+tab,'<small>'+label+'</small><strong style="color:'+ink+'">'+value+'</strong>'+(col?spark13(m.record.slice(-14).map(row=>row[col]),ink):''),'kpi13')).join('')}</div>
  ${btn13('close','<span>返回世界</span> ×','exit13',false,'返回世界')}</div>`
 }
@@ -10905,7 +11159,7 @@ function footer13(n){
 function picker13(){
  const w=S.continent,h=desk13,n=nation(h.pick),m=n.cab,live=w.market?.player??-1,c=seat(n.id),towns=landsOf(n.id)
  let pop=inhabitants(n.id),principle=charters13[n.nature]
- return `<div class="chooseTop13"><div>${glyph13(3,31)}<div><small>苔风谷　/　15.0</small><h2>${early15(n)?stages[n.culture]:'汽笛与议会'}</h2></div></div>
+ return `<div class="chooseTop13"><div>${glyph13(3,31)}<div><small>苔风谷　/　16.0</small><h2>${stages[n.culture]}</h2></div></div>
  <div class="row13">${live>=0?btn13('resume','继续执政','gold13'):''}${btn13('close','返回世界 ×','exit13')}</div></div>
  <div class="picker13">
  <div class="county13"><div class="heading13"><h3>选择执政国</h3><small>${territoryCount()} 个主权国家</small></div>
@@ -11055,7 +11309,7 @@ function mapIndustry13(ctx){
  }
  if(mag<.64)return
  for(let c of w.cities){
-  if(!mapPoint(c.x,c.y,120))continue
+  if(early15(nation(c.owner))||!mapPoint(c.x,c.y,120))continue
   let x=mapX(c.x),y=mapY(c.y),m=nation(c.owner).cab,level=c.works[5]+c.works[6]+c.works[7]+c.works[8]+c.works[9]
   if(lens8>=8){
    let show=c.id===hoverProvince||(c.capital?mag>1.6:mag>2.65)
@@ -11135,7 +11389,7 @@ function overview13(n){
  let country=`<div class="hero13"><canvas id="river13" width="560" height="159" aria-label="蒸汽火车沿着河岸驶过工业城"></canvas><div class="heroLabel13">${countryName(n.id)}　/　${seat(n.id).name}</div>
  <div class="townStats13">${[['人口',short13(m.pop)],['产业就业',short13(m.jobs)],['工场与设施',countVotes13(m.levels)+' 级'],['平均污染',m.pollution+'%']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')}</div></div>`
  let next=btn13(go||'tab/'+tab,`<div><small>内阁待办　·　${tabs13[tab]}</small><b>${headline}</b><span>${action}</span></div><strong>›</strong>`,'todo13')
- return `<div class="two13 overview13"><div class="stack13">${country}<div class="shortTodo13">${next}</div>${section13('物价观察','<div class="goodsRow13">'+issues+'</div>','与基准价相比')+plot}</div><div class="stack13 fullTasks13">${next}
+ return btn13('tab/6',stages[n.culture]+' · '+(n.culture===19?'创世中枢':stages[n.culture+1]+' '+progress16(n)+'%')+'　科技路线与远征 →','eraLink16')+`<div class="two13 overview13"><div class="stack13">${country}<div class="shortTodo13">${next}</div>${section13('物价观察','<div class="goodsRow13">'+issues+'</div>','与基准价相比')+plot}</div><div class="stack13 fullTasks13">${next}
  ${section13('施政进度',agenda13(n),btn13('tab/8','国报 ›','link13'))}
  ${section13('',headline13(m))}
  </div></div>`
@@ -11383,6 +11637,8 @@ function renderDesk13(reset=false){
  }
  let list=$('countryList13'),y=list?.scrollTop||0,scroll=reset?0:$('sheet13')?.scrollTop||0,bar=dlg.querySelector('nav')?.scrollLeft||0
  h.art=null
+ if(h.wasEarly&&!early15(n))h.tab=0
+ h.wasEarly=early15(n)
  dlg.classList.toggle('choosing13',h.menu)
  if(h.menu){
   dlg.innerHTML=picker13()
@@ -11466,6 +11722,11 @@ function pressDesk13(action){
  let [a,u,v]=action.split('/'),i=+u,j=+v
  if(a!=='shut')h.shut=-1
  if(a==='close')return closeGov13()
+ if(a==='stars16'&&!net14){closeGov13();starIndex9(-1);return}
+ if(a==='civil'&&!h.menu){
+  if(net14?.active)return order14('set',[settings13.length+1,i])
+  h.hint=command16(nation(h.pick),i)[1];save();renderDesk13();return
+ }
  if(a==='path'&&!h.menu&&early15(nation(h.pick))){
   if(net14?.active)return order14('set',[settings13.length,i])
   path15(nation(h.pick),i);save();renderDesk13();return
@@ -11566,7 +11827,7 @@ function printReport13(n){
   ctx.fillStyle=color;ctx.font=(strong?'bold ':'')+sz+'px Microsoft YaHei';ctx.fillText(s,x,y,w)
  }
  ctx.fillStyle='#102833';ctx.fillRect(0,0,1120,1460);ctx.strokeStyle='#be945e';ctx.lineWidth=2;ctx.strokeRect(22,22,1076,1416)
- text(S.title+'　/　汽笛与议会',60,81,25,'#8cd2bc')
+ text(S.title+'　/　从篝火到群星',60,81,25,'#8cd2bc')
  text(countryName(n.id)+'　·　内阁国报',58,150,46,'#ffdc94',true);text(today13(),808,145,25)
  ctx.imageSmoothingEnabled=false;ctx.drawImage(panorama,60,192,1000,284)
  let fields=[['生产总值',fullNumber(m.gdp)],['国库',fullNumber(n.gold)+' 金'],['产业岗位',fullNumber(m.jobs)],['生活水平',fmt13(m.sol)],['识字率',fmt13(m.literacy)+'%'],['不满度',m.anger+'%']]
@@ -11606,7 +11867,7 @@ function sciencePanel13(n){
  }).join('')
  let focus=active?`<div class="line13"><h2>${active[0]}</h2><b>${fmt13(m.science)} / ${active[1]} 点</b></div>${bar13(m.science/active[1]*100,'#77c3e1')}<p>${active[3]}</p>
  <small>预计还需 ${Math.max(1,Math.ceil((active[1]-m.science)/m.rate))} 天，更换项目会留下原有进度，随时可以回来继续。</small>`:tip13(m.tech.length===8?'全部技术已完成。可在工业页切换生产方式。':'选择下一个研究目标。')
- return `<div class="two13"><div class="stack13">${section13('研究路线','<div class="tree13">'+tree+'</div>',m.tech.length+' / 8')}</div><div class="stack13">${section13('学社',focus,'每日 '+fmt13(m.rate)+' 点')+section13('教育与发明',pair13('识字率',fmt13(m.literacy)+'%')+pair13('运转中的学堂',fmt13(m.active[11])+' 级')+pair13('本国文明',stages[n.culture||0])+tip13('蒸汽生产可以提高产量，同时会多消耗煤和机械。改用机器会减少岗位。')+btn13('goPlant/11','兴建工艺学堂 ›','full13')+btn13('tab/3','调整教育预算 ›','full13'))}</div></div>`
+ return panel16(n)+`<div class="two13"><div class="stack13">${section13('研究路线','<div class="tree13">'+tree+'</div>',m.tech.length+' / 8')}</div><div class="stack13">${section13('学社',focus,'每日 '+fmt13(m.rate)+' 点')+section13('教育与发明',pair13('识字率',fmt13(m.literacy)+'%')+pair13('运转中的学堂',fmt13(m.active[11])+' 级')+pair13('本国文明',stages[n.culture||0])+tip13('蒸汽生产可以提高产量，同时会多消耗煤和机械。改用机器会减少岗位。')+btn13('goPlant/11','兴建工艺学堂 ›','full13')+btn13('tab/3','调整教育预算 ›','full13'))}</div></div>`
 }
 function playView13(n){
  let q=playFor13(n.id)
@@ -11657,15 +11918,7 @@ function gazette13(n){
 
 </script>
 <script>
-// Dawn rules apply only to new worlds that chose a starting era.
-const starts15=[
- ['打制石器','采集野果、围猎，围着火堆传授打制石器的手艺。','采集与狩猎','磨制石斧'],
- ['驯化谷物','沿河垦田，修渠灌溉，储存过冬的谷物。','开垦农田','烧制陶器'],
- ['铸造青铜','冶炼铜锡，用青铜农具和战斧巩固城邦。','兴修水渠','铸造铜器'],
- ['领地与城堡','依靠庄园供养骑兵，让城堡守卫领地。','经营庄园','建造水磨'],
- ['远洋航行','测绘海图，依托港口和商船积累财富。','扩建渔港','开辟商路'],
- ['蒸汽动力','直接从工厂和市场起步，执政后开放完整工业内阁。']
-]
+const starts15=eras16.map(a=>[a[1],a[4],a[5],a[6]])
 function eraPicker15(id,index){
  return '<div class="start15"><label for="'+id+'">开场时代</label><select id="'+id+'">'+options(starts15.map(([s],i)=>[i,stages[i]+' · '+s]),index)+'</select><p>'+starts15[index][1]+'</p></div>'
 }
@@ -11678,14 +11931,14 @@ function beginEra15(k){
  if(!Number.isInteger(k)||!starts15[k])k=0
  w.dawn=k
  for(const n of w.states){
-  n.culture=k;n.insight=techCost[k];n.path15=0
-  n.grain=round(n.grain*(.55+.09*k));n.gold=round(n.gold*(.36+.128*k))
+  n.culture=k;n.insight=techCost[k];n.path15=0;n.civ=newCivil16(n)
+  n.grain=round(n.grain*(.55+.45*Math.min(1,k/7)));n.gold=round(n.gold*(.36+.64*Math.min(1,k/7)))
  }
  if(w.annals)w.annals.frames=[sample11(w)]
  w.milestones=[]
  worldLine('纪元',S.title+'从'+stages[k]+'启程。各地已经掌握'+starts15[k][0]+'。',-1)
 }
-const early15=n=>S.continent.dawn!=null&&n.culture<5
+const early15=n=>S.continent.dawn!=null&&n.culture<7
 function ways15(n){
  return [[starts15[n.culture][2],'每日额外收获 '+(120+n.culture*40)+' 粮'],[starts15[n.culture][3],'每日额外获得 '+(55+n.culture*25)+' 金'],['传授技艺','每日加快 60% 研究进度']]
 }
@@ -11701,7 +11954,7 @@ function harvest15(n){
 }
 function nextEra15(n,owned){
  if(S.continent.dawn==null)return
- if(n.culture===5&&n.cab){
+ if(n.culture===7&&n.cab&&n.civ.peak<7){
   let m=n.cab
   owned.forEach((c,j)=>seedWorks15(c,j))
   seedStock15(n)
@@ -11715,7 +11968,7 @@ function nextEra15(n,owned){
 function council15(n){
  const k=n.culture
  const pc=clamp(Math.floor(100*(n.insight-techCost[k])/(techCost[k+1]-techCost[k])),0,99)
- let timeline=starts15.map((v,i)=>'<span class="'+(i===k?'now':i<k?'past':'')+'">'+stages[i]+'</span>').join('')
+ let timeline=starts15.slice(0,8).map((v,i)=>'<span class="'+(i===k?'now':i<k?'past':'')+'">'+stages[i]+'</span>').join('')
  let paths=ways15(n).map(([name,s],i)=>btn13('path/'+i,'<b>'+name+'</b><small>'+s+'</small>',n.path15===i?'picked13':'')).join('')
  let events=n.cab.news.filter(a=>a[1]==='纪元').slice(0,4).map(a=>tip13('第 '+a[0]+' 天　'+a[2])).join('')
  return '<div class="top13">'+btn13('choose',flag13(n.id,40)+'<span><small>更换国家　⌄</small><b>'+countryName(n.id)+'</b></span>','brand13',false)+
@@ -11723,8 +11976,8 @@ function council15(n){
  '<div id="sheet13" class="council15"><div class="camp15"><div class="trail15">'+timeline+'</div>'+
  '<h2>'+seat(n.id).name+' · '+discoveries[k]+'</h2><p>'+starts15[k][1]+'</p>'+
  '<div class="two13">'+section13('领地近况',pair13('人口',fullNumber(inhabitants(n.id)))+pair13('储粮',fullNumber(n.grain))+pair13('国库',fullNumber(n.gold)+' 金')+pair13('军备',arms8[k])+pair13('民心',n.stability+'%'))+
- section13('下一步 · '+stages[k+1],pair13(discoveries[k+1],pc+'%')+bar13(pc)+tip13('各国独立积累知识。盟友的先进技术也能加速研究。进入工业时代后开放工厂、市场和议会。')+events)+'</div>'+
- section13('发展重心','<div class="ways15">'+paths+'</div>','择一持续生效，每日结算')+'</div></div>'+footer13(n)
+ section13('下一步 · '+stages[k+1],pair13(discoveries[k+1],pc+'%')+bar13(pc)+tip13('各国独立积累知识。盟友的先进技术也能加速研究。进入蒸汽时代后开放工厂、市场和议会。')+events)+'</div>'+
+ section13('发展重心','<div class="ways15">'+paths+'</div>','择一持续生效，每日结算')+panel16(n)+'</div></div>'+footer13(n)
 }
 
 </script><script>
@@ -11811,6 +12064,7 @@ function enact14(n,op,args,agreed=false){
  let r=net14,m=n.cab,[i,j,k,z]=args,ok=message=>[true,message],valid=(v,l)=>Number.isInteger(v)&&v>=0&&v<l,updated=m.news[0]
  let other=valid(i,64)?nation(i):null,partner=other&&other!==n&&other.capital>=0&&peers13(n).includes(i)
  if(!here13(n))return fail
+ if(op==='set'&&i===settings13.length+1)return command16(n,j)
  if(early15(n))return op==='set'&&i===settings13.length&&path15(n,j)?ok('发展重心已调整。'):fail
  switch(op){
   case 'build':
@@ -12094,6 +12348,7 @@ async function loadFrame14(buf,r){
   }
  }
  safe(world);checkWorld(world)
+ if(!world.continent.v16){leave14('房主版本过旧，请更新后重新开房。');return}
 
  if(!world.continent.market||world.continent.cities.length!==640||!Array.isArray(offers)||!offers.every(o=>Number.isSafeInteger(o.id)))throw Error('wrong edition')
  const mine=mySeat14()?.country??-1
@@ -12446,7 +12701,7 @@ function panelContent(){
   projects.map(([name,x,y,w,l,info],i)=>'<button class="row" data-site="'+i+'">'+pic(i<village.level?'village':'log',38)+'<span>'+name+' · '+(i<village.level?'已落成':i===village.level?'筹建中':'规划中')+'<small>'+info+'</small></span></button>').join('')+
   '<h3>山谷大事记</h3>'+S.records.slice().reverse().map(e=>'<p>第 '+day(e.time)+' 天　'+e.msg+'</p>').join('')+'<p>第 1 天　八位居民建立了'+S.title+'</p>'+(S.children.some(c=>c.town===town)?'<h3>下一代</h3>'+S.children.filter(c=>c.town===town).map(c=>'<p>'+c.parent+'家的'+c.name+' · '+(c.adult?'已成年':'成长中')+'</p>').join(''):'')
  }
- if(view==='settings')return (atlasMode?cta('world','guide','汽笛与议会 · 游玩指南',true):'')+'<button class="action ink" data-open="slots">平行世界 · 切换或创世</button>'+action('music','四季音乐　'+(S.volume?'开启':'关闭'))+'<p></p><b>观察山谷</b><p>拖动地图平移，滚轮或双指缩放。点击居民可以查看记忆。按空格键暂停或继续，Esc 关闭面板。</p><p>每 '+S.laws.length+' 天换季。常速下，现实 1 秒等于谷中 3 分钟。居民根据性格、需求、心愿与关系自主行动。</p>'+action('labels','居民姓名　'+(S.labels?'显示':'隐藏'))+action('away','离开期间演化　'+(S.away?'开启':'关闭'))+'<p>离开后按常速推演，最多补算 14 个谷中日。暂停时世界会停在原地。</p><h3>本地存档</h3><p>'+(saved?(vaultMode12?'已启用浏览器扩展存储，旧版存档保留。':'自动保存在此浏览器。')+'移动网页或清理数据前请导出。':'浏览器存储不可用，请手动导出。')+'</p>'+action('export','导出存档')+action('import','导入存档')+'<button class="action" data-open="reset">重新开始</button>'
+ if(view==='settings')return '<button class="action" data-manual="open">游戏说明 · README</button>'+(atlasMode?cta('world','guide','七洲地图 · 游玩指南',true):'')+'<button class="action ink" data-open="slots">平行世界 · 切换或创世</button>'+action('music','四季音乐　'+(S.volume?'开启':'关闭'))+'<p></p><b>观察山谷</b><p>拖动地图平移，滚轮或双指缩放。点击居民可以查看记忆。按空格键暂停或继续，Esc 关闭面板。</p><p>每 '+S.laws.length+' 天换季。常速下，现实 1 秒等于谷中 3 分钟。居民根据性格、需求、心愿与关系自主行动。</p>'+action('labels','居民姓名　'+(S.labels?'显示':'隐藏'))+action('away','离开期间演化　'+(S.away?'开启':'关闭'))+'<p>离开后按常速推演，最多补算 14 个谷中日。暂停时世界会停在原地。</p><h3>本地存档</h3><p>'+(saved?(vaultMode12?'已启用浏览器扩展存储，旧版存档保留。':'自动保存在此浏览器。')+'移动网页或清理数据前请导出。':'浏览器存储不可用，请手动导出。')+'</p>'+action('export','导出存档')+action('import','导入存档')+'<button class="action" data-open="reset">重新开始</button>'
  if(view==='reset')return '<p>将清除本地的当前世界，重新开始第一天。可以先导出存档。</p>'+action('export','导出当前存档')+action('new','确认重新开始')+'<button class="action" data-open="settings">取消</button>'
  return ''
 }
@@ -12501,6 +12756,16 @@ function importGame(){
  }
  input.click()
 }
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-manual],#manual16 nav a')
+ if(!b)return
+ e.preventDefault();e.stopPropagation()
+ const dlg=$('manual16')
+ if(b.hash){$(b.hash.slice(1)).scrollIntoView();return}
+ if(dlg.open)dlg.close()
+ else{dlg.showModal();dlg.scrollTop=0}
+},true)
+$('manual16').onkeydown=e=>e.stopPropagation()
 document.onclick=e=>{
  let el=e.target.closest('button');if(!el)return
  let d=el.dataset
@@ -12575,7 +12840,7 @@ function loop(now){
  requestAnimationFrame(loop)
  if(document.hidden||genesis||skipRun)return
  let dt=Math.max(0,Math.min(2,(now-last)/1000));last=now
- if(net14&&!net14.active||$("room14").open)return
+ if(net14&&!net14.active||$("room14").open||$("manual16").open)return
  if($("cabinet13").open){animate13(now);return}
  if($("family12").open){animate12(now);return}
  if($("annals11").open){animate11(now);return}

@@ -260,7 +260,7 @@ function panelContent(){
   projects.map(([name,x,y,w,l,info],i)=>'<button class="row" data-site="'+i+'">'+pic(i<village.level?'village':'log',38)+'<span>'+name+' · '+(i<village.level?'已落成':i===village.level?'筹建中':'规划中')+'<small>'+info+'</small></span></button>').join('')+
   '<h3>山谷大事记</h3>'+S.records.slice().reverse().map(e=>'<p>第 '+day(e.time)+' 天　'+e.msg+'</p>').join('')+'<p>第 1 天　八位居民建立了'+S.title+'</p>'+(S.children.some(c=>c.town===town)?'<h3>下一代</h3>'+S.children.filter(c=>c.town===town).map(c=>'<p>'+c.parent+'家的'+c.name+' · '+(c.adult?'已成年':'成长中')+'</p>').join(''):'')
  }
- if(view==='settings')return (atlasMode?cta('world','guide','汽笛与议会 · 游玩指南',true):'')+'<button class="action ink" data-open="slots">平行世界 · 切换或创世</button>'+action('music','四季音乐　'+(S.volume?'开启':'关闭'))+'<p></p><b>观察山谷</b><p>拖动地图平移，滚轮或双指缩放。点击居民可以查看记忆。按空格键暂停或继续，Esc 关闭面板。</p><p>每 '+S.laws.length+' 天换季。常速下，现实 1 秒等于谷中 3 分钟。居民根据性格、需求、心愿与关系自主行动。</p>'+action('labels','居民姓名　'+(S.labels?'显示':'隐藏'))+action('away','离开期间演化　'+(S.away?'开启':'关闭'))+'<p>离开后按常速推演，最多补算 14 个谷中日。暂停时世界会停在原地。</p><h3>本地存档</h3><p>'+(saved?(vaultMode12?'已启用浏览器扩展存储，旧版存档保留。':'自动保存在此浏览器。')+'移动网页或清理数据前请导出。':'浏览器存储不可用，请手动导出。')+'</p>'+action('export','导出存档')+action('import','导入存档')+'<button class="action" data-open="reset">重新开始</button>'
+ if(view==='settings')return '<button class="action" data-manual="open">游戏说明 · README</button>'+(atlasMode?cta('world','guide','七洲地图 · 游玩指南',true):'')+'<button class="action ink" data-open="slots">平行世界 · 切换或创世</button>'+action('music','四季音乐　'+(S.volume?'开启':'关闭'))+'<p></p><b>观察山谷</b><p>拖动地图平移，滚轮或双指缩放。点击居民可以查看记忆。按空格键暂停或继续，Esc 关闭面板。</p><p>每 '+S.laws.length+' 天换季。常速下，现实 1 秒等于谷中 3 分钟。居民根据性格、需求、心愿与关系自主行动。</p>'+action('labels','居民姓名　'+(S.labels?'显示':'隐藏'))+action('away','离开期间演化　'+(S.away?'开启':'关闭'))+'<p>离开后按常速推演，最多补算 14 个谷中日。暂停时世界会停在原地。</p><h3>本地存档</h3><p>'+(saved?(vaultMode12?'已启用浏览器扩展存储，旧版存档保留。':'自动保存在此浏览器。')+'移动网页或清理数据前请导出。':'浏览器存储不可用，请手动导出。')+'</p>'+action('export','导出存档')+action('import','导入存档')+'<button class="action" data-open="reset">重新开始</button>'
  if(view==='reset')return '<p>将清除本地的当前世界，重新开始第一天。可以先导出存档。</p>'+action('export','导出当前存档')+action('new','确认重新开始')+'<button class="action" data-open="settings">取消</button>'
  return ''
 }
@@ -315,6 +315,16 @@ function importGame(){
  }
  input.click()
 }
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-manual],#manual16 nav a')
+ if(!b)return
+ e.preventDefault();e.stopPropagation()
+ const dlg=$('manual16')
+ if(b.hash){$(b.hash.slice(1)).scrollIntoView();return}
+ if(dlg.open)dlg.close()
+ else{dlg.showModal();dlg.scrollTop=0}
+},true)
+$('manual16').onkeydown=e=>e.stopPropagation()
 document.onclick=e=>{
  let el=e.target.closest('button');if(!el)return
  let d=el.dataset
@@ -389,7 +399,7 @@ function loop(now){
  requestAnimationFrame(loop)
  if(document.hidden||genesis||skipRun)return
  let dt=Math.max(0,Math.min(2,(now-last)/1000));last=now
- if(net14&&!net14.active||$("room14").open)return
+ if(net14&&!net14.active||$("room14").open||$("manual16").open)return
  if($("cabinet13").open){animate13(now);return}
  if($("family12").open){animate12(now);return}
  if($("annals11").open){animate11(now);return}

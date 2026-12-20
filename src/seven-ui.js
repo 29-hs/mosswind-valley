@@ -32,8 +32,8 @@ function agesPanel(w){
  let i=chosenCountry,n=nation(i),c=seat(i),k=n.culture,a=w.ages
  return `<div class="stateHero" style="--hue:${dynasties[i][4]}"><strong>${countryName(i)}</strong> · ${cultures[n.nature]}<br>${ambitions[n.nature]}<br>${n.regime||dynasties[i][5]} · ${crownName(i)} · 第 ${n.era} 任</div>
  <div class="split">${cta('world','states','选择国家')+cta('nation',i,'查看王廷',true)}</div>
- <h3>${stages[k]} · ${['军事','商贸','学术'][n.route]}路线</h3>
- ${k<8?stat('研究',clamp(100*(n.insight-techCost[k])/(techCost[k+1]-techCost[k]),0,100)):'<p>已发射 '+n.orbit+' 次太空任务。</p>'}
+ <h3>${stages[k]} · ${paths16[n.civ.branch][0]}路线</h3>
+ ${k<19?stat('研究',clamp(100*(n.insight-techCost[k])/(techCost[k+1]-techCost[k]),0,100)):'<p>已发射 '+n.orbit+' 次太空任务。</p>'}
  <p>将领 ${n.commander.name} · 胜利 ${n.commander.wins} 次<br>革命 ${n.revolts} 次 · 新村落（全球） ${a.branches}</p>
  <div class="split">${cta('world','great','英雄与家族',true)}${cta('worship',c.id,'宗教与神格')}</div>
  ${coalitionPanel(w)}<h3>文明进程 · 各国独立发展</h3>`+

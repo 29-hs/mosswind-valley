@@ -192,6 +192,7 @@ async function loadFrame14(buf,r){
   }
  }
  safe(world);checkWorld(world)
+ if(!world.continent.v16){leave14('房主版本过旧，请更新后重新开房。');return}
 
  if(!world.continent.market||world.continent.cities.length!==640||!Array.isArray(offers)||!offers.every(o=>Number.isSafeInteger(o.id)))throw Error('wrong edition')
  const mine=mySeat14()?.country??-1

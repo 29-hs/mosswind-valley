@@ -40,7 +40,7 @@ function overview13(n){
  let country=`<div class="hero13"><canvas id="river13" width="560" height="159" aria-label="蒸汽火车沿着河岸驶过工业城"></canvas><div class="heroLabel13">${countryName(n.id)}　/　${seat(n.id).name}</div>
  <div class="townStats13">${[['人口',short13(m.pop)],['产业就业',short13(m.jobs)],['工场与设施',countVotes13(m.levels)+' 级'],['平均污染',m.pollution+'%']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')}</div></div>`
  let next=btn13(go||'tab/'+tab,`<div><small>内阁待办　·　${tabs13[tab]}</small><b>${headline}</b><span>${action}</span></div><strong>›</strong>`,'todo13')
- return `<div class="two13 overview13"><div class="stack13">${country}<div class="shortTodo13">${next}</div>${section13('物价观察','<div class="goodsRow13">'+issues+'</div>','与基准价相比')+plot}</div><div class="stack13 fullTasks13">${next}
+ return btn13('tab/6',stages[n.culture]+' · '+(n.culture===19?'创世中枢':stages[n.culture+1]+' '+progress16(n)+'%')+'　科技路线与远征 →','eraLink16')+`<div class="two13 overview13"><div class="stack13">${country}<div class="shortTodo13">${next}</div>${section13('物价观察','<div class="goodsRow13">'+issues+'</div>','与基准价相比')+plot}</div><div class="stack13 fullTasks13">${next}
  ${section13('施政进度',agenda13(n),btn13('tab/8','国报 ›','link13'))}
  ${section13('',headline13(m))}
  </div></div>`

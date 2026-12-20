@@ -263,6 +263,7 @@ function strength13(n){
  return round((armySize(n.id)+allies.length*850+Math.min(n.gold/4,3800))*(.7+(n.cab.cover?.[9]??65)*.002+n.cab.arms*.105))
 }
 function contest13(from,to,type){
+ if(!type&&to.culture>=10&&wr(4)!==0)return false
  let w=S.continent,a=w.market,e=pairOf(from.id,to.id)
  if(!e||e.war||e.treaty>S.time||e.until>S.time||from.capital<0||to.capital<0||playFor13(from.id)||playFor13(to.id)||compact13(from.id,to.id))return false
  if(!type&&(a.plays.length>=7||here13(from)||from.reserve<750||from.fatigue>=77))return false
@@ -321,7 +322,8 @@ function catchReport13(w,start){
  if(id==null||id<0)return ''
  let n=nation(id),m=n.cab,from=day(start),old=m.record.findLast(v=>v[0]<=from)
  let change=old?'生产总值 '+sign13(round((m.gdp/old[1]-1)*100))+'%，生活水平 '+sign13(m.sol-old[2])+'。':'生活水平 '+fmt13(m.sol)+'。'
- let item=m.news.find(r=>r[0]>from&&['表决','施政报告','竣工','发明','罢工','外交','财政'].includes(r[1]))
+ if(early15(n))return countryName(id)+' · '+stages[n.culture]+'，迈向'+stages[n.culture+1]+'的进度为 '+progress16(n)+'%。'
+ let item=m.news.find(r=>r[0]>from&&['文明','纪元','表决','施政报告','竣工','发明','罢工','外交','财政'].includes(r[1]))
  let play=playFor13(id)
  return countryName(id)+' 内阁　'+change+(item?item[2]:'')+(play?'边境交涉还有 '+Math.max(0,play.end-day())+' 天。':m.petition?'有一封民间请愿等待答复。':'')
 }
