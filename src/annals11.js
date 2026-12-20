@@ -28,6 +28,9 @@ function check11(w,fail){
  if(a.previous18&&(!Array.isArray(a.previous18)||a.previous18.length>7))fail()
  for(const b of [a.brief,...(a.previous18||[])].filter(Boolean)){
   if(!Array.isArray(b.ids)||!Array.isArray(b.msg)||b.ids.some(i=>!Number.isInteger(i)||!w.states[i])||b.ids.length!==b.msg.length)fail()
+  if(b.people18&&(!Array.isArray(b.people18)||b.people18.length>4||b.people18.some(e=>
+   !Number.isSafeInteger(e.time)||typeof e.msg!=='string'||e.msg.length>150||
+   (e.uid!=null?!Number.isSafeInteger(e.uid)||e.city!=null:!Number.isInteger(e.city)||!w.cities[e.city]||!Number.isSafeInteger(e.num)))))fail()
   if(b.moments18&&(!Array.isArray(b.moments18)||b.moments18.length>4||b.moments18.some(e=>!Number.isSafeInteger(e.time)||typeof e.msg!=='string'||typeof e.tag!=='string')))fail()
  }
  for(let r of a.frames){
@@ -54,6 +57,38 @@ function story11(i,a,b){
   if(!msg.length)msg.push('疆域未变，人口变动 '+signed11(v[1]-u[1])+' 人')
  }
  return msg.join('，')
+}
+function personalBrief18(w,since){
+ const local=[],remote=[]
+ for(const p of S.people){
+  const plan=p.plans18?.find(v=>v.end>since&&v.end<=S.time&&['finished','other'].includes(v.stage)&&(!v.autonomous||p.priority18))
+  if(plan)local.push({time:plan.end,uid:p.uid,msg:safeText(names[p.id]+' · '+planText18(plan),150)})
+ }
+ for(const f of w.plus?.pins||[]){
+  const event=f.dispatch18
+  if(!event||event.time<=since||event.time>S.time)continue
+  const city=province(f.city),name=person17(city,f.id).name
+  remote.push({time:event.time,city:f.city,num:f.id,msg:safeText(city.name+' · '+name+' · '+event.msg,150)})
+ }
+ const recent=(a,b)=>b.time-a.time
+ local.sort(recent);remote.sort(recent)
+ const result=[]
+ if(local.length)result.push(local.shift())
+ if(remote.length)result.push(remote.shift())
+ for(const e of [...local,...remote].sort(recent)){
+  if(result.length>=4)break
+  if(e.city==null||!result.some(v=>v.city===e.city))result.push(e)
+ }
+ return result.sort((a,b)=>a.time-b.time)
+}
+function peopleLinks18(w,brief){
+ if(!brief.people18?.length)return ''
+ return '<h3>牵挂的人</h3>'+brief.people18.map(e=>{
+  const label=(e.uid!=null?'':'第 '+day(e.time)+' 天 · ')+esc14(e.msg)
+  if(e.uid!=null&&lookup(e.uid))return cta('hub','conversation/'+e.uid,label+' ›')
+  if(e.city!=null&&w.plus.pins.some(f=>f.city===e.city&&f.id===e.num))return cta('hub','visit/'+e.city+'/'+e.num,label+' ›')
+  return '<div class="story">'+label+'</div>'
+ }).join('')
 }
 function moments18(w,since){
  const rows=[],seen=new Set()
@@ -95,7 +130,7 @@ function recap11(w,start,label){
   a.previous18=[a.brief,...(a.previous18||[])].slice(0,7)
  }
  const title=label+' · 第 '+day(start.t)+' 天'+(day(start.t)===day()?' '+clockText(start.t)+' 至 '+clockText(S.time):' 至第 '+day()+' 天')
- a.brief={from:start.t,to:S.time,title,ids,msg,summary18:label==='推演回顾'?w.journey:w.returned,moments18:moments18(w,start.t)}
+ a.brief={from:start.t,to:S.time,title,ids,msg,summary18:label==='推演回顾'?w.journey:w.returned,people18:personalBrief18(w,start.t),moments18:moments18(w,start.t)}
  edition18=0
 }
 let edition18=0
@@ -108,7 +143,7 @@ function brief11(w){
  const nav=issues.length===1?'':'<div class="split">'+(edition18?cta('edition',edition18-1,'‹ 较新'):'')+'<small>'+(edition18+1)+' / '+issues.length+'</small>'+(edition18+1<issues.length?cta('edition',edition18+1,'较早 ›'):'')+'</div>'
  const moments=(b.moments18||[]).map(e=>'<div class="story"><small><b>'+esc14(e.tag)+'</b>第 '+day(e.time)+' 天</small><br>'+esc14(e.msg)+'</div>').join('')
  const summary=b.summary18||(!edition18&&(w.returned||w.journey))
- return '<h3>'+esc14(b.title)+'</h3>'+nav+(summary?'<div class="notice">'+esc14(summary)+'</div>':'')+moments+b.msg.map((msg,j)=>cta('annals',b.ids[j],esc14(msg))).join('')+
+ return '<h3>'+esc14(b.title)+'</h3>'+nav+(summary?'<div class="notice">'+esc14(summary)+'</div>':'')+peopleLinks18(w,b)+moments+b.msg.map((msg,j)=>cta('annals',b.ids[j],esc14(msg))).join('')+
   (!edition18&&b.from!=null&&w.clans?highlights12(w,b.from):'')+link
 }
 function open11(i){

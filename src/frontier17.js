@@ -116,6 +116,7 @@ function watchResident18(f){
  const c=province(f.city),next=register18(c,f.id),n=nation(c.owner),events=[]
  const changed=k=>typeof f[k]==='boolean'&&f[k]!==next[k]
  if(changed('absent'))events.push(next.absent?'户籍缩减，暂时查不到这个编号':'户籍中重新出现了这个编号')
+ let routine=false
  if(!next.absent){
   f.mood=clamp(round((c.supply+n.stability+c.loyalty)/3)-(c.ruin?26:0),0,100)
   if(f.owner!==next.owner)events.push('故乡易主，如今归属'+countryName(c.owner))
@@ -124,12 +125,14 @@ function watchResident18(f){
   if(changed('rail'))events.push(next.rail?'在站台看见家乡的第一班列车':'家乡的铁路停运了')
   if(changed('short'))events.push(next.short?'城中补给紧张，开始节省口粮':'城里补给好转，松了一口气')
   if(!events.length&&!next.ruined&&!next.short&&day()%5===f.id%5){
+   routine=true
    const job=person17(c,f.id).job
    const line=f.mood<45?'为家人寻找食物':f.mood>75?'去集市给家人买礼物':({农夫:'在田边修补水渠',学者:'整理旧书里的乡土记录',木匠:'帮邻居修好家门',诗人:'把故乡的名字写进诗里',渔夫:'收拾渔网，准备出发',园丁:'为花圃里的幼苗浇水',采集者:'带着一篮野果回家',探险家:'在地图上标出一条小路'})[job]||'在家乡谋生'
    if(!f.log[0]?.endsWith(' · '+line))events.push(line)
   }
  }
  if(events.length){
+  if(!routine)f.dispatch18={time:S.time,msg:events.join('，')}
   f.log.unshift('第 '+day()+' 天 · '+events.join('，'))
   f.log.length=Math.min(12,f.log.length)
  }

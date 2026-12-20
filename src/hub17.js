@@ -171,6 +171,14 @@ async function run17(action){
  if(a==='server')return serverAction17(s[0])
  if(a==='store')return storeAction17(s[0])
  const w=S.continent,n=clientNation17()
+ if(a==='conversation'&&!net14&&!genesis){
+  const p=lookup(i)
+  if(!p)return toast('这位居民已离世，简报仍保留当时的记录。')
+  open17(0)
+  $('talkWho17').value=String(p.id);recall18();preview18()
+  $('talkWho17').scrollIntoView({block:'center'})
+  return
+ }
  if(a==='priorityAI')return togglePriority18()
  if(a==='probe')return probe18()
  if(a==='stopAI')return cancel18()
@@ -186,7 +194,7 @@ async function run17(action){
  if(a==='visit'||a==='read'||a==='random'){
   resCity17=a==='visit'?i:value17('town17')
   resId17=a==='visit'?j:a==='random'?Math.floor(Math.random()*ppl(province(resCity17))):Math.floor(value17('person17')-1)||0
-  open17(0,true);return
+  open17(0,true);if(a==='visit')$('paper17').scrollTop=0;return
  }
  if(a==='pin'&&!net14){
   const p=w.plus.pins,index=p.findIndex(f=>f.city===resCity17&&f.id===resId17)
@@ -246,6 +254,7 @@ function check17(w,fail,valid){
  const list=(a,max)=>Array.isArray(a)&&a.length<=max
  const nums=(a,k)=>list(a,k)&&a.length===k&&a.every(v=>valid(v,1000000000))
  if(!modOK17(x.mod)||!list(x.rails,640)||!x.rails.every(r=>nums(r,2)&&r.every(v=>valid(v,640)))||!list(x.pins,60)||!x.pins.every(p=>valid(p.city,w.cities.length)&&valid(p.id,100000000)&&list(p.log,12)&&p.log.every(v=>typeof v==='string'))||!x.wins||!Object.values(x.wins).every(v=>nums(v,2)&&valid(v[1],64)))fail()
+ if(x.pins.some(f=>f.dispatch18&&(!Number.isSafeInteger(f.dispatch18.time)||typeof f.dispatch18.msg!=='string'||f.dispatch18.msg.length>320)))fail()
  for(const n of w.states){
   const d=n.dev
   if(!d||!nums(d.units,8)||!nums(d.mills,10)||!nums(d.stores,10)||!nums(d.prices,10)||!list(d.jobs,4)||!d.jobs.every(r=>nums(r,2)&&valid(r[0],8))||!list(d.allies,24)||!d.allies.every(r=>nums(r,3)&&valid(r[1],3))||!valid(d.rights,3)||!valid(d.formation,4)||!Number.isFinite(d.force+d.poll+d.born+d.stance+d.regime+d.revenue))fail()
