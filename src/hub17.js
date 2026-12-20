@@ -33,6 +33,7 @@ function open17(page,keep=false){
  }
  const table=$('paper17').querySelector('.wrap17')
  if(table&&sideways)table.scrollLeft=sideways
+ if(page17===1)quote18()
  if(page17===0){options18();showLocal18(localStatus18);recall18()}
  $('paper17').scrollTop=top
 }
@@ -56,14 +57,52 @@ function residents17(w){
  select17('talkWho17',S.people.map(p=>[p.id,names[p.id]+' · '+traits[p.trait]]))+
  '<input id="talk17" maxlength="80" placeholder="今天想做些什么？">'+button17('ask','本地模型对话',!!net14)+button17('rule','规则对话',!!net14)+'<button id="stop18" data-hub="stopAI" hidden>停止回答</button><p id="answer17" role="status"></p><details hidden><summary>最近对话回忆</summary><ol id="recall18"></ol></details><label>自主思考最短间隔 '+select17('interval18',[[30,'30 秒'],[60,'1 分钟'],[120,'2 分钟'],[300,'5 分钟']],interval18)+'</label>'+button17('autoAI',auto17===S?'关闭自主思考':'开启本机自主思考',!!net14)+'<p>开启后，每个游戏日轮到一名故乡居民调用本机模型，决定下一项活动。每次最多一人，按现实时间限频。仅本次单机有效。</p>'
 }
+function stock18(peers,j){
+ return peers.filter(i=>nation(i).dev.stores[j]>=3).sort((a,b)=>{
+  const x=nation(a).dev,y=nation(b).dev
+  return x.prices[j]-y.prices[j]||y.stores[j]-x.stores[j]||a-b
+ })
+}
+function supply18(peers,j,need){
+ const best=stock18(peers,j)[0]
+ const label=lines17[j][0]+' '+need+' 批'
+ return label+(best==null?'（暂无现货）':button17('source/'+j+'/'+best,'查看 '+countryName(best)+' · 3 批 '+nation(best).dev.prices[j]*3+' 金'))
+}
 function industry17(n){
  let d=n.dev,t=landsOf(n.id).map(c=>[c.id,c.name]),peers=peers13(n).filter(i=>!occupant14(i)&&nation(i).culture>=7&&canPass13(passage13(n.id,i)))
- return '<h2>进阶产业 · 日净收入 '+d.revenue+' 金</h2><p>各生产线每日自动消耗原料，结算本地需求并保留余货。投建每级需要 '+8+' 金日常开工费，单品最多 20 级。</p>'+
- table17(['产品','每级原料','日产','等级','存货','单价','扩建'],lines17.map(([name,k,cost,qty,inputs],i)=>[name,inputs.map(([j,v])=>lines17[j][0]+'×'+v).join('、')||'本地资源',qty,d.mills[i],d.stores[i],d.prices[i],button17('act/0/'+i,n.culture<k?stages[k]:cost+' 金',n.culture<k||n.gold<cost||d.mills[i]>=20)]))+
- '<h3>现货贸易 · 每笔 3 批</h3>'+(!peers.length?'<p>暂无可通商的自治工业国。</p>':select17('peer17',peers.map(i=>[i,countryName(i)]))+select17('good17',lines17.map((v,i)=>[i,v[0]]))+button17('trade/0','进口')+button17('trade/1','出口'))+
+ const report=forecast18(n,t)
+ const active=report.filter(Boolean).reduce((a,r)=>a+r.run,0)
+ const installed=d.mills.reduce((a,v)=>a+v,0)
+ const risks=report.flatMap((r,i)=>r?.missing.length?[lines17[i][0]+' · '+(r.run?'减产':'停产')+'，缺'+r.missing.map(([j,v])=>supply18(peers,j,v)).join('、')]:[])
+ return '<h2>进阶产业 · 上日净收入 '+d.revenue+' 金</h2><p>预计开工 '+active+' / '+installed+' 级。按当前库存从上到下结算，各行先供应本地需求，再把余货交给下游。每级开工费 8 金，单品上限 20 级。</p>'+
+ (risks.length?'<section class="short18"><b>满产还缺什么</b>'+risks.map(r=>'<div>'+r+'</div>').join('')+'</section>':'')+
+ table17(['产品','开工 / 等级','预计产出','预计内销','预计收支','存货','单价','每级产量','每级原料','扩建'],lines17.map(([name,k,cost,qty,inputs],i)=>{
+  const r=report[i]
+  return [name,r?r.run+' / '+d.mills[i]:'未解锁',r?r.output+' 批':'—',r?r.sold+' / '+r.demand:'—',r?r.net+' 金':'—',d.stores[i],d.prices[i],qty,inputs.map(([j,v])=>lines17[j][0]+'×'+v).join('、')||'本地资源',button17('act/0/'+i,n.culture<k?stages[k]:d.mills[i]>=20?'满级':cost+' 金',n.culture<k||n.gold<cost||d.mills[i]>=20)]
+ }))+
+ '<h3>现货贸易 · 每笔 3 批</h3>'+(!peers.length?'<p>暂无可通商的自治工业国。</p>':select17('peer17',peers.map(i=>[i,countryName(i)]))+select17('good17',lines17.map((v,i)=>[i,v[0]]))+button17('trade/0','进口')+button17('trade/1','出口')+'<p id="quote18" role="status"></p>')+
  '<h3>城际铁路</h3><p>连接两地后各增加 5 运力。两端分属不同国家时线路中断。</p>'+select17('from17',t,t[0]?.[0])+select17('to17',t,t[1]?.[0])+button17('rail','核价并建设',n.culture<7)+
  S.continent.plus.rails.filter(([a,b])=>province(a).owner===n.id).map(([a,b])=>'<p>'+province(a).name+' ━━━ '+province(b).name+'</p>').join('')
 }
+function quote18(){
+ const box=$('quote18')
+ if(!box)return
+ const own=clientNation17(),other=nation(value17('peer17')),i=value17('good17')
+ if(!own||!other)return
+ const parts=[countryName(other.id)+'库存 '+other.dev.stores[i]+' 批，本国 '+own.dev.stores[i]+' 批。']
+ for(const direction of [0,1]){
+  const seller=direction?own:other,buyer=direction?other:own
+  const cost=seller.dev.prices[i]*3
+  const reason=own.culture<7?'蒸汽时代解锁':seller.dev.stores[i]<3?'卖方缺货':buyer.gold<cost?'买方资金不足':''
+  const button=box.parentElement.querySelector('[data-hub="trade/'+direction+'"]')
+  button.dataset.quote=cost
+  button.disabled=!!reason
+  button.textContent=(direction?'出口 +':'进口 −')+cost+' 金'
+  if(reason)parts.push((direction?'出口':'进口')+'受限，'+reason+'。')
+ }
+ box.textContent=parts.join(' ')
+}
+document.addEventListener('change',e=>{if(['peer17','good17'].includes(e.target.id))quote18()})
 function politics17(n){
  let d=n.dev
  return '<h2>'+esc14(n.regime||dynasties[n.id][5])+'</h2><p>民心 '+n.stability+' · 政治力 '+n.cab.power+' · 预计赞成 '+votes17(n)+'%　'+(d.poll?'第 '+d.poll+' 天表决 '+constitutions17[d.proposal]:'上次赞成 '+d.turnout+'%')+'</p>'+
@@ -167,16 +206,24 @@ async function run17(action){
  }
  if(!n)return
  let args=s.map(Number)
+ if(a==='source'){
+  const peer=$('peer17')
+  if(!peer||![...peer.options].some(o=>+o.value===j))return note17('通商条件已变化，请重新查看。')
+  peer.value=j;$('good17').value=i;quote18()
+  peer.scrollIntoView({block:'center'});peer.focus({preventScroll:true})
+  note17('已选中报价最低的现货。核对后点击进口，每次购买 3 批。')
+  return
+ }
  if(a==='rail'){
   let from=value17('from17'),to=value17('to17')
   if(from===to)return note17('请选择两座不同的城市。')
   if(!confirm('修建铁路将花费 '+railPrice17(province(from),province(to))+' 金，确认建设？'))return
   args=[3,from,to]
- }else if(a==='trade')args=[8,value17('peer17'),value17('good17'),i]
+ }else if(a==='trade')args=[8,value17('peer17'),value17('good17'),i,+document.querySelector('[data-hub="trade/'+i+'"]').dataset.quote]
  else if(a!=='act')return
  if(net14)return order14('set',[settings13.length+2,...args])
  let [ok,msg]=act17(n,args)
- if(ok){achieve17(w);refresh17(msg)}else note17(msg)
+ if(ok){achieve17(w);refresh17(msg)}else{if(a==='trade')quote18();note17(msg)}
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-hub]')
@@ -185,7 +232,7 @@ document.addEventListener('click',e=>{
  if(b.disabled)return
  const act=b.dataset.hub
  if(act.startsWith('store/'))b.disabled=true
- run17(act).catch(err=>{note17('操作未完成 · '+err.message);console.error(err)}).finally(()=>{b.disabled=false})
+ run17(act).catch(err=>{note17('操作未完成 · '+err.message);console.error(err)}).finally(()=>{if(act.startsWith('store/'))b.disabled=false})
 },true)
 function mayExitStorage18(){
  return !$('pass17')?.dataset.uploading||confirm('正在上传云存档，现在离开将无法取得本次取档码。仍要离开吗？')

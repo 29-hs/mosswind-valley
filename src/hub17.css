@@ -33,3 +33,6 @@
 #birth [data-hub]{width:100%;margin:8px 0 0}
 #room14 .start15 input[type=checkbox]{width:auto}
 @media(max-width:680px){#paper17{padding:10px 14px}#hub17 header{padding:12px}#hub17 strong{font-size:16px}#hub17 #tabs17{padding:5px 8px}.wins17{grid-template-columns:1fr 1fr}#hub17 button{margin:2px;padding:8px}#hub17{font-size:14px}}
+
+#hub17 .short18{border-left:4px solid #edb675;color:#ffdbaf;margin-bottom:14px}
+#hub17 .wrap17 :is(td,th):first-child{position:sticky;left:0;background:#17373d}

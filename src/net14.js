@@ -168,6 +168,7 @@ function openSeat14(){
  openGov13(id)
 }
 function refresh14(){
+ if(net14?.host&&$('hub17').open&&[1,2,3,4,5].includes(page17))open17(page17,true)
  dirty=true
  if(desk13)renderDesk13()
  draw14()

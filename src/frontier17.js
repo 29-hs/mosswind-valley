@@ -51,13 +51,13 @@ function routes17(w){
  w.plus.rails=w.plus.rails.filter(([a,b])=>province(a).owner===province(b).owner)
  for(let [a,b] of w.plus.rails){province(a).links17++;province(b).links17++}
 }
-function market17(n,towns){
- const d=n.dev,m=n.cab
- d.revenue=0
- if(n.culture<7)return
+// Preview and actual settlement follow the same upstream-to-downstream order.
+function production18(n,towns,d,report){
  for(let [i,[name,k,cost,qty,inputs,price]] of lines17.entries()){
   if(k>n.culture)continue
   let run=Math.min(d.mills[i],...inputs.map(([j,v])=>Math.floor(d.stores[j]/v)))
+  const available=d.stores[i]
+  const missing=report&&run<d.mills[i]?inputs.map(([j,v])=>[j,v*d.mills[i]-d.stores[j]]).filter(([,v])=>v>0):[]
   if(run){
    for(let [j,v] of inputs)d.stores[j]-=v*run
    d.stores[i]=Math.min(9999,d.stores[i]+Math.max(1,round(qty*run*S.continent.plus.mod.works/100)))
@@ -65,8 +65,21 @@ function market17(n,towns){
   let demand=1+Math.floor(towns.length/8)+(i===4?d.units[3]+d.units[5]:0)
   d.prices[i]=round(price*clamp(1.7-d.stores[i]/(5*demand),.5,2))
   const sold=Math.min(d.stores[i],demand)
+  if(report)report[i]={run,missing,output:d.stores[i]-available,demand,sold,net:sold*d.prices[i]-run*8}
   d.stores[i]-=sold;d.revenue+=sold*d.prices[i]-run*8
  }
+}
+function forecast18(n,towns){
+ const d={...n.dev,stores:n.dev.stores.slice(),prices:n.dev.prices.slice(),revenue:0}
+ const report=[]
+ production18(n,towns,d,report)
+ return report
+}
+function market17(n,towns){
+ const d=n.dev,m=n.cab
+ d.revenue=0
+ if(n.culture<7)return
+ production18(n,towns,d)
  if(n.culture>=12&&d.stores[8]){
   d.stores[8]--;d.force=Math.min(3000,d.force+10)
  }
@@ -185,7 +198,9 @@ function act17(n,args){
  }
  if(a===8&&j>=0&&j<10&&k>=0&&k<2&&nation(i)?.capital>=0&&n.culture>=7&&nation(i).culture>=7&&canPass13(passage13(n.id,i))&&!occupant14(i)&&i!==n.id){
   let seller=k?n:nation(i),buyer=k?nation(i):n,cost=seller.dev.prices[j]*3
-  if(seller.dev.stores[j]<3||buyer.gold<cost)return fail
+  if(l!=null&&l!==cost)return [false,'报价已变化，本次未成交，请重新核对。']
+  if(seller.dev.stores[j]<3)return [false,'卖方存货不足 3 批，本次未成交。']
+  if(buyer.gold<cost)return [false,'买方资金不足，本次未成交。']
   seller.dev.stores[j]-=3;buyer.dev.stores[j]+=3;buyer.gold-=cost;seller.gold+=cost;return ok('已按卖方报价交割 3 批。')
  }
  if(a===9&&i<3&&n.culture>=10&&d.units[7]){d.stance=i;return ok('威慑政策已调整。')}

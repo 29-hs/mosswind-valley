@@ -20,6 +20,38 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
   await p.click('[data-m13=take]')
   await p.click('#cabinet13 [data-hub]')
   const click=a=>p.click('[data-hub="'+a+'"]')
+  const prediction=await p.evaluate(()=>{
+   const n=structuredClone(nation(0)),d=n.dev
+   d.stores.fill(0);d.mills.fill(0);d.mills[1]=2
+   const before=JSON.stringify(d),first=forecast18(n,[])
+   if(before!==JSON.stringify(d))throw Error('Production preview mutated the economy')
+   d.mills[0]=1;d.mills[1]=5
+   const after=forecast18(n,[])
+   market17(n,[])
+   return [first[1].run,first[1].missing,after[1].run,after[1].missing,after[1].output,d.stores[1],after.reduce((s,r)=>s+r.net,0)===d.revenue]
+  })
+  assert.deepEqual(prediction,[0,[[0,4]],4,[[0,2]],20,19,true])
+  const gold=await p.evaluate(()=>{
+   const n=nation(0)
+   n.dev.mills[1]=1
+   for(const id of [1,2]){
+    const edge=ensureEdge(0,id)
+    edge.border=true;edge.embargo=0;edge.war=null
+    nation(id).dev.stores[0]=9;nation(id).dev.prices[0]=10-id
+   }
+   open17(1,true)
+   return n.gold
+  })
+  await click('source/0/2')
+  assert.equal(await p.inputValue('#peer17'),'2')
+  assert.equal(await p.evaluate(()=>nation(0).gold),gold)
+  await p.evaluate(()=>{nation(2).dev.prices[0]++})
+  await click('trade/0')
+  assert.equal(await p.evaluate(()=>nation(0).gold),gold)
+  assert.match(await p.textContent('#note17'),/报价已变化/)
+  assert.match(await p.textContent('[data-hub="trade/0"]'),/27/)
+  await click('trade/0')
+  assert.deepEqual(await p.evaluate(()=>[nation(0).gold,nation(0).dev.stores[0],nation(2).dev.stores[0]]),[gold-27,3,6])
   await click('act/0/0')
   await click('rail')
   await click('page/2')
