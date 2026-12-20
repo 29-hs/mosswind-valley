@@ -53,7 +53,7 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
    save()
    return [m.length,S.turn18,S.people.slice(0,3).every(p=>p.idea17==='farm'),sends]
   })
-  assert.deepEqual(state,[5,3,true,14])
+  assert.deepEqual(state,[5,4,true,14])
   assert.deepEqual(await p.evaluate(()=>[lastOptions.keep_alive,lastOptions.options.num_thread,lastOptions.options.num_gpu]),[0,1,0])
   assert.match(await p.textContent('#localState18'),/输入 407 .*输出 35/)
   assert.match(await p.evaluate(()=>tokenStats18({prompt_eval_count:935,eval_count:30})),/接近上下文上限/)
@@ -63,10 +63,31 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
   assert.match(await p.textContent('#plans18'),/又有了新打算/)
   assert.ok(await p.evaluate(()=>nextThought17-Date.now()>280000))
   await p.reload()
-  await p.waitForFunction(()=>S?.turn18===3)
+  await p.waitForFunction(()=>S?.turn18===4)
   assert.equal(await p.evaluate(()=>S.people[1].moments18.length),5)
   assert.equal(await p.evaluate(()=>parseReply18('{"reply":"今天去钓鱼。别的话。","task":"fish"}').reply),'今天去钓鱼。')
   assert.ok(await p.evaluate(()=>{try{parseReply18('明天一起去钓鱼吗？ fish','明天一起去钓鱼吗');return false}catch{return true}}))
+  await p.evaluate(()=>{S.rate=0;open17(0)})
+  for(let i of [6,7,8]){
+   await p.selectOption('#talkWho17',String(i))
+   await p.click('#priority18')
+  }
+  await p.selectOption('#talkWho17','0')
+  assert.equal(await p.isDisabled('#priority18'),true)
+  const rotation=await p.evaluate(()=>{
+   const picks=Array.from({length:6},()=>nextResident18().id)
+   const saved=S.people.map(p=>p.idea17)
+   for(const p of S.people)p.idea17='learn'
+   const empty=nextResident18()
+   S.people.forEach((p,i)=>{if(saved[i])p.idea17=saved[i];else delete p.idea17})
+   save()
+   return [picks,!empty]
+  })
+  assert.deepEqual(rotation,[[8,4,6,5,7,9],true])
+  await p.reload()
+  await p.waitForFunction(()=>S?.people?.[8]?.priority18)
+  assert.equal(await p.evaluate(()=>{succeed(S.people[8]);return !!S.people[8].priority18}),false)
+  console.log('Priority rotation, pending plan protection and succession passed')
   const follow=await p.evaluate(()=>{
    S.rate=0;open17(0)
    const p=S.people[0]

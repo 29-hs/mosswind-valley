@@ -52,7 +52,8 @@ function residents17(w){
  '<h2>故乡居民 · 本地对话</h2><p>可向本机 Ollama 请求回答。只提交所选人物的姓名、性格、愿望、一位相关居民的姓名与关系、最多三条相关记忆、至多两条对话回忆、体力与饱腹度和你的话。无可用模型时使用本地规则。浏览器限制连接时，请改用本机启动器。建议会影响下一次白天行动，生存需求仍优先。</p>'+
  button17('probe','检测本机模型',!!net14)+'<p role="status" id="localState18"></p><select hidden id="model18" aria-label="本机模型"></select>'+
  runtimePanel18()+select17('talkWho17',S.people.map(p=>[p.id,names[p.id]+' · '+traits[p.trait]]))+
- '<input id="talk17" maxlength="80" placeholder="今天想做些什么？">'+button17('ask','本地模型对话',!!net14)+button17('rule','规则对话',!!net14)+'<button id="stop18" data-hub="stopAI" hidden>停止回答</button><p id="answer17" role="status"></p><details hidden open><summary>后来的行动</summary><ol id="plans18"></ol><small>可以追问「后来呢？」或「上次钓鱼怎么样了？」。回顾直接引用行动记录，不调用模型，也不替换当前打算。</small></details><details><summary>这次会想起什么</summary><p id="context18"></p></details><details hidden><summary>最近对话回忆</summary><ol id="recall18"></ol></details><label>自主思考最短间隔 '+select17('interval18',[[30,'30 秒'],[60,'1 分钟'],[120,'2 分钟'],[300,'5 分钟']],interval18)+'</label>'+button17('autoAI',auto17===S?'关闭自主思考':'开启本机自主思考',!!net14)+'<p>开启后，每个游戏日轮到一名故乡居民调用本机模型，决定下一项活动。每次最多一人，按现实时间限频。仅本次单机有效。</p>'
+ (net14?'':'<button id="priority18" data-hub="priorityAI">☆ 优先思考</button><small id="priorityNames18"></small>')+
+ '<input id="talk17" maxlength="80" placeholder="今天想做些什么？">'+button17('ask','本地模型对话',!!net14)+button17('rule','规则对话',!!net14)+'<button id="stop18" data-hub="stopAI" hidden>停止回答</button><p id="answer17" role="status"></p><details hidden open><summary>后来的行动</summary><ol id="plans18"></ol><small>可以追问「后来呢？」或「上次钓鱼怎么样了？」。回顾直接引用行动记录，不调用模型，也不替换当前打算。</small></details><details><summary>这次会想起什么</summary><p id="context18"></p></details><details hidden><summary>最近对话回忆</summary><ol id="recall18"></ol></details><label>自主思考最短间隔 '+select17('interval18',[[30,'30 秒'],[60,'1 分钟'],[120,'2 分钟'],[300,'5 分钟']],interval18)+'</label>'+button17('autoAI',auto17===S?'关闭自主思考':'开启本机自主思考',!!net14)+'<p>开启后，每个游戏日轮到一名故乡居民调用本机模型，决定下一项活动。优先名单与其他人交替轮流，跳过已有打算的居民。每次最多一人，按现实时间限频。名单随存档保存，自主思考开关仅本次单机有效。</p>'
 }
 function stock18(peers,j){
  return peers.filter(i=>nation(i).dev.stores[j]>=3).sort((a,b)=>{
@@ -170,6 +171,7 @@ async function run17(action){
  if(a==='server')return serverAction17(s[0])
  if(a==='store')return storeAction17(s[0])
  const w=S.continent,n=clientNation17()
+ if(a==='priorityAI')return togglePriority18()
  if(a==='probe')return probe18()
  if(a==='stopAI')return cancel18()
  if(a==='autoAI'&&!net14){if(request18&&!request18.ans)cancel18();auto17=auto17===S?null:S;document.querySelector('[data-hub="autoAI"]').textContent=auto17?'关闭自主思考':'开启本机自主思考';note17(auto17?'已开启，下一日开始轮流思考。':'自主思考已关闭。');return}

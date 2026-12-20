@@ -55,6 +55,27 @@ function planText18(plan){
   plan.result||'已结束'
  return '第 '+day(plan.at)+' 天 · '+(plan.autonomous?'自主思考':'交谈后')+'想去'+verb[plan.task]+'。'+(plan.end!=null&&day(plan.end)!==day(plan.at)?'第 '+day(plan.end)+' 天，':'')+stage
 }
+function priorityPanel18(){
+ const button=$('priority18')
+ if(!button||net14)return
+ const resident=S.people[value17('talkWho17')]
+ const group=S.people.filter(p=>p.priority18)
+ button.textContent=resident?.priority18?'★ 取消优先':'☆ 优先思考'
+ button.disabled=!resident?.priority18&&group.length>=3
+ button.setAttribute('aria-pressed',String(!!resident?.priority18))
+ $('priorityNames18').textContent='优先名单 '+group.length+'/3'+(group.length?' · '+group.map(p=>names[p.id]).join('、'):'')
+}
+function togglePriority18(){
+ if(net14||genesis||!$('talkWho17'))return
+ const p=S.people[value17('talkWho17')]
+ if(!p)return
+ if(p.priority18)delete p.priority18
+ else{
+  if(S.people.filter(o=>o.priority18).length>=3)return
+  p.priority18=true;S.priorityIndex18=p.id;S.regularNext18=false
+ }
+ priorityPanel18();save()
+}
 function planPanel18(){
  const box=$('plans18')
  if(!box)return
@@ -63,7 +84,7 @@ function planPanel18(){
  setHTML(box,plans.map(v=>'<li>'+esc14(planText18(v))+'</li>').join(''))
 }
 function recall18(){
- planPanel18()
+ priorityPanel18();planPanel18()
  const box=$('recall18')
  if(!box)return
  const p=S.people[value17('talkWho17')]
@@ -286,13 +307,31 @@ function cancelAmbient18(){
  if(request18&&!request18.ans)cancel18()
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAmbient18()})
+function nextResident18(){
+ const count=S.people.length
+ const find=preferred=>{
+  const cursor=preferred?S.priorityIndex18:S.turn18
+  const start=Number.isSafeInteger(cursor)&&cursor>=0?cursor%count:0
+  for(let offset=0;offset<count;offset++){
+   const p=S.people[(start+offset)%count]
+   if(!!p.priority18===preferred&&!p.idea17)return p
+  }
+ }
+ const preferred=!S.regularNext18
+ const p=find(preferred)||find(!preferred)
+ if(!p)return
+ if(p.priority18)S.priorityIndex18=(p.id+1)%count
+ else S.turn18=(p.id+1)%count
+ S.regularNext18=!!p.priority18
+ return p
+}
 function think17(){
  if(!auto17||summaryMode||auto17!==S||net14||genesis||thinking17||request18||Date.now()<nextThought17||document.hidden||!S.people.length)return
- const i=(S.turn18||0)%S.people.length
- S.turn18=(i+1)%S.people.length
+ const p=nextResident18()
+ if(!p)return
  thinking17=true;nextThought17=Date.now()+interval18*1000
  const world=S
- ask17(true,S.people[i]).catch(()=>{if(world===S)disableAuto18()}).finally(()=>{thinking17=false})
+ ask17(true,p).catch(()=>{if(world===S)disableAuto18()}).finally(()=>{thinking17=false})
 }
 document.addEventListener('change',e=>{
  if(e.target.id==='model18'){
