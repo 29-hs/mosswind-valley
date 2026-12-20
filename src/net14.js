@@ -17,12 +17,12 @@ function draw14(){
  let r=net14
  $('entry14').hidden=!!r
  $('inside14').hidden=!r
- if(!r)return
+ if(!r){$('roomTitle14').textContent='七洲联机大厅';$('roomHud14').textContent='联机';return}
  let me=mySeat14(),host=r.peers.find(p=>p.host)
  $('roomTitle14').textContent=r.title+' · '+(r.online?(host&&!host.online?'房主离线':r.active?'已连接':'同步中'):'连接中')
  $('invite14').value=r.code.match(/.{5}/g).join('-')
  $('people14').innerHTML=r.peers.map(p=>'<div class="person14"><b>'+esc14(p.name)+(p.id===r.id?'（我）':'')+'</b><span>'+(p.host?'房主 · ':'')+(p.country>=0?countryName(p.country):'旁观')+'</span><small>'+(!p.online?'暂离':p.ready?'已准备':'在线')+'</small>'+(r.host&&!p.host?'<button data-net="kick/'+p.id+'">移出</button>':'')+'</div>').join('')
- $('actions14').innerHTML=(r.active?'<button data-net="desk" class="join14">'+(me?.country>=0?'进入内阁':'选择国家')+'</button>':'')+(me?.country>=0?'<button data-net="ready">'+(me.ready?'取消准备':'我准备好了')+'</button>':'')+(r.host?'<button data-net="day">推进一天</button><button data-net="lock">'+(r.locked?'开放邀请':'锁定房间')+'</button>':'')
+ $('actions14').innerHTML=(r.active?'<button data-net="desk" class="join14">'+(me?.country>=0?'进入内阁':'选择国家')+'</button>':'')+(me?.country>=0?'<button data-net="ready">'+(me.ready?'取消准备':'我准备好了')+'</button>':'')+(r.host?'<button data-net="day">'+(r.timer?'暂停推进':'推进一天')+'</button><button data-net="lock">'+(r.locked?'开放邀请':'锁定房间')+'</button>':'')
  $('leave14').textContent=r.host?'结束房间':'离开房间'
  $('offers14').innerHTML=r.offers.filter(o=>o.to===me?.country).map(o=>'<div>'+esc14(o.text)+'<button data-net="yes/'+o.id+'">同意</button><button data-net="no/'+o.id+'">拒绝</button></div>').join('')
  $('log14').textContent=r.chat.join('\n')
@@ -83,6 +83,7 @@ function receive14(m){
   case 'welcome':
    r.online=true;r.attempt=0;r.id=m.id;r.host=m.host;r.title=m.title
    r.beat=setInterval(()=>{if(Date.now()-r.last>70000)r.ws.close();else if(r.ws.readyState===1)r.ws.send('ping')},22000)
+   if(r.host&&r.active)publish14()
    if(r.host&&!r.active){
     names.splice(0,names.length,...firstNames);newWorld()
     S.title=r.title;S.created=true;S.tone=0;S.rate=0;S.away=false;awaken();initMarket13(S.continent)
@@ -101,14 +102,14 @@ function receive14(m){
      a.led++;a.term=promise13(n);a.since=day()
      post13(n,'就职',occupant14(i).name+'接掌了内阁。')
     }
-    r.controlled=ids;cleanOffers14();publish14()
+    if(ids.join(',')!==r.controlled.join(',')){r.controlled=ids;cleanOffers14();publish14()}
    }
    if(r.active)S.continent.market.player=current
    if(m.message)line14(m.message)
    if(current!==before){
     if(current<0){if(desk13)closeGov13();r.enter=null}
     else if(r.host||nation(current).cab?.term)openSeat14()
-   }else if(desk13?.menu)renderDesk13()
+   }else if(desk13)renderDesk13()
    break
   }
   case 'sync':if(r.host)publish14();break
@@ -149,17 +150,18 @@ function refresh14(){
 }
 function publish14(){
  const r=net14
- if(!r?.host||!r.online )return
+ if(!r?.host||!r.online)return
  if(r.scheduled){r.again=true;return}
  r.scheduled=true
  setTimeout(async()=>{
   if(net14!==r)return
+  r.again=false
   try{
    if(r.ws.bufferedAmount>900000){r.again=true;return}
    const json=JSON.stringify({world:S,offers:r.offers})
    const zip=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
    let head=new DataView(new ArrayBuffer(5));head.setUint8(0,14);head.setUint32(1,++r.rev)
-   if(r.online&&net14===r)r.ws.send(new Blob([head,zip]))
+   if(r.online&&net14===r&&r.ws.readyState===1)r.ws.send(new Blob([head,zip]))
   }catch(e){console.error(e);tell14('同步暂时失败。')}
   finally{r.scheduled=false;if(r.again&&net14===r){r.again=false;publish14()}}
  },160)
@@ -207,7 +209,7 @@ function advance14(days){
  let r=net14
  if(!r.host)return tell14('时间由房主统一推进。')
  clearInterval(r.timer);r.timer=null
- if(!days||!r.online)return
+ if(!days||!r.online){refresh14();return}
  function next(){
   if(r!==net14||!r.online||document.hidden)return
   let old=summaryMode
@@ -226,7 +228,7 @@ function leave14(message){
  let r=net14;if(!r)return
  clearInterval(r.timer);clearInterval(r.beat)
  if(!message)send14({type:r.host?'close':'bye'})
- r.ws.close()
+ r.online=false;r.ws.onclose=null;r.ws.close()
  if(r.active){
   if(message)sessionStorage.setItem('reason14',message)
   location.reload();return
@@ -244,7 +246,7 @@ function action14(key){
  if(a==='lock')send14({type:'lock',locked:!r.locked})
  if(a==='kick'&&confirm('移出这位成员并释放席位？'))send14({type:'kick',id})
  if(a==='leave'&&(!r.active||confirm(r.host?'结束联机并返回单机？本局进度将不再保留。':'退出房间并返回单机？')))leave14()
- if(a==='day')advance14(1)
+ if(a==='day')advance14(r.timer?0:1)
  if(a==='yes'||a==='no')order14('respond',[+id,Number(a==='yes')])
  if(a==='copy'){
   let url=(location.protocol.startsWith('http')?location.origin+location.pathname:relay14.page)+'#join='+r.code
