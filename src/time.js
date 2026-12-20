@@ -15,6 +15,7 @@ function timePanel(w){
 function startSkip(days){
  if(skipRun||epochIndex>=0||!Number.isInteger(days)||days<1||days>280)return
  let w=S.continent
+ cancelAmbient18()
  if(S.rate)prevRate=S.rate
  S.rate=0;motion=null;watchShip=-1;accum=0;openPanel('');save()
  skipRun={prior:sample11(w),at:S.time,days,end:S.time+days*1440,pop:peopleOf(w.cities),rev:w.revision,ships:w.ocean.arrivals,states:territoryCount(),stopping:false}

@@ -72,14 +72,22 @@ function social18(p,q){
  const tie=peer.uid===p.partner?(p.married?'伴侣':'恋人'):strength>=80?'挚友':strength>=40?'朋友':strength?'熟人':'尚不熟悉'
  const memory=p.mem.find(m=>m.withId===peer.id&&m.msg.includes(name))
  const line=tie==='尚不熟悉'?'我跟'+name+'还不熟。':name+'是我的'+tie+'。'
- return {name,tie,line,memory,named:!!named}
+ return {id:peer.id,name,tie,line,memory,named:!!named}
 }
+const topics18=[
+ [/梦|托梦/,/梦见|梦里|梦中|托梦/],[/雨/,/雨/],[/雷击|雷电/,/雷/],[/地震/,/地震|地动/],
+ [/约定|承诺|答应/,/约定|约好|答应/],[/争吵|吵架|和解/,/和解|握手言和|静一静/],
+ [/种菜|蔬菜|农田/,/种菜|蔬菜|田地/],[/钓鱼|捕鱼/,/鱼/],[/伐木|木材/,/伐木|木材/]
+]
 function selected18(p,q){
  const relation=social18(p,q)
  const promise=p.mem.find(m=>m.promised&&!m.kept&&S.time-m.time<1000)
- const divine=/神|祈|梦|显迹|雨/.test(q)&&p.mem.find(m=>m.holy&&(!q.includes('雨')||m.msg.includes('雨')))
- const memories=[...new Set([divine,relation?.memory,promise,...p.mem].filter(Boolean))].slice(0,3)
- return {relation,memories}
+ const match=topics18.find(([pattern])=>pattern.test(q))?.[1]
+ const matches=m=>!m.msg.startsWith('与旅人交谈：')&&!m.msg.startsWith('我的打算：')&&match.test(m.msg)
+ const topic=match&&p.mem.find(m=>matches(m)&&(!relation?.named||m.withId===relation.id&&m.msg.includes(relation.name)))
+ const divine=!match&&/神|祈|显迹/.test(q)&&p.mem.find(m=>m.holy)
+ const memories=[...new Set([topic,divine,relation?.memory,promise,...p.mem].filter(Boolean))].slice(0,3)
+ return {relation,memories,topic:topic||divine}
 }
 function preview18(){
  const box=$('context18')
@@ -145,7 +153,7 @@ async function ask17(ai,person=null){
   if(person||ai&&request18.ans===ans&&request18.q===q&&request18.person===p)return
   cancel18()
  }
- const controller=new AbortController(),ticket={controller,ans,q,person:p,world}
+ const controller=new AbortController(),ticket={controller,ans,q,person:p,world,day:day()}
  request18=ticket
  let task=/农|种|田/.test(q)?'farm':/读|学/.test(q)?'learn':/树|木/.test(q)?'wood':/鱼/.test(q)?'fish':/聊/.test(q)?'chat':p.wish
  let reply='',source='规则'
@@ -169,13 +177,11 @@ async function ask17(ai,person=null){
    if(request18===ticket)showLocal18(failure18(err))
    source='规则回退'}
   if(request18!==ticket||S!==world||net14||!S.people.includes(p)||person&&auto17!==S)return
-  if(person&&!reply){auto17=null;toast('没有收到本机模型的回应，已恢复规则决策。');return}
+  if(person&&(summaryMode||document.hidden||ticket.day!==day()))return
+  if(person&&!reply){disableAuto18();toast('没有收到本机模型的回应，已恢复规则决策。');return}
   if(!reply&&!person){
-   const r=social18(p,q)
-   if(/雨|神迹|托梦/.test(q)&&p.mem.some(m=>m.holy)){
-    const miracle=p.mem.find(m=>m.holy&&(!q.includes('雨')||m.msg.includes('雨')))
-    if(miracle)reply='我记得，'+safeText(miracle.msg,58)
-   }
+   const {relation:r,topic}=selected18(p,q)
+   if(topic&&(!r?.named||topic.withId===r.id))reply='我记得，'+safeText(topic.msg,58)
    if(!reply&&r&&(r.named||/朋友|熟悉|伴侣|挚友/.test(q))){
     reply=r.line+(r.memory?'我还记得，'+safeText(r.memory.msg,58):'有空我想和对方聊一聊。')
     task=r.memory?.promised||'chat'
@@ -190,12 +196,22 @@ async function ask17(ai,person=null){
   if(request18===ticket){request18=null;if($('stop18'))$('stop18').hidden=true}
  }
 }
+function disableAuto18(){
+ auto17=null
+ const button=document.querySelector('[data-hub="autoAI"]')
+ if(button)button.textContent='开启本机自主思考'
+}
+function cancelAmbient18(){
+ if(request18&&!request18.ans)cancel18()
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAmbient18()})
 function think17(){
- if(!auto17||auto17!==S||net14||genesis||thinking17||request18||Date.now()<nextThought17||document.hidden||!S.people.length)return
+ if(!auto17||summaryMode||auto17!==S||net14||genesis||thinking17||request18||Date.now()<nextThought17||document.hidden||!S.people.length)return
  const i=(S.turn18||0)%S.people.length
  S.turn18=(i+1)%S.people.length
  thinking17=true;nextThought17=Date.now()+interval18*1000
- ask17(true,S.people[i]).catch(()=>{auto17=null}).finally(()=>{thinking17=false})
+ const world=S
+ ask17(true,S.people[i]).catch(()=>{if(world===S)disableAuto18()}).finally(()=>{thinking17=false})
 }
 document.addEventListener('change',e=>{
  if(e.target.id==='model18'){
@@ -212,7 +228,7 @@ document.addEventListener('change',e=>{
   }
  }
  if(e.target.id!=='talkWho17')return
- recall18()
+ recall18();preview18()
  if(request18?.ans)cancel18()
  $('answer17').textContent=''
 })

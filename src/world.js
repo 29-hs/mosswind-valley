@@ -232,6 +232,7 @@ function complete(p){
 }
 function tick(){
  S.time++
+ if(S.time%1440===0&&request18&&!request18.ans)cancelAmbient18()
  divineTick();politicsTick();continentalTick()
  if(S.time%1440===360){
   think17()

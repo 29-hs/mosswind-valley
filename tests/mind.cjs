@@ -76,6 +76,42 @@ const url=process.argv[2]||require('node:url').pathToFileURL(require('node:path'
    return [preview.includes(old)&&preview.includes('钓鱼'),prompt.includes('挚友'),reply.includes('钓鱼'),promise?.msg.includes(old),!!social18(who,names[4]).memory]
   })
   assert.deepEqual(recall,[true,true,true,true,false])
+  await p.evaluate(()=>{
+   for(let i=0;i<2;i++){
+    const person=S.people[i]
+    memory(person,'梦见山谷里的钟声'+i,S.time,{holy:true})
+    for(let j=0;j<7;j++)memory(person,'去河边散步'+j)
+    memory(person,'与旅人交谈：我梦见了别的事。')
+   }
+  })
+  await p.fill('#talk17','昨天的梦还记得吗？')
+  await p.selectOption('#talkWho17','1')
+  assert.match(await p.textContent('#context18'),/钟声1/)
+  await p.click('[data-hub=rule]')
+  assert.match(await p.innerText('#answer17'),/钟声1/)
+  const result=await p.evaluate(async()=>{
+   let attempts=0,aborted=false
+   window.fetch=async (url,opts)=>{
+    attempts++
+    await new Promise(r=>opts.signal.addEventListener('abort',()=>{aborted=true;r()},{once:true}))
+    throw opts.signal.reason
+   }
+   auto17=S;summaryMode=true;nextThought17=0
+   const turn=S.turn18
+   think17()
+   const during=[attempts,S.turn18===turn]
+   summaryMode=false
+   S.time=(day()*1440)-1
+   think17()
+   tick()
+   while(thinking17)await new Promise(r=>setTimeout(r,5))
+   window.fetch=async()=>Response.json({models:[]})
+   nextThought17=0;think17()
+   while(thinking17)await new Promise(r=>setTimeout(r,5))
+   return [during,attempts,aborted,auto17===null,document.querySelector('[data-hub=autoAI]').textContent]
+  })
+  assert.deepEqual(result,[[0,true],1,true,true,'开启本机自主思考'])
+  console.log('Topic recall, preview refresh, time skip, day boundary and inference failure passed')
   console.log('Relationship recall and inherited slot separation passed')
   console.log('Request cancellation, deduplication, rotation and bounded recall passed')
  }finally{await b.close()}
