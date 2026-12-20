@@ -40,18 +40,15 @@ function open17(page,keep=false){
 function table17(cols,rows){
  return '<div class="wrap17'+(cols.length>6?' production18':'')+'"><table><thead><tr>'+cols.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((s,j)=>'<td data-label="'+esc14(cols[j])+'">'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
-function person17(c,id){
- let seed=(Math.imul(c.id+1,1103515245)+Math.imul(id+1,2654435761)+S.origin)>>>0
- return {name:'陈苏叶林何周赵陆顾江柳白'[seed%12]+'晴禾欣予秋川风晓云青星桐雪夏庭初'[(seed>>>7)%16]+'安月远岚舟生霖明雅宁之言若文玉山'[(seed>>>14)%16],age:1+(seed>>>3)%78,job:jobs[(seed>>>18)%jobs.length],trait:traits[(seed>>>11)%traits.length]}
-}
 function residents17(w){
  const c=province(resCity17)||province(0),size=Math.max(0,Math.floor(ppl(c)))
- resId17=clamp(resId17,0,Math.max(0,size-1))
+ resCity17=c.id
+ if(!w.plus.pins.some(r=>r.city===c.id&&r.id===resId17))resId17=clamp(resId17,0,Math.max(0,size-1))
  const f=w.plus.pins.find(f=>f.city===c.id&&f.id===resId17),v=person17(c,resId17)
  return '<h2>七洲户籍</h2><p>每座城市按人口编号生成居民档案。关注后开始逐日记录心情和经历，最多同时关注 60 人。户籍档案与故乡逐人模拟分开。</p>'+
  select17('town17',w.cities.map(c=>[c.id,c.name+' · '+countryName(c.owner)]),c.id)+'<input type="number" min="1" max="'+size+'" id="person17" value="'+(resId17+1)+'">'+button17('read','查找')+button17('random','随机走访')+
- (size?'<section><h3>'+v.name+' · '+v.age+' 岁 · '+v.job+' · '+v.trait+'</h3><p>'+c.name+'　'+(resId17+1)+' / '+fullNumber(size)+'　'+(f?'心情 '+f.mood:'尚未关注')+'</p>'+button17('pin',f?'取消关注':'关注此人',!!net14)+(f?f.log.map(s=>'<p>'+esc14(s)+'</p>').join(''):'')+'</section>':'<p>此地尚无人定居。</p>')+
- w.plus.pins.map(r=>button17('visit/'+r.city+'/'+r.id,province(r.city).name+' · '+person17(province(r.city),r.id).name)).join('')+
+ (size||f?'<section><h3>'+v.name+' · '+v.age+' 岁 · '+v.job+' · '+v.trait+'</h3><p>'+c.name+'　'+(resId17+1)+' / '+fullNumber(size)+'　'+(resId17>=size?'暂离户籍 · 保留原编号与记录':f?'心情 '+esc14(f.mood):'尚未关注')+'</p>'+button17('pin',f?'取消关注':'关注此人',!!net14)+(f?f.log.map(s=>'<p>'+esc14(s)+'</p>').join(''):'')+'</section>':'<p>此地尚无人定居。</p>')+
+ w.plus.pins.map(r=>button17('visit/'+r.city+'/'+r.id,(r.id>=Math.floor(ppl(province(r.city)))?'暂离 · ':'')+province(r.city).name+' · '+person17(province(r.city),r.id).name+' #'+(r.id+1))).join('')+
  '<h2>故乡居民 · 本地对话</h2><p>可向本机 Ollama 请求回答。只提交所选人物的姓名、性格、愿望、一位相关居民的姓名与关系、最多三条相关记忆、至多两条对话回忆、体力与饱腹度和你的话。无可用模型时使用本地规则。浏览器限制连接时，请改用本机启动器。建议会影响下一次白天行动，生存需求仍优先。</p>'+
  button17('probe','检测本机模型',!!net14)+'<p role="status" id="localState18"></p><select hidden id="model18" aria-label="本机模型"></select>'+
  select17('talkWho17',S.people.map(p=>[p.id,names[p.id]+' · '+traits[p.trait]]))+
@@ -192,7 +189,8 @@ async function run17(action){
  if(a==='pin'&&!net14){
   const p=w.plus.pins,index=p.findIndex(f=>f.city===resCity17&&f.id===resId17)
   if(index>=0)p.splice(index,1)
-  else if(p.length<60)p.push({city:resCity17,id:resId17,owner:province(resCity17).owner,mood:60,log:['第 '+day()+' 天 · 开始关注']})
+  else if(resId17>=Math.floor(ppl(province(resCity17))))return note17('户籍已变化，请重新查找。')
+  else if(p.length<60)p.push({city:resCity17,id:resId17,...register18(province(resCity17),resId17),mood:60,log:['第 '+day()+' 天 · 开始关注']})
   else return note17('请先取消其他关注。')
   refresh17('已更新关注名单。');return
  }
@@ -245,7 +243,7 @@ function check17(w,fail,valid){
  if(!x)return
  const list=(a,max)=>Array.isArray(a)&&a.length<=max
  const nums=(a,k)=>list(a,k)&&a.length===k&&a.every(v=>valid(v,1000000000))
- if(!modOK17(x.mod)||!list(x.rails,640)||!x.rails.every(r=>nums(r,2)&&r.every(v=>valid(v,640)))||!list(x.pins,60)||!x.pins.every(p=>valid(p.city,640)&&valid(p.id,100000000)&&list(p.log,12))||!x.wins||!Object.values(x.wins).every(v=>nums(v,2)&&valid(v[1],64)))fail()
+ if(!modOK17(x.mod)||!list(x.rails,640)||!x.rails.every(r=>nums(r,2)&&r.every(v=>valid(v,640)))||!list(x.pins,60)||!x.pins.every(p=>valid(p.city,w.cities.length)&&valid(p.id,100000000)&&list(p.log,12)&&p.log.every(v=>typeof v==='string'))||!x.wins||!Object.values(x.wins).every(v=>nums(v,2)&&valid(v[1],64)))fail()
  for(const n of w.states){
   const d=n.dev
   if(!d||!nums(d.units,8)||!nums(d.mills,10)||!nums(d.stores,10)||!nums(d.prices,10)||!list(d.jobs,4)||!d.jobs.every(r=>nums(r,2)&&valid(r[0],8))||!list(d.allies,24)||!d.allies.every(r=>nums(r,3)&&valid(r[1],3))||!valid(d.rights,3)||!valid(d.formation,4)||!Number.isFinite(d.force+d.poll+d.born+d.stance+d.regime+d.revenue))fail()
